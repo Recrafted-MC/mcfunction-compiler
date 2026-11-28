@@ -41,7 +41,8 @@ final class CompilerFixtures {
                                             || Boolean.parseBoolean(System.getenv("FC_TYPED_IR043_BENCHMARK"))
                                             || Boolean.parseBoolean(System.getenv("FC_TYPED_IR044_BENCHMARK"))
                                             || Boolean.parseBoolean(System.getenv("FC_TYPED_IR045_BENCHMARK"))
-                                            || Boolean.parseBoolean(System.getenv("FC_TYPED_IR046_BENCHMARK"))) ? 1024 : 128))
+                                            || Boolean.parseBoolean(System.getenv("FC_TYPED_IR046_BENCHMARK"))
+                                            || Boolean.parseBoolean(System.getenv("FC_TYPED_IR048_BENCHMARK"))) ? 1024 : 128))
                                     .executes(context -> ir040Batch(context.getSource(),
                                             StringArgumentType.getString(context, "arm"),
                                             IntegerArgumentType.getInteger(context, "calls"))))));
@@ -307,6 +308,10 @@ final class CompilerFixtures {
                     ? "fc_native:ir017_ir044_perf" : null;
             case "guard_typed" -> Boolean.parseBoolean(System.getenv("FC_TYPED_IR044_BENCHMARK"))
                     ? "fc_ir:ir017_ir044_perf" : null;
+            case "context_native" -> Boolean.parseBoolean(System.getenv("FC_TYPED_IR048_BENCHMARK"))
+                    ? "fc_native:ir017_ir048_perf" : null;
+            case "context_typed" -> Boolean.parseBoolean(System.getenv("FC_TYPED_IR048_BENCHMARK"))
+                    ? "fc_ir:ir017_ir048_perf" : null;
             case "dispatch_native" -> Boolean.parseBoolean(System.getenv("FC_TYPED_IR043_BENCHMARK"))
                     ? "fc_native:ir017_ir043_perf" : null;
             case "dispatch_typed" -> Boolean.parseBoolean(System.getenv("FC_TYPED_IR043_BENCHMARK"))
