@@ -41,6 +41,7 @@ FUNCTIONS = {
     ],
     P+"ext_reload": [f"execute as {LOCAL} at @s run function {NS}ext_reload_child"],
     P+"ext_reload_child": ["scoreboard players add #reload_value fc_ir 1"],
+    P+"ext_reload_alternate": ["scoreboard players add #reload_value fc_ir 99"],
     P+"ext_epoch": ["scoreboard players set #epoch fc_ir 1"],
 }
 ROOTS=("ext_at","ext_as","ext_pair","ext_rec_root","ext_rec","ext_reload")
@@ -124,10 +125,10 @@ def trace(client,work,mode,name):
     (OUT/f"{mode}-{name}.trace.txt").write_bytes(data)
     return hashlib.sha256(data).hexdigest()
 
-def reload(client,work,epoch,root,child):
+def reload(client,work,epoch,root,target,child):
     folder=work/"world/datapacks"/base.PACK/"data/fc_ir/function"
     (folder/f"{P}ext_reload.mcfunction").write_text(root+"\n")
-    (folder/f"{P}ext_reload_child.mcfunction").write_text(child+"\n")
+    (folder/f"{P}{target}.mcfunction").write_text(child+"\n")
     (folder/f"{P}ext_epoch.mcfunction").write_text(f"scoreboard players set #epoch fc_ir {epoch}\n")
     client.command("scoreboard players set #epoch fc_ir 0")
     reply=client.command("reload")
@@ -172,14 +173,14 @@ def run(mode):
         call(client,"ext_reload")
         cases["reload/initial"]=snapshot(client)
         check_subset(cases["reload/initial"],{"#reload_value":1})
-        for epoch,selector,value in ((2,SEL,7),(3,LOCAL,13)):
-            # Change the parsed selector and callee body; stale plans or
+        for epoch,selector,target,value in ((2,SEL,"ext_reload_alternate",7),(3,LOCAL,"ext_reload_child",13)):
+            # Change the parsed selector, target and callee body; stale plans or
             # stale function resolution must not survive either reload.
             reset(client)
             before=metrics(client) if enabled else None
             r.setdefault("reload_replies",[]).append(reload(
                 client,work,epoch,
-                f"execute as {selector} at @s run function {NS}ext_reload_child",
+                f"execute as {selector} at @s run function {NS}{target}",target,
                 f"scoreboard players add #reload_value fc_ir {value}\nscoreboard players add @s fc_hits 1"))
             r["layouts"][str(epoch)]=check_layouts(client,mode)
             call(client,"ext_reload")
