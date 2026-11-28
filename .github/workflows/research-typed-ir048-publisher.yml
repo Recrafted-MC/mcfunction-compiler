@@ -1,9 +1,6 @@
 name: IR-048 original Blastback incremental CPU pilot
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir048-publisher.yml']
 permissions:
   contents: read
 jobs:
