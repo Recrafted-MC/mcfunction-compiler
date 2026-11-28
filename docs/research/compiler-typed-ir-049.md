@@ -15,3 +15,7 @@ Use JDK25 experimental jdk.CPUTimeSample at 5ms CPU period, disable jdk.Executio
 Disjoint nearest identifiable Minecraft/Brigadier/compiler frame buckets, unknown Minecraft frames stay other-Minecraft instead of being attributed to ancestors; Java/runtime leaves assigned by nearest recognized owner. Preserve top leaf methods and stack prefixes, and separate overlapping ancestor presence counters. None equals exclusive method cost or removable cost. Candidate selection requires reproducible meaningful share in both validated boots, exact source/activation mapping and a concrete compiler-removable mechanism; no arbitrary engine patches. If costs are mostly required world/selector/NBT work, stop or move to different representative workload. No timing thresholds relaxed or selective retries.
 
 This is a diagnostic, not a speedup study. Full erb namespace profile is a deliberate new scope relative to IR048; no claim for generated namespace, other datapacks or player-connected gameplay.
+
+## Launch
+
+[Run 46196092118](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/46196092118) at f05adf0. Manual-only workflow restored after launch. No native profile evidence yet. Same active research branch; no production runtime/default changes.
