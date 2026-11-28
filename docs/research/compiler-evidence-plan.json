@@ -674,6 +674,14 @@
       "size": 119939,
       "digest": "sha256:c994fb9be891af3e1a4c7f29ab7b44c303c8e2c3dc7dcc66abd3e31860d49d07",
       "expired": false
+    },
+    {
+      "run": 46191624450,
+      "id": 15282618076,
+      "name": "ir048-publisher-cpu",
+      "size": 163274,
+      "digest": "sha256:069aa51b9d38e3aee7c9dc7f9d36255714efbb0ecf872775cce5719a9f776dcf",
+      "expired": false
     }
   ]
 }

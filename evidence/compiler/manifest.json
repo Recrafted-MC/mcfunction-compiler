@@ -1017,6 +1017,18 @@
       "sha256": "c994fb9be891af3e1a4c7f29ab7b44c303c8e2c3dc7dcc66abd3e31860d49d07",
       "path": "evidence/compiler/15280307773-ir048-cpu-singleton.zip",
       "bytes": 119939
+    },
+    {
+      "run": 46191624450,
+      "id": 15282618076,
+      "name": "ir048-publisher-cpu",
+      "size": 163274,
+      "digest": "sha256:069aa51b9d38e3aee7c9dc7f9d36255714efbb0ecf872775cce5719a9f776dcf",
+      "expired": false,
+      "status": "archived",
+      "sha256": "069aa51b9d38e3aee7c9dc7f9d36255714efbb0ecf872775cce5719a9f776dcf",
+      "path": "evidence/compiler/15282618076-ir048-publisher-cpu.zip",
+      "bytes": 163274
     }
   ]
 }
