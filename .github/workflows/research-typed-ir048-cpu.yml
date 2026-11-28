@@ -1,9 +1,6 @@
 name: IR-048 isolated context dispatch CPU pilot
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir048-cpu.yml']
 permissions:
   contents: read
 jobs:
