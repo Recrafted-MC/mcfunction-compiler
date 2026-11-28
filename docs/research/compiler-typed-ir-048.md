@@ -1,6 +1,6 @@
 # IR-048 — Context-transforming static function dispatch
 
-**Status:** Phase A accepted; Phase B implementation submitted for native qualification. Branch `work/compiler-ir048`, based on merged Integration-001 `fa4162181e66cf43faf727d33a918bf5379ad4de` plus documentation-only closeout `696a3340c1f7ba05c43b43de2dd220db8030676e`. No new runtime optimization or default change. No general speedup claim.
+**Status:** CLOSED — narrowly qualified opt-in research optimization. Native and publisher semantic gates accepted; empty/singleton synthetic CPU gates accepted; fanout inconclusive; publisher CPU unqualified. No production promotion or default/profile change. Retained on `work/compiler-ir048`.
 
 ## Motivation and historical scope
 
@@ -117,3 +117,7 @@ All 84 earlier artifacts verified permanently archived. [46191624450](https://gi
 |7|context|17.238|9.597%|measurement_unqualified|
 
 Neither crossover block complete; no accepted reduction or regression, no production promotion. Declining CPU and continuing JIT CPU across successive events, variable GC costs; consistent with insufficient warmup, not proof of sole cause. No retrospective exclusions or threshold relaxation. Scale sanity check, NOT a publisher prediction: synthetic parent median savings differences /32 give ~28ns per empty and ~144ns per singleton site; applying those illustrative rates to 1897/672 entries gives ~0.15ms per entire event versus ~10s total Server-thread CPU, ~0.0015%. Real source/selector/child costs differ; cannot use this as measured attribution or bound. A 5% whole-event gate would need ~0.5s/event; repeating the same benchmark solely to resolve an effect of that illustrative scale is not justified. Recommended next: original-source cost attribution/representative higher-exposure workload or close as narrowly qualified opt-in research, prioritize larger CPU-share opportunities. No claim that IR048 is ineffective generally. Archive plan 85 artifacts.
+
+### Final disposition
+
+IR048 closed as a scoped research optimization, retained default-off outside the validated profile. No repeat of the underpowered publisher A/B, no additional fanout tuning, and no integration into main on this evidence. The complete 85/85 original evidence archives are verified in the permanent manifest at archive commit 6ec3095bd77873c2c4685cc1553bc8da7a0ad85c. Subsequent research returns to sampled CPU cost and compiler-owned removable work (IR049), not static or dynamic command count alone.
