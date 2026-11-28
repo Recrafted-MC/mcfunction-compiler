@@ -981,6 +981,42 @@
       "sha256": "da36cc70f30ecb01a0bfd72c502f0a958d07ae10cd16827c760d6a72b0ca94d6",
       "path": "evidence/compiler/15278343910-ir048-native-048_extended.zip",
       "bytes": 104423
+    },
+    {
+      "run": 46187748621,
+      "id": 15281040169,
+      "name": "ir048-cpu-fanout",
+      "size": 118671,
+      "digest": "sha256:2f1997d4d65ec542ed815c70387d19929bd956ca99df2a28bc2c4ee6fcafc589",
+      "expired": false,
+      "status": "archived",
+      "sha256": "2f1997d4d65ec542ed815c70387d19929bd956ca99df2a28bc2c4ee6fcafc589",
+      "path": "evidence/compiler/15281040169-ir048-cpu-fanout.zip",
+      "bytes": 118671
+    },
+    {
+      "run": 46187748621,
+      "id": 15281035265,
+      "name": "ir048-cpu-empty",
+      "size": 122591,
+      "digest": "sha256:483ef7a879b1807bd6863e348ff3812fc64825baa480a0e6fc1ff435cd524c45",
+      "expired": false,
+      "status": "archived",
+      "sha256": "483ef7a879b1807bd6863e348ff3812fc64825baa480a0e6fc1ff435cd524c45",
+      "path": "evidence/compiler/15281035265-ir048-cpu-empty.zip",
+      "bytes": 122591
+    },
+    {
+      "run": 46187748621,
+      "id": 15280307773,
+      "name": "ir048-cpu-singleton",
+      "size": 119939,
+      "digest": "sha256:c994fb9be891af3e1a4c7f29ab7b44c303c8e2c3dc7dcc66abd3e31860d49d07",
+      "expired": false,
+      "status": "archived",
+      "sha256": "c994fb9be891af3e1a4c7f29ab7b44c303c8e2c3dc7dcc66abd3e31860d49d07",
+      "path": "evidence/compiler/15280307773-ir048-cpu-singleton.zip",
+      "bytes": 119939
     }
   ]
 }
