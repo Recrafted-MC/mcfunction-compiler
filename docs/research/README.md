@@ -30,4 +30,6 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 
 [Compiler research record through IR-047](compiler-history.md) indexes the preserved accepted, rejected and descriptive studies. Historical source links are pinned; current runtime claims belong in the maintained reference.
 
-[IR-048 — Context-transforming static function dispatch](compiler-typed-ir-048.md) begins with a native cardinality census; no runtime change or performance claim.
+[IR-048 — Context-transforming static function dispatch](compiler-typed-ir-048.md) is closed: bounded semantics and empty/singleton synthetic CPU accepted; fanout inconclusive and publisher CPU unqualified. Default-off, not promoted.
+
+[IR-049 — Publisher Server-thread CPU attribution](compiler-typed-ir-049.md) investigates remaining compiler-owned opportunities with CPU-time samples; diagnostic only.
