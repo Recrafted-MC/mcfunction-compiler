@@ -47,6 +47,9 @@ FUNCTIONS = {
 ROOTS=("ext_at","ext_as","ext_pair","ext_rec_root","ext_rec","ext_reload")
 
 def score(client, name, objective="fc_ir"):
+    # scoreboard players get requires a statically single-target selector.
+    # Do not constrain the dispatch selectors themselves.
+    if name in (SEL,LOCAL): name=name[:-1]+",limit=1]"
     return initial.score(client,name,objective)
 
 def metrics(client):
@@ -80,6 +83,9 @@ def setup(client):
     client.command("scoreboard players set #nether_entity fc_ir 0")
     poll(client,"#nether_entity",1,
          f"execute as {SEL} at @s if dimension {DIM} run scoreboard players set #nether_entity fc_ir 1")
+    client.command("scoreboard players set #nether_count fc_ir 0")
+    client.command(f"execute as {SEL} run scoreboard players add #nether_count fc_ir 1")
+    assert score(client,"#nether_count")==1,"nether fixture must be unique"
     client.command(f"scoreboard players set {SEL} fc_ir 9")
     assert score(client,SEL)==9,reply
     client.command(f"tag {LOCAL} add fc048_ext_pair")
