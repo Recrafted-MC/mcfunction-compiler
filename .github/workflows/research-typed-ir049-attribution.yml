@@ -1,9 +1,6 @@
 name: IR-049 original Blastback CPU-time attribution
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir049-attribution.yml']
 permissions:
   contents: read
 jobs:
