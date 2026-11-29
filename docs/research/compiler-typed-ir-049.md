@@ -1,6 +1,6 @@
 # IR-049 — Original publisher Server-thread CPU attribution
 
-**Status:** Diagnostic implementation, native recording pending. No optimizer proposal or performance promotion.
+**Status:** Descriptive attribution accepted; selector mechanism investigation eligible. No optimizer proposal or performance promotion.
 
 ## Rationale
 
@@ -19,3 +19,9 @@ This is a diagnostic, not a speedup study. Full erb namespace profile is a delib
 ## Launch
 
 [Run 46196092118](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/46196092118) at f05adf0. Manual-only workflow restored after launch. No native profile evidence yet. Same active research branch; no production runtime/default changes.
+
+## Accepted attribution — 46196092118
+
+Production JAR audit and static checks passed. All four recordings qualified, exact restoration state across all 12 events; sampled capture 5769 in every profiled event. Archive 15284047260 (1,237,342 bytes), SHA256 d2faa55deee505f79a6007aa3037bb3ea1fa13771df65c71c4662f82fa2b0887; independently checked ZIP CRC, SHA and all four individual JFR digests. Reviewed stored JSON summaries, not an independent JDK25 reprocessing of raw JFR (local JDK21). Sample quality: 2323/2373/2263/2216 valid, 25/22/16/27 lost, zero failed or truncated; 294/346/334/258 biased samples retained per protocol. All profiled host-quality gates pass. Profile windows 601–602 ticks. No causal A/B estimate.
+
+Pooled disjoint nearest-frame category fractions (native 4539, validated 4636 samples): selector 47.72/45.97%; world/entity 24.74/26.38%; other MC 13.59/10.72%; queue/function 5.02/6.38%; Brigadier 3.72/5.91%; score state 3.64/3.62%; execute command 0.84/0.43%; compiler 0.35/0.45%; remainder 0.39/0.13%. Inclusive selector ancestor presence 74.77/74.50/74.37/74.46% in boot order; queue ancestor presence 93.23–95.74%, not exclusive overhead. These overlap and must not be summed. Most selector-context HashMap.getNode leaves trace through HashSet.contains and EntitySelectorOptions.lambda$bootStrap$43: top-prefix counts alone 714/713/695/720, about 30–32% per recording. Exact mapped bytecode must confirm which predicate this is; do not assume tag semantics solely from hash lookup. EntityType.tryCast and ServerLevel.getEntities callback also recurrent under selector queries. The evidence suggests repeated predicate/entity traversal, not yet a compiler-removable operation. No general cache/index, global engine hook or selector semantics change authorized. Next bounded study: map exact predicate and selector shapes, source-site execution exposure and candidate traversal redundancy; distinguish necessary checks from repeated compiler-removable work, including mutation and ordering barriers. If none, change workload or close rather than force optimization. Archive plan 86 artifacts.
