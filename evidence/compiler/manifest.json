@@ -1029,6 +1029,18 @@
       "sha256": "069aa51b9d38e3aee7c9dc7f9d36255714efbb0ecf872775cce5719a9f776dcf",
       "path": "evidence/compiler/15282618076-ir048-publisher-cpu.zip",
       "bytes": 163274
+    },
+    {
+      "run": 46196092118,
+      "id": 15284047260,
+      "name": "ir049-publisher-attribution",
+      "size": 1237342,
+      "digest": "sha256:d2faa55deee505f79a6007aa3037bb3ea1fa13771df65c71c4662f82fa2b0887",
+      "expired": false,
+      "status": "archived",
+      "sha256": "d2faa55deee505f79a6007aa3037bb3ea1fa13771df65c71c4662f82fa2b0887",
+      "path": "evidence/compiler/15284047260-ir049-publisher-attribution.zip",
+      "bytes": 1237342
     }
   ]
 }
