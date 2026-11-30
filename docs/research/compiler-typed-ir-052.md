@@ -1,6 +1,6 @@
 # IR-052 — Recursive selector forwarding legality boundary
 
-**Status:** Native boundary witness and negative controls implemented; initial execution pending. No forwarding implementation.
+**Status:** Accepted native witnesses and negative controls. Unconditional forwarding rejected; conditional contract specified in IR053. No runtime implementation.
 
 IR051 verified 5588/5588 matching guard-to-next-selection pairs and 32,257,642 subsequent-selection predicate evaluations in one original event; no reuse proof. All 89 prior evidence artifacts are permanently archived. Reopened exact raw IR051 bytecode: FunctionCommand.instantiateAndQueueFunctions invokes CommandFunction.instantiate using the resolved argument CompoundTag, then constructs and queues CallFunction. CallFunction.execute debits cost, optionally calls tracer.onCall, allocates child frame and schedules the instantiated entries. ExecutionContext.runCommandQueue checks quota, runs each entry and pushes newly staged entries. MacroFunction returns a PlainTextFunction with a derived id; original macro identity must be recognized by registered actual instantiated object, not string equality of derived IDs.
 
@@ -11,3 +11,13 @@ Phase B: separate native synthetic three-marker macro loop with same selector sh
 ## Launch
 
 First workflow run [46497314020](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/46497314020) at 3499601 incorrectly retained IR051 entrypoint. Exclude it from IR052 qualification and retain any artifacts as a mislaunch. Corrected entrypoint run [46497343150](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/46497343150) at a75abeb is the actual initial IR052 diagnostic. Manual-only trigger restored. Native and fixture results pending; no optimizer.
+
+## Accepted results — 46497343150
+
+Both JAR audits, inherited static tests, native original event and three adversarial controls passed. Exact original restoration, 602 ticks, 1530 maximum sampled capture, 2 capture polls. 11358 queries; all 5588 successful guard pairs have actual focused CallFunction at +1 and selection at +2, same source object on both transitions, empty callback, no tracer, no parent return, same result object, depths 7–37. Recomputed from raw rows: 5588/5588 equal predicate counts, 32257642 next-selection predicates. Exact loop and audit child retained; breadth-first closure now includes root but remains truncated (128 functions). Not purity proof.
+
+Native stable case first/later audited, earlier not; changed storage job case first/earlier audited, later not, same source identity and scheduling yet result differs; earlier-eligibility fixture mutation at native CallFunction head also first/earlier audited, old guard entity still eligible. All expected states including budget 0 passed. Perturbation is deliberately test-only; not a report that native Blastback or Fabric actually causes this mutation. It disproves the proposed weak runtime guard under an open mutation model.
+
+Artifact 15413619419, 1008614 bytes, SHA256 f8bd637cd6e15f0c8b6e4e0672484bc74225a97712e52be0e56a7dfe2cd37d5b. Mislaunch 46497314020 completed IR051 again, artifact 15414887538, 761165 bytes, SHA256 7c56123222bfcb247b6bceb85df838a76647ea8da45d7f89993851e940444b48; exclude from IR052 qualification. Both ZIPs independently checked SHA and CRC. Preserve both. 91-artifact archive plan. No performance claim.
+
+Disposition: do not implement unconditional forwarding or rely on selected-entity eligibility, source identity, queue adjacency, or queue enqueue epoch. The current Fabric API runtime has additional execution wrappers (IR050 raw stacks show fabric-entity-events-v1 around runExecutable/runModifier paths and CommandQueueEntry.execute); unmodified mapped vanilla bytecode alone does not audit effective callbacks. An effect seal or authoritative relevant-mutation invalidation is a required independent premise, not inferred from trace agreement. See IR053 for the narrow contract and decision.
