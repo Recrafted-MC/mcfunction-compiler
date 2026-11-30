@@ -7,7 +7,10 @@
     "ScoreboardQueueInjectionMixin",
     "IR048BuildContextsFixtureMixin",
     "IR048ContextChainFixtureMixin",
-    "IR048FunctionBuilderFixtureMixin"
+    "IR048FunctionBuilderFixtureMixin",
+    "IR050FunctionBuilderFixtureMixin",
+    "IR050EntitySelectorFixtureMixin",
+    "IR050PredicateFixtureMixin"
   ],
   "injectors": {
     "defaultRequire": 1
