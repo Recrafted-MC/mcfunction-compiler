@@ -56,7 +56,8 @@ def original():
     pub.base.options=lambda _:options(ORIGINAL,False)
     proc,client,log=pub.base.launch("ir052-original")
     try:
-        assert "fixture_build=true" in client.command("functioncompiler status")
+        status=client.command("functioncompiler status")
+        assert "fixture_build=true" in status,status
         event=pub.event(prior.Boundary(client),label="ir052-original",census=True)
         assert event["state"]==json.loads(raw)["event"]["state"]
     finally:synthetic.stop(proc,client,log)
@@ -68,7 +69,7 @@ def original():
              "depth_range":[min(p["depth"] for p in pairs),max(p["depth"] for p in pairs)],
              "queue_delta_histogram":dict(Counter(p["selection_queue"]-p["guard_queue"] for p in pairs))}
     print("IR052_ORIGINAL "+json.dumps(summary),flush=True)
-    return {"event":event,"source":source,"source_review":review,"sites":sites,"queries":rows,"witnesses":pairs,"summary":summary}
+    return {"runtime_status":status,"event":event,"source":source,"source_review":review,"sites":sites,"queries":rows,"witnesses":pairs,"summary":summary}
 
 def target(tag):
     return "@e[type=minecraft:marker,tag="+tag+",limit=1]"
