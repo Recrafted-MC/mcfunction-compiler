@@ -1,6 +1,6 @@
 # IR-050 — Native selector predicate/source attribution
 
-**Status:** Phase A accepted — exact tag predicate confirmed and partial source attribution. No optimizer or demonstrated reuse.
+**Status:** Phases A/B accepted — exact tag predicate and near-complete source attribution; recursive audit loop identified. No optimizer or demonstrated reuse.
 
 IR049 found ~30–33% sampled CPU at HashMap.getNode through EntitySelectorOptions.lambda$bootStrap$43. First inspect the exact compile classpath's mapped class with javap, retain class SHA and actual descriptor/body, verify whether getTags and Set.contains explain the sampled path. Do not assume a tag predicate before inspection.
 
@@ -33,3 +33,18 @@ Screen distinct positive-tag global marker selectors in nearby executed static s
 ### Phase B launch
 
 [46336450068](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/46336450068) at 9212c7e. Manual-only trigger restored after launch. Native macro and adapter identity registration, expanded attribution and traversal-screen output pending qualification. No runtime changes to production or main.
+
+
+### Phase B accepted — 46336450068
+
+Production and fixture JAR audits, static contracts, exact mapped tag predicate and frozen native restoration all passed. Artifact 15339744597 (1,448,251 bytes), SHA256 e4c37ccfb5bf40fd02673d1fe158ce3eaa6bc2ab9a528c74c5c2667de79aa727 independently verified ZIP digest and CRC. Event 601 ticks, maximum sampled capture 1530 (not total capture). Native instrumentation only; no timing comparison.
+
+321711 registered selector identities/sites, 44841 reached attributed rows, 4199465 attributed findEntities calls and returns, 3 unmatched identities/calls/returns. 135967242 predicate evaluations, 135965709 attributed (99.9988725%), 1533 unmatched, zero outside scopes, no overflow. Static erb 69305793, macro erb 66659916, generated static erb_generated zero; direct arguments 135965614, ScoreHolderArgument$SelectorResult 95. Unknown stack groups 1532 from terminal numeric execute entity condition and 1 from top-level execute modifier (RCON path); first-observed stacks, not exact source attribution. Predicate counts are not CPU shares.
+
+Dominant function erb:restore/audit_loop_macro: 65570182 evaluations (48.225% of entire event). Expanded job=1, same marker selector type=minecraft:marker,tag=erb.block,tag=!erb.audit_done,scores={erb.job=1},limit=1 at both sites. Index 0 as/at audit_one: 5769 calls, 5769 outputs, 33300999 predicates; index 1 if entity recursive macro call: 5589 calls, 5588 outputs, 32269183 predicates. Both max output 1, ~5772/~5774 predicate evaluations per call. audit_one index 2 explicitly tags @s add erb.audit_done (5769 calls); membership changes during audit, so no naive reuse across audit_one. The guard-to-next-entry query might be redundant under proven context, exact effect/queue boundaries and macro argument stability, but not yet proved; existing budget guard, quota, feedback, ordering, recursive scheduling, native predicate semantics and arbitrary limit must be preserved. Count magnitude consistent with repeated scans through progressively audited markers; no per-call scan distribution or complexity proof collected. Strong candidate for targeted loop analysis rather than unrelated static shared traversal or generic cache.
+
+Reporting defect: template_match expected leading dollar marker, but Pack.command_lines strips it before inventory. Original macro_predicates_without_template_index_match=66659916 is a false negative; independently re-evaluated all 13 macro rows from raw results using normalized placeholder/literal matching at exact recorded index, all match, corrected mismatch count 0. Retain original artifact; matcher and regression test corrected at 354279d/2958ec2. New test not yet CI executed. This is source correspondence, not proof of all original macro bindings or safety.
+
+Distinct-selector static screen: 33 candidate sites, 10 pairs, 13621553 sum pair-min predicate exposures (10.018% of all, not savings, may overlap and exclude limit=1 macro loop by design). Every pair has observable barriers (8 entity/world/context, 3 opaque call/control, 2 score/feedback/reentrancy occurrences); zero proved reusable. Most exposed pairs restore/job_tick 4→8 (3117420), runtime/finish 0→1 and 1→2, job/quiet_tick 3→4 (each 2618235); native calls or score/return/kill boundaries. No safe fusion established.
+
+Disposition: expanded attribution accepted; prioritize narrow audit loop mechanism review next. Inspect exact original source/callee effects and mapped selector early-exit/order contract; establish whether guard/next-iteration duplicate query can be eliminated legally, estimate addressable share, reject if no proof. Also consider whether compiler-specialized query strategy could reduce traversal while preserving live native semantics, but do not introduce a global index or engine hook without separate architectural decision. No optimizer, no CPU improvement claim, no production runtime change. Archive plan 88 artifacts.
