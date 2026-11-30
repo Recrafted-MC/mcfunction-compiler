@@ -19,3 +19,7 @@ One production JAR native original publisher event, exact pinned input and froze
 ## Decision rule
 
 After Phase A inspect the effective method slices and actual wrapper behavior. Identify whether dynamic callback fan-out and the relevant native path can be certified by a bounded closed-world proof; do not treat fingerprints, observed absence of mutation, or static absence of direct writes as sufficient. If required runtime callbacks cannot be authoritatively audited/guarded or the supported-runtime contract is impractical, stop this candidate under compiler-only constraints. A cheap effect fence may only be proposed after the proof is complete, and must pass negative controls (changed macro, earlier candidate eligible, reentrant queue, trace/callback, quota/permission/reload) before timing. Phase A is evidence acquisition, not a new forwarding prototype. No changes to main or production runtime behavior.
+
+## Launch
+
+[46502534594](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/46502534594) at 2096f22. Manual-only trigger restored. All 91 prior evidence artifacts permanently archived (IR053). Agent and effective capture still require native qualification; no effect certificate claimed.
