@@ -42,7 +42,7 @@ jobs:
       - name: Observe original dispatch and test adversarial native controls
         env:
           ORG_GRADLE_PROJECT_fcIntegrationFixtures: 'true'
-        run: python3 -u scripts/ci_typed_ir051_audit_loop.py
+        run: python3 -u scripts/ci_typed_ir052_forwarding.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
