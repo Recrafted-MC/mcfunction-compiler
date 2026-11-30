@@ -15,9 +15,11 @@ def decode(s):return base64.b64decode(s,validate=True).decode()
 def template_match(template,expanded):
     # Matching an instantiated input at the original index is evidence of
     # source correspondence, not a reconstructed macro parameter binding.
-    if not template.startswith("$"):return template==expanded
-    parts=re.split(r"\$\([^)]+\)",template[1:])
-    if len(parts)<2:return False
+    # Pack.command_lines normalizes away the leading macro marker.
+    if template.startswith("$") and not template.startswith("$("):
+        template=template[1:].lstrip()
+    parts=re.split(r"\$\([^)]+\)",template)
+    if len(parts)<2:return template==expanded
     return re.fullmatch(".*".join(map(re.escape,parts)),expanded) is not None
 
 def parse(log,pack):
