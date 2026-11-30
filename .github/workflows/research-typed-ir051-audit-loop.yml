@@ -1,9 +1,6 @@
 name: IR-051 recursive audit loop native trace
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir051-audit-loop.yml']
 permissions:
   contents: read
 jobs:
