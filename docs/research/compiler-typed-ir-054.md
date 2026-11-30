@@ -1,6 +1,6 @@
 # IR-054 — Effective runtime effect-fence feasibility
 
-**Status:** Bounded diagnostic implemented; effective-runtime evidence pending. No forwarding authority.
+**Status:** Effective-definition capture accepted; targeted wrapper review encouraging. Effect authority remains unresolved; no forwarding admitted.
 
 ## Compiler boundary
 
@@ -23,3 +23,14 @@ After Phase A inspect the effective method slices and actual wrapper behavior. I
 ## Launch
 
 [46502534594](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/46502534594) at 2096f22. Manual-only trigger restored. All 91 prior evidence artifacts permanently archived (IR053). Agent and effective capture still require native qualification; no effect certificate claimed.
+
+
+## Accepted Phase A — 46502534594
+
+All reference/static checks, ordinary JAR audit, exact publisher and restoration passed. Native ordinary build, wrapper disabled, typed profile off, no fixture build. 602 ticks, maximum sampled capture 1530 (one poll, not actual total). Artifact 15417389139, 547306 bytes, SHA256 0fc0452c622d16c593e0b7cf2d0a124aa84fedaf24fd2892ddee747820f5b14b; independently verified digest and ZIP CRC. 2099 captured definitions in one defining loader, 118 disassembled, 295 lexical hook invocation edges, 3514 dynamic invocation sites over broad captured classes, not the exact forwarding path or unique runtime callback count. Effect authority false.
+
+Targeted review of actual captured javap text: ContextChain.wrapMethod$…$fabric-entity-events-v1$onRunExecutable checks the first parsed literal, creates EffectEventContextImpl, pushes MobEffectUtil context, invokes Operation.call and pops in normal/exceptional paths. CommandQueueEntry.wrapMethod$…$fabric-entity-events-v1$onExecute takes a direct Operation.call branch unless action is BuildContexts.TopLevel with literal, where it similarly wraps with push/pop. MobEffectUtil.pushContext/popContext are ThreadLocal.get then Stack.push/pop; initialization builds stack with default context. No direct listener fanout in these two wrapper bodies or these push/pop methods. Retain wrappers; Operation.call still invokes actual command/entry and must be resolved; generated bridges are not a full runtime call-graph proof. Do not extrapolate this to other Fabric hooks or all listener behavior.
+
+Remaining concrete boundaries: effective CallFunction.execute calls both compiler scheduler preflight hooks before native debit/entries/frame/ContinuationTask; FunctionCommand$2.arguments calls compiler selective macro-arguments hook and dynamic ArgProvider.access then getArgumentTag. FunctionCommand.queueFunctionsNoReturn clears callbacks, decorates output, instantiates and binds exact CallFunction. MacroFunction.instantiate stringifies arguments, accesses native LRU cache and calls substituteAndParse on cache miss; a cache-hit-only candidate could conservatively exclude new parse/compile effects while retaining native instantiation, but hit exposure is unmeasured and purity not proved. BuildContexts.execute calls dynamic profiler push/pop, redirect modifiers and CustomCommandExecutor; EntitySelector.checkPermissions uses PermissionSet.hasPermission. Same source object is not permission proof. Need actual concrete callback/provider/profiler/permission identities and effective definitions, including generated lambdas, allowed configuration and selector predicate semantics. Current capture lacks selected disassemblies for Frame, ExecutionControl, CommandResultCallback, BuildContexts$TopLevel, PermissionSet, Entity, CompoundTag, ProbeConfiguration and profiler implementation; some definitions are in inventory, not audited. Definition observer not a complete attestation of hidden classes or later transformations. Native-off evidence does not certify validated profile, and broad invocation counts cannot size the exact effect closure.
+
+Recommended next bounded step: resolve the exact normal-path effective call/receiver identities for one guard-to-consumer interval; explicitly distinguish native macro cache hit/miss, real provider, permission checks and profiler/callback behavior. Require a small auditable path with fail-closed exclusions, measure admission coverage before proposing a one-shot fast path. Do not repeat a broad census or launch timing yet. If unresolved dynamic effects cannot be excluded cheaply, stop under compiler-only constraints. No optimizer or production runtime change. Archive plan 92 artifacts.
