@@ -1101,6 +1101,18 @@
       "sha256": "f8bd637cd6e15f0c8b6e4e0672484bc74225a97712e52be0e56a7dfe2cd37d5b",
       "path": "evidence/compiler/15413619419-ir052-forwarding-legality.zip",
       "bytes": 1008614
+    },
+    {
+      "run": 46502534594,
+      "id": 15417389139,
+      "name": "ir054-effective-runtime",
+      "size": 547306,
+      "digest": "sha256:0fc0452c622d16c593e0b7cf2d0a124aa84fedaf24fd2892ddee747820f5b14b",
+      "expired": false,
+      "status": "archived",
+      "sha256": "0fc0452c622d16c593e0b7cf2d0a124aa84fedaf24fd2892ddee747820f5b14b",
+      "path": "evidence/compiler/15417389139-ir054-effective-runtime.zip",
+      "bytes": 547306
     }
   ]
 }
