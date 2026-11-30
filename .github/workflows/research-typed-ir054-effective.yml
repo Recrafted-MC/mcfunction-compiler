@@ -1,0 +1,50 @@
+name: IR-054 effective runtime effect-fence audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir054-effective.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify reference contract and effective-capture inventory
+        run: |
+          python3 scripts/check_ir053_forwarding_contract.py
+          python3 -m unittest discover -s tests -p test_typed_ir054_effective.py -v
+          python3 -m unittest discover -s tests -p test_integration_001.py -v
+          python3 -m py_compile scripts/ci_typed_ir054_effective.py
+      - name: Build and audit ordinary JAR
+        run: |
+          ./gradlew --no-daemon clean build
+          python3 scripts/check_compiler_jar.py production
+          python3 - <<'PY'
+          import pathlib,zipfile
+          jars=[p for p in pathlib.Path("build/libs").glob("*.jar") if not p.name.endswith("-sources.jar")]
+          assert len(jars)==1
+          with zipfile.ZipFile(jars[0]) as jar:
+              assert not any("IR054ClassCapture" in name for name in jar.namelist())
+          PY
+      - name: Fetch exact original publisher
+        run: PYTHONPATH=scripts python3 -c 'from ci_typed_ir015_fetch import fetch; print(fetch("blastback"))'
+      - name: Collect effective native runtime definitions and restoration witness
+        run: python3 -u scripts/ci_typed_ir054_effective.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir054-effective-runtime
+          path: build/reports/
+          if-no-files-found: warn
+          retention-days: 30
