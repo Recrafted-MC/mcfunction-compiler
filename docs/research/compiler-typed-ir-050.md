@@ -1,6 +1,6 @@
 # IR-050 — Native selector predicate/source attribution
 
-**Status:** Bounded diagnostic implemented; initial execution pending. No optimizer.
+**Status:** Phase A accepted — exact tag predicate confirmed and partial source attribution. No optimizer or demonstrated reuse.
 
 IR049 found ~30–33% sampled CPU at HashMap.getNode through EntitySelectorOptions.lambda$bootStrap$43. First inspect the exact compile classpath's mapped class with javap, retain class SHA and actual descriptor/body, verify whether getTags and Set.contains explain the sampled path. Do not assume a tag predicate before inspection.
 
@@ -13,3 +13,13 @@ Phase B only after observed counts: inspect hot source intervals and transitive 
 ## Launch
 
 [46332865291](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/46332865291) at 48c73b8. Manual-only trigger restored after launch. All 86 preceding evidence ZIPs verified permanently archived. No mapped or dynamic result yet; fixture injection and source matching remain unqualified. No production runtime changes.
+
+## Accepted Phase A — 46332865291
+
+Both JAR audits, native census and exact frozen restoration passed. 600 ticks; sampled capture 1530 (not actual total capture). Artifact 15338672558, 314622 bytes, SHA256 47b0c096d0b989c02a7c62328a884e54a91b06c93d73dcffd47f6ef8781554b4 independently verified ZIP CRC and digest. Mapped class SHA256 94ac88c76fc2bc17da01336e0eb40a614bad21dc3a26aa701167142d42b219bc. lambda$bootStrap$43 descriptor (Ljava/lang/String;ZLnet/minecraft/world/entity/Entity;)Z: empty tag uses entityTags().isEmpty(), nonempty tag entityTags().contains(tag), both XOR inversion. Original report tag_membership_confirmed=false is a lexical check bug (searched getTags, actual entityTags); exact bytecode confirms predicate. Correct reporting check only, preserve original archive, no rerun needed solely for that bug.
+
+16694 registered identities, 7389 reached attributed positions; 259909 attributed and 3939506 unmatched findEntities calls; every call returned. 136053634 predicate executions, 69392090 attributed (51.003%), 66661544 unmatched, zero outside scopes. Counts include true and false predicate results and empty-tag checks; not CPU shares. Top site erb:restore/tick index 0: 1816 calls, 10462882 predicate executions, 1261 returned entities, max 1, ~5761.5 predicates/call. Previously suspected erb:restore/job_tick index 4: 541 calls, 6243681 predicate evaluations, 647279 returned entities. Top 12 attributed sites total 44606005 evaluations (32.786% of all). Many single-tag queries return at most one entity while evaluating thousands of markers.
+
+Lexical inventory: 888 @e tag sites, 825 distinct function/selector groups, 63 repeated pairs; only 11 pairs have both positions reached; sum of min predicate counts across pairs 2945594 (2.165% of total), illustrative paired exposure only, not savings/upper bound, pairs can overlap and dynamic calls need not align. None of top 12 attributed sites has a repeated identical @e tag selector in its own function. Largest observed repeats in erb:capture/schedule include tag mutations and nested function calls; not automatically legal. erb:source/tick_dimension adjacent watcher pair (523202 predicates per site, 120 calls each, zero selected in headless event) has intervening score writes/feedback/reentrancy to account for. No cache or reuse proof. Approximately 49% unattributed remains material; unknown includes unregistered namespaces, macros, argument adapters, RCON and other native calls, not assignable to any of those without further evidence.
+
+Next recommended: before implementing anything, resolve unmatched identities by namespace, static versus macro origin and argument adapter; then examine shared traversal across high-exposure distinct selectors only where source/ordering/mutation boundaries permit. Exact same-selector local reuse is not presently compelling. Do not equate sparse results with proof of a removable traversal. No performance claim or runtime change. Archive plan 87 artifacts.
