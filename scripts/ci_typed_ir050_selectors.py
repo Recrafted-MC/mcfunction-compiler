@@ -36,7 +36,7 @@ def mapped():
     body="\n".join(lines[i:end])
     assert re.search(r"descriptor: .*\)Z",body),body
     report={"mapped_class_sha256":jars[0][1],"mapped_jar":jars[0][0].name,
-            "method":METHOD,"body":body,"tag_membership_confirmed":"getTags:" in body and "contains:" in body}
+            "method":METHOD,"body":body,"tag_membership_confirmed":"Entity.entityTags:" in body and "java/util/Set.contains:" in body}
     print("IR050_MAPPED "+json.dumps(report),flush=True)
     return report
 
