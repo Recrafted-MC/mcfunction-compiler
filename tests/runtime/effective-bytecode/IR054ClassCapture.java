@@ -16,6 +16,7 @@ public final class IR054ClassCapture {
         "net/minecraft/world/level/entity/", "net/minecraft/server/level/",
         "net/minecraft/world/entity/", "net/minecraft/nbt/",
         "net/minecraft/server/ServerFunction", "net/minecraft/server/MinecraftServer",
+        "net/minecraft/server/ServerScoreboard", "net/minecraft/server/permissions/",
         "com/mojang/brigadier/", "net/fabricmc/fabric/", "dev/functioncompiler/"
     };
 
