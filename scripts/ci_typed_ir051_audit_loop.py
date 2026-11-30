@@ -2,7 +2,7 @@
 """IR051: actual native audit-loop query order and cost, source/mapped legality audit."""
 from __future__ import annotations
 import base64, hashlib, json, os, re, statistics, subprocess, zipfile
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 import ci_typed_ir050_selectors as prior
 import ci_typed_ir050_expanded as expanded
@@ -55,9 +55,9 @@ def source_review(pack):
     a=[s for _,s in prior.selectors(root[0]) if s.startswith("@e[")]
     b=[s for _,s in prior.selectors(root[1]) if s.startswith("@e[")]
     assert len(a)==len(b)==1 and a==b and "limit=1" in a[0],(a,b)
-    pending=[FOCUS,"erb:restore/audit_one"]; seen=set(); bodies={}; missing=set(); truncated=False
+    pending=deque([FOCUS,"erb:restore/audit_one"]); seen=set(); bodies={}; missing=set(); truncated=False
     while pending:
-        fid=pending.pop()
+        fid=pending.popleft()
         if fid in seen:continue
         if len(seen)>=128:truncated=True;break
         seen.add(fid)
