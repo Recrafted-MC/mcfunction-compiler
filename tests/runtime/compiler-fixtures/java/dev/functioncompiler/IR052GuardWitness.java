@@ -39,6 +39,7 @@ public final class IR052GuardWitness {
                             boolean returning,long queue,boolean focus){
         if(!ENABLED || guard==null || !focus)return;
         calls++;callQueue=queue;callSource=source;depth=frame.depth();
+        IR054PathWitness.call(function,source,context,callback);
         tracer=context.tracer()!=null;emptyCallback=callback==CommandResultCallback.EMPTY;
         returnParent=returning;
         if(PERTURB && armed!=null){
