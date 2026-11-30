@@ -1,9 +1,6 @@
 name: IR-054B concrete forwarding path audit
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir054-path.yml']
 permissions:
   contents: read
 jobs:
