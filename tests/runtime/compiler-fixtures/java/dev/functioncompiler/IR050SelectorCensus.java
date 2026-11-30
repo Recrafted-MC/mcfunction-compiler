@@ -12,9 +12,18 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import java.util.*;
 import java.nio.charset.StandardCharsets;
+import java.lang.reflect.Field;
+import java.security.MessageDigest;
+import net.minecraft.commands.functions.InstantiatedFunction;
 
  /** Fixture-only native selector identity and predicate-call census. */
 public final class IR050SelectorCensus {
+    private static final boolean EXPANDED=Boolean.parseBoolean(System.getenv("FC_IR050_EXPANDED"));
+    private static final int MAX_IDENTITIES=500_000;
+    private static final Map<EntitySelector,Site> UNRESOLVED=new IdentityHashMap<>();
+    private static final Map<String,List<Field>> ADAPTER_FIELDS=new HashMap<>();
+    private static final Set<String> NAMESPACES=new HashSet<>(Arrays.asList(System.getenv().getOrDefault("FC_IR050_NAMESPACES","erb").split(",")));
+    private static long overflow;
     private static final Map<EntitySelector,Site> SITES=new IdentityHashMap<>();
     private static final Map<String,Site> KEYS=new LinkedHashMap<>();
     private static final ThreadLocal<ArrayDeque<Scope>> SCOPES=ThreadLocal.withInitial(ArrayDeque::new);
@@ -24,14 +33,44 @@ public final class IR050SelectorCensus {
     private record Scope(EntitySelector selector,Site site) {}
     private static final class Site {
         final String key,input,selector;
+        String firstPredicateStack="",adapter="";
         long calls,returns,outputs,maxOutputs,predicates,passes;
         Site(String key,String input,String selector){this.key=key;this.input=input;this.selector=selector;}
         void reset(){calls=returns=outputs=maxOutputs=predicates=passes=0;}
     }
     private IR050SelectorCensus(){}
+    private static EntitySelector unwrap(Object value){
+        if(value instanceof EntitySelector selector)return selector;
+        if(!EXPANDED || value==null)return null;
+        Class<?> type=value.getClass();
+        if(!type.getName().startsWith("net.minecraft.commands.arguments."))return null;
+        var fields=ADAPTER_FIELDS.computeIfAbsent(type.getName(),key->{
+            var matches=new ArrayList<Field>();
+            for(Field f:type.getDeclaredFields()){
+                if(f.getType()==EntitySelector.class && !java.lang.reflect.Modifier.isStatic(f.getModifiers())
+                        && f.trySetAccessible())matches.add(f);
+            }
+            return List.copyOf(matches);
+        });
+        if(fields.size()!=1)return null;
+        try{return (EntitySelector)fields.getFirst().get(value);}
+        catch(IllegalAccessException ignored){return null;}
+    }
+    private static String digest(String text){
+        try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));}
+        catch(java.security.NoSuchAlgorithmException e){throw new IllegalStateException(e);}
+    }
     public static synchronized void register(Identifier id,CommandFunction<?> built){
-        if (!id.getNamespace().equals("erb") || !(built instanceof PlainTextFunction<?> plain))return;
+        if (!(built instanceof PlainTextFunction<?> plain))return;
         if(active){invalid++;return;}
+        registerEntries(id,plain,false);
+    }
+    public static synchronized void registerMacro(Identifier id,InstantiatedFunction<?> built){
+        if(!EXPANDED || !(built instanceof PlainTextFunction<?> plain))return;
+        registerEntries(id,plain,true);
+    }
+    private static void registerEntries(Identifier id,PlainTextFunction<?> plain,boolean macro){
+        if (!NAMESPACES.contains(id.getNamespace()))return;
         for(int i=0;i<plain.entries().size();i++){
             if(!(plain.entries().get(i) instanceof BuildContexts.Unbound<?> entry))continue;
             var access=(BuildContextsAccessor<?>)entry;
@@ -43,31 +82,50 @@ public final class IR050SelectorCensus {
             for(var context:contexts){
                 for(var node:context.getNodes()){
                     String name=node.getNode().getName();
-                    EntitySelector selector;
-                    try{selector=context.getArgument(name,EntitySelector.class);}
+                    Object value;
+                    try{value=context.getArgument(name,Object.class);}
                     catch(IllegalArgumentException ignored){continue;}
+                    EntitySelector selector=unwrap(value);
                     if(selector==null)continue;
                     String text=context.getInput().substring(node.getRange().getStart(),node.getRange().getEnd());
                     if(!text.startsWith("@"))continue;
-                    String key=id+":"+i+":"+node.getRange().getStart();
-                    Site site=KEYS.computeIfAbsent(key,k->new Site(k,access.functionCompiler$getCommandInput(),text));
-                    if(!site.input.equals(access.functionCompiler$getCommandInput()) || !site.selector.equals(text)){invalid++;continue;}
-                    Site previous=SITES.put(selector,site);
-                    if(previous!=null && previous!=site)invalid++;
+                    String input=access.functionCompiler$getCommandInput();
+                    String base=id+":"+i+":"+node.getRange().getStart();
+                    Site previous=SITES.get(selector);
+                    if(previous!=null){
+                        if(!previous.input.equals(input) || !previous.selector.equals(text) ||
+                           !(previous.key.equals(base) || previous.key.startsWith("macro|"+base+"|")))invalid++;
+                        continue;
+                    }
+                    if(SITES.size()>=MAX_IDENTITIES){overflow++;continue;}
+                    String key=macro?"macro|"+base+"|"+digest(input):base;
+                    Site site=KEYS.computeIfAbsent(key,k->new Site(k,input,text));
+                    if(!site.input.equals(input) || !site.selector.equals(text)){invalid++;continue;}
+                    site.adapter=value instanceof EntitySelector?"direct":value.getClass().getName().split("/")[0].split("\\$\\$Lambda")[0];
+                    SITES.put(selector,site);
                 }
             }
         }
     }
     public static synchronized int start(CommandSourceStack source){
         if(active || KEYS.isEmpty() || invalid!=0)return 0;
-        SCOPES.remove();UNKNOWN.reset();outside=0;KEYS.values().forEach(Site::reset);
+        SCOPES.remove();UNKNOWN.reset();UNRESOLVED.clear();outside=0;KEYS.values().forEach(Site::reset);
         active=true;
         source.sendSuccess(()->Component.literal("FC_EXEC started ir050"),false);
         return 1;
     }
     public static void enter(EntitySelector selector){
         if(!active)return;
-        Site site=SITES.getOrDefault(selector,UNKNOWN);
+        Site site=SITES.get(selector);
+        if(site==null){
+            site=UNKNOWN;
+            if(EXPANDED){
+                Site known=UNRESOLVED.get(selector);
+                if(known!=null)site=known;
+                else if(UNRESOLVED.size()<MAX_IDENTITIES){site=new Site("unattributed","","");UNRESOLVED.put(selector,site);}
+                else overflow++;
+            }
+        }
         SCOPES.get().push(new Scope(selector,site));site.calls++;
     }
     public static void exit(EntitySelector selector,List<?> result){
@@ -81,12 +139,19 @@ public final class IR050SelectorCensus {
         if(!active)return;
         Scope scope=SCOPES.get().peek();
         if(scope==null){outside++;return;}
-        scope.site.predicates++;if(passed)scope.site.passes++;
+        Site site=scope.site;
+        site.predicates++;if(passed)site.passes++;
+        if(EXPANDED && site!=UNKNOWN && site.key.equals("unattributed") && site.firstPredicateStack.isEmpty()){
+            site.firstPredicateStack=StackWalker.getInstance().walk(frames->frames
+                    .filter(f->!f.getClassName().startsWith("dev.functioncompiler."))
+                    .limit(24).map(f->f.getClassName()+"."+f.getMethodName())
+                    .collect(java.util.stream.Collectors.joining(";")));
+        }
     }
     private static String encoded(String s){return Base64.getEncoder().encodeToString(s.getBytes(StandardCharsets.UTF_8));}
     private static void report(Site s){
-        FunctionCompilerMod.LOGGER.info("IR050_SITE key={} calls={} returns={} outputs={} max={} predicates={} passes={} input64={} selector64={}",
-          s.key,s.calls,s.returns,s.outputs,s.maxOutputs,s.predicates,s.passes,encoded(s.input),encoded(s.selector));
+        FunctionCompilerMod.LOGGER.info("IR050_SITE key={} calls={} returns={} outputs={} max={} predicates={} passes={} input64={} selector64={} adapter64={}",
+          s.key,s.calls,s.returns,s.outputs,s.maxOutputs,s.predicates,s.passes,encoded(s.input),encoded(s.selector),encoded(s.adapter));
     }
     public static synchronized int stop(CommandSourceStack source){
         if(!active)return 0;
@@ -97,6 +162,17 @@ public final class IR050SelectorCensus {
         for(Site s:KEYS.values()){
             if(s.calls!=s.returns)invalid++;
             if(s.calls>0)report(s);
+        }
+        if(EXPANDED){
+            Map<String,Long> origins=new LinkedHashMap<>();
+            for(Site s:UNRESOLVED.values()){
+                UNKNOWN.calls+=s.calls;UNKNOWN.returns+=s.returns;UNKNOWN.outputs+=s.outputs;
+                UNKNOWN.maxOutputs=Math.max(UNKNOWN.maxOutputs,s.maxOutputs);
+                UNKNOWN.predicates+=s.predicates;UNKNOWN.passes+=s.passes;
+                if(s.predicates>0)origins.merge(s.firstPredicateStack,s.predicates,Long::sum);
+            }
+            for(var e:origins.entrySet())FunctionCompilerMod.LOGGER.info("IR050_UNKNOWN_ORIGIN predicates={} firstStack64={}",e.getValue(),encoded(e.getKey()));
+            FunctionCompilerMod.LOGGER.info("IR050_EXPANDED overflow={} unknownObjects={}",overflow,UNRESOLVED.size());
         }
         if(UNKNOWN.calls!=UNKNOWN.returns)invalid++;
         report(UNKNOWN);
