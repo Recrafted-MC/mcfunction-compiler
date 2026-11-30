@@ -35,7 +35,7 @@ public final class IR050SelectorCensus {
     private static final Site UNKNOWN=new Site("unattributed","","");
     private static volatile boolean active;
     private static long invalid, outside;
-    private record Scope(EntitySelector selector,Site site,long before,long ordinal,long queue,String source) {}
+    private record Scope(EntitySelector selector,Site site,long before,long ordinal,long queue,String source,CommandSourceStack actualSource) {}
     private static final class Site {
         final String key,input,selector;
         String firstPredicateStack="",adapter="";
@@ -120,10 +120,14 @@ public final class IR050SelectorCensus {
         if(active || (KEYS.isEmpty() && FOCUS.isEmpty()) || invalid!=0)return 0;
         SCOPES.remove();UNKNOWN.reset();UNRESOLVED.clear();outside=0;KEYS.values().forEach(Site::reset);
         TRACE.clear();queueOrdinal=traceOrdinal=0;
+        IR052GuardWitness.reset();
         active=true;
         source.sendSuccess(()->Component.literal("FC_EXEC started ir050"),false);
         return 1;
     }
+    public static boolean focusActive(){return active && !FOCUS.isEmpty();}
+    public static long queueOrdinal(){return queueOrdinal;}
+    public static boolean focusFunction(InstantiatedFunction<?> function){return MACROS.contains(function);}
     public static void queueEntry(){
         if(active && !FOCUS.isEmpty())queueOrdinal++;
     }
@@ -147,7 +151,7 @@ public final class IR050SelectorCensus {
         String context=trace?source.getLevel().dimension()+"|"+source.getPosition()+"|"+source.getRotation()+"|"+
                 (source.getEntity()==null?"none":source.getEntity().getUUID().toString()):"";
         SCOPES.get().push(new Scope(selector,site,trace?site.predicates:0,
-                trace?++traceOrdinal:0,trace?queueOrdinal:0,context));site.calls++;
+                trace?++traceOrdinal:0,trace?queueOrdinal:0,context,trace?source:null));site.calls++;
     }
     public static void exit(EntitySelector selector,List<?> result){
         if(!active)return;
@@ -158,6 +162,9 @@ public final class IR050SelectorCensus {
             if(TRACE.size()>=MAX_TRACE || result.size()>1)overflow++;
             else{
                 String selected=result.isEmpty()?"none":((net.minecraft.world.entity.Entity)result.getFirst()).getUUID().toString();
+                var entity=result.isEmpty()?null:(net.minecraft.world.entity.Entity)result.getFirst();
+                if(s.key.startsWith("macro|"+FOCUS+":1:"))IR052GuardWitness.guard(scope.ordinal,scope.queue,scope.actualSource,entity);
+                else if(s.key.startsWith("macro|"+FOCUS+":0:"))IR052GuardWitness.selection(scope.ordinal,scope.queue,scope.actualSource,entity);
                 TRACE.add("IR051_QUERY ordinal="+scope.ordinal+" queue="+scope.queue+" key="+s.key+
                         " predicates="+(s.predicates-scope.before)+" result="+selected+" source64="+encoded(scope.source));
             }
