@@ -73,14 +73,22 @@ def select_server(root):
     for pid in root.iterdir():
         if not pid.is_dir():
             continue
+        definitions = {}
         for loader in pid.iterdir():
-            if loader.is_dir() and all((loader / (name + ".class")).is_file() for name in REQUIRED):
-                candidates.append((pid, loader))
-    assert len(candidates) == 1, f"expected one server loader, got {candidates}"
-    pid, loader = candidates[0]
+            if not loader.is_dir():
+                continue
+            for path in loader.rglob("*.class"):
+                name = path.relative_to(loader).as_posix()[:-6]
+                definitions.setdefault(name, []).append(path)
+        if all(name in definitions for name in REQUIRED):
+            candidates.append((pid, definitions))
+    assert len(candidates) == 1, f"expected one server process, got {[p.name for p, _ in candidates]}"
+    pid, definitions = candidates[0]
     assert (pid / "agent-ready").is_file()
     assert not (pid / "capture-errors").exists(), (pid / "capture-errors").read_text()
-    return pid, loader
+    # A required or disassembled name must resolve uniquely; do not
+    # assume Brigadier and every Minecraft class share a defining loader.
+    return pid, definitions
 
 
 def calls(text):
@@ -98,19 +106,18 @@ def calls(text):
 
 
 def collect(root):
-    pid, loader = select_server(root)
+    pid, definitions = select_server(root)
     inventory = []
     selected = []
     disassembly = OUT / "effective"
     disassembly.mkdir()
-    # Brigadier may be defined in a different loader; the required-loader
-    # admission deliberately fails rather than silently selecting the wrong copy.
-    for p in sorted(loader.rglob("*.class")):
-        name = p.relative_to(loader).as_posix()[:-6]
-        item = {"name": name, "sha256": digest(p), "bytes": p.stat().st_size}
-        inventory.append(item)
+    for name, paths in sorted(definitions.items()):
+        for p in paths:
+            inventory.append({"name": name, "loader": p.relative_to(pid).parts[0],
+                              "sha256": digest(p), "bytes": p.stat().st_size})
         if name in REQUIRED or name.startswith(EXTRA_PREFIXES):
-            selected.append((name, p))
+            assert len(paths) == 1, (name, paths)
+            selected.append((name, paths[0]))
     edges = []
     for name, p in selected:
         out = subprocess.run(["javap", "-p", "-s", "-c", str(p)], check=True,
@@ -121,7 +128,7 @@ def collect(root):
     # Only fingerprints, disassembly and a structural inventory leave temp storage.
     hooks = [e for e in edges if re.search(r"fabric|mixinextras|functionCompiler|handler\$|wrapMethod\$", e["target"], re.I)]
     dynamic = [e for e in edges if e["opcode"] in ("invokeinterface", "invokevirtual", "invokedynamic")]
-    report = {"pid": pid.name, "loader": loader.name, "inventory": inventory,
+    report = {"pid": pid.name, "loaders": sorted({x["loader"] for x in inventory}), "inventory": inventory,
               "disassembled": [n for n, _ in selected], "invocation_edges": edges,
               "hook_edges": hooks, "dynamic_dispatch_count": len(dynamic),
               "effect_authority": False,
