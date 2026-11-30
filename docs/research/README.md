@@ -41,3 +41,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-052 — Recursive selector forwarding legality boundary](compiler-typed-ir-052.md) tests exact native recursive dispatch and adversarial macro-binding and candidate-order controls before approving any forwarding.
 
 [IR-053 — Proof-carrying one-shot selector forwarding contract](compiler-typed-ir-053.md) establishes a conditional first-match theorem and offline checks; production admission is blocked by missing effect authority.
+
+[IR-054 — Effective runtime effect-fence feasibility](compiler-typed-ir-054.md) investigates a bounded compiler-local proof of guard-to-consumer stability against actual loaded definitions; no production authority.
