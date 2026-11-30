@@ -12,7 +12,8 @@
     "IR050EntitySelectorFixtureMixin",
     "IR050PredicateFixtureMixin",
     "IR050MacroFixtureMixin",
-    "IR051QueueFixtureMixin"
+    "IR051QueueFixtureMixin",
+    "IR052CallFunctionFixtureMixin"
   ],
   "injectors": {
     "defaultRequire": 1
