@@ -1065,6 +1065,18 @@
       "sha256": "e4c37ccfb5bf40fd02673d1fe158ce3eaa6bc2ab9a528c74c5c2667de79aa727",
       "path": "evidence/compiler/15339744597-ir050-expanded-selector-census.zip",
       "bytes": 1448251
+    },
+    {
+      "run": 46339665650,
+      "id": 15341451393,
+      "name": "ir051-audit-loop-trace",
+      "size": 771408,
+      "digest": "sha256:9d5e826ebde717fe70c4a729b482f5a7fb08259fc403afb3193e685b55c44532",
+      "expired": false,
+      "status": "archived",
+      "sha256": "9d5e826ebde717fe70c4a729b482f5a7fb08259fc403afb3193e685b55c44532",
+      "path": "evidence/compiler/15341451393-ir051-audit-loop-trace.zip",
+      "bytes": 771408
     }
   ]
 }
