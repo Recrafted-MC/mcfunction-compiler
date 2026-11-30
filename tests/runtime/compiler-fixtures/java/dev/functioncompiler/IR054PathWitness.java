@@ -23,6 +23,7 @@ public final class IR054PathWitness {
     private static String kind(Object o){
         if(o==null)return "null";
         // ID denotes actual object identity in this process, not identityHashCode.
+        if(!IDS.containsKey(o) && IDS.size()>=100_000)throw new IllegalStateException("IR054 identity bound");
         return o.getClass().getName()+"#"+IDS.computeIfAbsent(o,k->IDS.size()+1);
     }
     public static boolean enabled(){return ENABLED;}
