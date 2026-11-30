@@ -18,6 +18,10 @@ import net.minecraft.commands.functions.InstantiatedFunction;
 
  /** Fixture-only native selector identity and predicate-call census. */
 public final class IR050SelectorCensus {
+    private static final String FOCUS=System.getenv().getOrDefault("FC_IR051_FOCUS","");
+    private static final int MAX_TRACE=30_000;
+    private static final List<String> TRACE=new ArrayList<>();
+    private static long queueOrdinal,traceOrdinal;
     private static final boolean EXPANDED=Boolean.parseBoolean(System.getenv("FC_IR050_EXPANDED"));
     private static final int MAX_IDENTITIES=500_000;
     private static final Set<PlainTextFunction<?>> MACROS=Collections.newSetFromMap(new IdentityHashMap<>());
@@ -31,7 +35,7 @@ public final class IR050SelectorCensus {
     private static final Site UNKNOWN=new Site("unattributed","","");
     private static volatile boolean active;
     private static long invalid, outside;
-    private record Scope(EntitySelector selector,Site site) {}
+    private record Scope(EntitySelector selector,Site site,long before,long ordinal,long queue,String source) {}
     private static final class Site {
         final String key,input,selector;
         String firstPredicateStack="",adapter="";
@@ -67,14 +71,15 @@ public final class IR050SelectorCensus {
         registerEntries(id,plain,false);
     }
     public static synchronized void registerMacro(Identifier id,InstantiatedFunction<?> built){
-        if(!EXPANDED || !(built instanceof PlainTextFunction<?> plain))return;
+        if(!EXPANDED || !(built instanceof PlainTextFunction<?> plain)
+                || (!FOCUS.isEmpty() && !FOCUS.equals(id.toString())))return;
         if(MACROS.contains(plain))return;
         if(MACROS.size()>=MAX_IDENTITIES){overflow++;return;}
         MACROS.add(plain);
         registerEntries(id,plain,true);
     }
     private static void registerEntries(Identifier id,PlainTextFunction<?> plain,boolean macro){
-        if (!NAMESPACES.contains(id.getNamespace()))return;
+        if (!NAMESPACES.contains(id.getNamespace()) || (!FOCUS.isEmpty() && !FOCUS.equals(id.toString())))return;
         for(int i=0;i<plain.entries().size();i++){
             if(!(plain.entries().get(i) instanceof BuildContexts.Unbound<?> entry))continue;
             var access=(BuildContextsAccessor<?>)entry;
@@ -112,31 +117,51 @@ public final class IR050SelectorCensus {
         }
     }
     public static synchronized int start(CommandSourceStack source){
-        if(active || KEYS.isEmpty() || invalid!=0)return 0;
+        if(active || (KEYS.isEmpty() && FOCUS.isEmpty()) || invalid!=0)return 0;
         SCOPES.remove();UNKNOWN.reset();UNRESOLVED.clear();outside=0;KEYS.values().forEach(Site::reset);
+        TRACE.clear();queueOrdinal=traceOrdinal=0;
         active=true;
         source.sendSuccess(()->Component.literal("FC_EXEC started ir050"),false);
         return 1;
     }
-    public static void enter(EntitySelector selector){
+    public static void queueEntry(){
+        if(active && !FOCUS.isEmpty())queueOrdinal++;
+    }
+    private static boolean traceSite(Site site){
+        return !FOCUS.isEmpty() && site!=UNKNOWN && site.selector.startsWith("@e[")
+                && site.key.startsWith("macro|"+FOCUS+":");
+    }
+    public static void enter(EntitySelector selector,CommandSourceStack source){
         if(!active)return;
         Site site=SITES.get(selector);
         if(site==null){
             site=UNKNOWN;
-            if(EXPANDED){
+            if(EXPANDED && FOCUS.isEmpty()){
                 Site known=UNRESOLVED.get(selector);
                 if(known!=null)site=known;
                 else if(UNRESOLVED.size()<MAX_IDENTITIES){site=new Site("unattributed","","");UNRESOLVED.put(selector,site);}
                 else overflow++;
             }
         }
-        SCOPES.get().push(new Scope(selector,site));site.calls++;
+        boolean trace=traceSite(site);
+        String context=trace?source.getLevel().dimension()+"|"+source.getPosition()+"|"+source.getRotation()+"|"+
+                (source.getEntity()==null?"none":source.getEntity().getUUID().toString()):"";
+        SCOPES.get().push(new Scope(selector,site,trace?site.predicates:0,
+                trace?++traceOrdinal:0,trace?queueOrdinal:0,context));site.calls++;
     }
     public static void exit(EntitySelector selector,List<?> result){
         if(!active)return;
         var stack=SCOPES.get();Scope scope=stack.poll();
         if(scope==null || scope.selector!=selector || result==null){invalid++;return;}
         Site s=scope.site;s.returns++;s.outputs+=result.size();s.maxOutputs=Math.max(s.maxOutputs,result.size());
+        if(scope.ordinal>0){
+            if(TRACE.size()>=MAX_TRACE || result.size()>1)overflow++;
+            else{
+                String selected=result.isEmpty()?"none":((net.minecraft.world.entity.Entity)result.getFirst()).getUUID().toString();
+                TRACE.add("IR051_QUERY ordinal="+scope.ordinal+" queue="+scope.queue+" key="+s.key+
+                        " predicates="+(s.predicates-scope.before)+" result="+selected+" source64="+encoded(scope.source));
+            }
+        }
         if(stack.isEmpty())SCOPES.remove();
     }
     public static void predicate(boolean passed){
@@ -179,6 +204,10 @@ public final class IR050SelectorCensus {
             FunctionCompilerMod.LOGGER.info("IR050_EXPANDED overflow={} unknownObjects={}",overflow,UNRESOLVED.size());
         }
         if(UNKNOWN.calls!=UNKNOWN.returns)invalid++;
+        if(!FOCUS.isEmpty()){
+            FunctionCompilerMod.LOGGER.info("IR051_TRACE count={} overflow={}",TRACE.size(),overflow);
+            for(String line:TRACE)FunctionCompilerMod.LOGGER.info("{}",line);
+        }
         report(UNKNOWN);
         FunctionCompilerMod.LOGGER.info("IR050_END invalid={}",invalid);
         source.sendSuccess(()->Component.literal("FC_EXEC ended ir050 overflow="+invalid),false);
