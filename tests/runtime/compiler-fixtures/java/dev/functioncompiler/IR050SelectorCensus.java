@@ -20,6 +20,7 @@ import net.minecraft.commands.functions.InstantiatedFunction;
 public final class IR050SelectorCensus {
     private static final boolean EXPANDED=Boolean.parseBoolean(System.getenv("FC_IR050_EXPANDED"));
     private static final int MAX_IDENTITIES=500_000;
+    private static final Set<PlainTextFunction<?>> MACROS=Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Map<EntitySelector,Site> UNRESOLVED=new IdentityHashMap<>();
     private static final Map<String,List<Field>> ADAPTER_FIELDS=new HashMap<>();
     private static final Set<String> NAMESPACES=new HashSet<>(Arrays.asList(System.getenv().getOrDefault("FC_IR050_NAMESPACES","erb").split(",")));
@@ -67,6 +68,9 @@ public final class IR050SelectorCensus {
     }
     public static synchronized void registerMacro(Identifier id,InstantiatedFunction<?> built){
         if(!EXPANDED || !(built instanceof PlainTextFunction<?> plain))return;
+        if(MACROS.contains(plain))return;
+        if(MACROS.size()>=MAX_IDENTITIES){overflow++;return;}
+        MACROS.add(plain);
         registerEntries(id,plain,true);
     }
     private static void registerEntries(Identifier id,PlainTextFunction<?> plain,boolean macro){
