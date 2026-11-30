@@ -35,3 +35,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-049 — Publisher Server-thread CPU attribution](compiler-typed-ir-049.md) investigates remaining compiler-owned opportunities with CPU-time samples; diagnostic only.
 
 [IR-050 — Native selector predicate/source attribution](compiler-typed-ir-050.md) investigates the exact selector hotspot from IR-049; diagnostic only.
+
+[IR-051 — Selector-aware recursive audit loop legality](compiler-typed-ir-051.md) examines the dominant macro loop from IR-050 with mapped bytecode and native query-order witnesses.
