@@ -1,6 +1,6 @@
 # IR-051 — Selector-aware recursive audit loop legality
 
-**Status:** Targeted diagnostic implemented; native trace pending. No optimization.
+**Status:** Native trace accepted; repeated traversal and guard/selection agreement confirmed in original event. Legality unresolved; no optimization.
 
 IR050 Phase B identified two selectors in erb:restore/audit_loop_macro totaling 65,570,182 of 135,967,242 tag predicate evaluations (48.225%). The audit child mutates erb.audit_done, so reusing the selection across the child is invalid. The guard and next selection are a distinct candidate. IR050 evidence is permanently archived (88/88).
 
@@ -13,3 +13,13 @@ A guard-result reuse proposal requires proof that the native schedule, quota and
 ## Launch
 
 [46339665650](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/46339665650) at 1ccce24. Manual-only trigger restored. Native results pending; no transformation approved.
+
+## Accepted native trace — 46339665650
+
+All static contracts (including corrected IR050 macro matcher), production/fixture JAR audits, native trace and frozen restoration passed. 601 ticks, maximum sampled capture 3438 (sampled, not actual total), 2 capture polls. Artifact 15341451393 (771408 bytes), SHA256 9d5e826ebde717fe70c4a729b482f5a7fb08259fc403afb3193e685b55c44532, independently checked ZIP CRC/digest. 12 mapped class dumps and exact class fingerprints retained. 11358 queries, zero overflow and conserved per-site counts. 5769 selection calls/outputs/unique UUIDs, 33300999 predicates, min/median/max 4/5772/11541; 5589 guard calls, 5588 outputs, 32269183 predicates, min/median/max 6/5774/11541. Every successful guard was followed by a selection in the focused trace, all 5588 agreed on expanded selector text, observed context, UUID AND exact predicate count; queue ordinal delta exactly 2 throughout. 32257642 subsequent-selection predicates potentially exposed to forwarding, not established removable work. Aggregate trace omits other queue actions. No causal performance result.
+
+Selection decile means 579,1732,2886,4040,5194,6348.04,7503,8657,9811,10965. Guard decile means 580,1733.03,2887.10,4041.16,5195.23,6349.33,7504.36,8658.42,9812.48,10966.55. Native bytecode confirms arbitrary order uses maxResults as getResultLimit, addEntities passes limit to ServerLevel.getEntities, callback aborts after predicate accepts enough entities, EntityLookup iterates byId values anew and exits on Continuation.shouldAbort. For global selectors findEntities traverses server levels in native order; addEntities skips when limit already met. No persistent cursor. Rising trace cost confirms repeated prefix scans for this event, consistent with quadratic growth (not a population scaling study). CallFunction.execute debits quota, invokes tracer when present, creates child Frame and schedules entries through ContinuationTask; cannot treat guard-to-selection as same action or erase queue boundaries.
+
+Source audit flaw: bounded DFS seeded root then child and popped child first; generated check tree exhausted 128-function cap before visiting loop root. Exact original normalized root was checked by source_review and both expanded commands individually joined to its template at parse, but root body missing from closure output. Closure truncated, dynamic tags/calls unresolved; no completeness or purity claim. audit_one body does budget decrement, audit_candidate removal, audit_done add, possible return 0, unchanged removal, check_state and failure/NBT calls. State checks branch through generated tree; failure can mutate tags and scores and emit diagnostics. No reuse across audit_one without substantial further proof. The two queue ordinal increments are not typed action identities, permissions/callback/feature flags are not included in context string. Even perfect agreement cannot prove general safety.
+
+Next: narrow effect/queue-boundary proof for guard-result forwarding (preserve native macro provider/instantiation, quota, feedback, frame, tracer, selector permissions, arbitrary order and any reentrant effects). Establish whether any guard-to-next-selection runtime contract can exclude mutations, or use a properly scoped invalidation proof; otherwise reject. Cursor reuse has strictly larger obligations and is not approved. No global cache/index or engine changes. Archive plan 89 artifacts.
