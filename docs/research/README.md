@@ -39,3 +39,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-051 — Selector-aware recursive audit loop legality](compiler-typed-ir-051.md) examines the dominant macro loop from IR-050 with mapped bytecode and native query-order witnesses.
 
 [IR-052 — Recursive selector forwarding legality boundary](compiler-typed-ir-052.md) tests exact native recursive dispatch and adversarial macro-binding and candidate-order controls before approving any forwarding.
+
+[IR-053 — Proof-carrying one-shot selector forwarding contract](compiler-typed-ir-053.md) establishes a conditional first-match theorem and offline checks; production admission is blocked by missing effect authority.
