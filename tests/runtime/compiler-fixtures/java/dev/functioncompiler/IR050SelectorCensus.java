@@ -112,6 +112,7 @@ public final class IR050SelectorCensus {
                     if(!site.input.equals(input) || !site.selector.equals(text)){invalid++;continue;}
                     site.adapter=value instanceof EntitySelector?"direct":value.getClass().getName().split("/")[0].split("\\$\\$Lambda")[0];
                     SITES.put(selector,site);
+                    if(!FOCUS.isEmpty())IR054PathWitness.register(selector,contexts);
                 }
             }
         }
@@ -121,6 +122,7 @@ public final class IR050SelectorCensus {
         SCOPES.remove();UNKNOWN.reset();UNRESOLVED.clear();outside=0;KEYS.values().forEach(Site::reset);
         TRACE.clear();queueOrdinal=traceOrdinal=0;
         IR052GuardWitness.reset();
+        IR054PathWitness.reset();
         active=true;
         source.sendSuccess(()->Component.literal("FC_EXEC started ir050"),false);
         return 1;
@@ -163,8 +165,14 @@ public final class IR050SelectorCensus {
             else{
                 String selected=result.isEmpty()?"none":((net.minecraft.world.entity.Entity)result.getFirst()).getUUID().toString();
                 var entity=result.isEmpty()?null:(net.minecraft.world.entity.Entity)result.getFirst();
-                if(s.key.startsWith("macro|"+FOCUS+":1:"))IR052GuardWitness.guard(scope.ordinal,scope.queue,scope.actualSource,entity);
-                else if(s.key.startsWith("macro|"+FOCUS+":0:"))IR052GuardWitness.selection(scope.ordinal,scope.queue,scope.actualSource,entity);
+                if(s.key.startsWith("macro|"+FOCUS+":1:")){
+                    IR052GuardWitness.guard(scope.ordinal,scope.queue,scope.actualSource,entity);
+                    IR054PathWitness.guard(scope.ordinal,selector,entity!=null);
+                }
+                else if(s.key.startsWith("macro|"+FOCUS+":0:")){
+                    IR052GuardWitness.selection(scope.ordinal,scope.queue,scope.actualSource,entity);
+                    IR054PathWitness.selection(scope.ordinal,selector);
+                }
                 TRACE.add("IR051_QUERY ordinal="+scope.ordinal+" queue="+scope.queue+" key="+s.key+
                         " predicates="+(s.predicates-scope.before)+" result="+selected+" source64="+encoded(scope.source));
             }
