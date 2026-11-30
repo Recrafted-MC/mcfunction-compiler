@@ -13,7 +13,10 @@
     "IR050PredicateFixtureMixin",
     "IR050MacroFixtureMixin",
     "IR051QueueFixtureMixin",
-    "IR052CallFunctionFixtureMixin"
+    "IR052CallFunctionFixtureMixin",
+    "IR054MacroPathFixtureMixin",
+    "IR054ProviderFixtureMixin",
+    "IR054AccessorFixtureMixin"
   ],
   "injectors": {
     "defaultRequire": 1
