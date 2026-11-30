@@ -1,6 +1,6 @@
 # IR-054 — Effective runtime effect-fence feasibility
 
-**Status:** Effective-definition capture accepted; targeted wrapper review encouraging. Effect authority remains unresolved; no forwarding admitted.
+**Status:** Phases A/B accepted; cache-hit restriction preserves all observed structural exposure in native and validated profiles. Concrete effect closure unresolved; no forwarding admitted.
 
 ## Compiler boundary
 
@@ -42,3 +42,18 @@ One fresh native and one fresh validated-profile fixture JVM, same explicit conf
 ### Phase B launch
 
 [46505748343](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/46505748343) at 9789b61. Manual-only trigger restored. Initial workflow creation returned a transport disconnect and was verified absent before retry; one actual run launched. Native/validated receiver and cache-hit evidence pending. No certificate or optimizer.
+
+
+## Accepted Phase B — 46505748343
+
+All inherited contracts, ordinary/fixture JAR audits, exact publisher fetch and both native/validated events passed. Artifact 15419359154, 3,671,969 bytes, SHA256 bee3bcd9321b61ca190cef88a234443b419d4323e5f968006e81ba552a70d4f1 independently verified SHA and ZIP CRC. Native 602 ticks, sampled capture 1530, two polls; validated 600 ticks, sampled capture 3438, two polls (not total capture). Exact normalized restoration states equal. Native wrapper disabled/profile off; validated wrapper enabled, typed bytecode erb, reentrant safe, guard/preflight reuse on; selective macro arguments and direct scheduling off in both. Diagnostic fixture builds, no timing comparison.
+
+Each arm: 11,358 native query records, 5,588 guard-to-consumer witnesses, 5,588 cache-hit pairs, zero observed focused miss entries in those pairs, 5,588 structural candidates, 32,257,642 exposed next-selection predicate evaluations. All focused pairs retained by the tested restriction; not an estimate of all workloads or other macro instantiations. Actual instantiation return matches exact dispatched callee. 11,176 combined structural pairs, 64,515,284 predicate exposure across two separate events, not one event. Certified pairs zero.
+
+Every pair in both arms: ArgProvider$1, StorageDataAccessor, InactiveProfiler, LevelBasedPermissionSet$1, CommandResultCallback$1, PlainTextFunction, CompoundTag argument and IntTag stringify type. Per JVM one observed provider/profiler/permission/callback/callee identity and one guard/selection callback identity-string sequence each; 5,588 distinct accessor identities (so accessor instance identity is not a viable stable cross-iteration constant). The cache hit returns the same instantiated function object in observed recursive pairs. Actual class/identity observations are at instrumented boundaries, not complete dispatch coverage.
+
+Each arm selected 37 named dependency definitions; six unresolved ExecuteCommand hidden lambda class definitions (shared score-condition modifier/command pair plus guard entity condition modifier/command and selection as/at modifiers). Their hidden class names are JVM-specific, not stable fingerprints or proof of implementation target. Named guard and selection terminal callbacks FunctionCommand$2/$3. Parsed callback inventory may include nonexecuted nodes. Resolve actual linked target/captured fields/dispatcher construction provenance rather than assuming target from name or bootstraps alone.
+
+Independent targeted javap review of validated captured definitions: InactiveProfiler.push(String), push(Supplier), pop return immediately, without evaluating supplier. CommandResultCallback$1.onResult returns immediately. LevelBasedPermissionSet$1.level loads captured level; inherited hasPermission chain still needs audit (LevelBasedPermissionSet interface not among selected disassemblies). StorageDataAccessor.getData delegates to CommandStorage.get; that method reaches getContainer and Container.get; ArgProvider$1.access invokes captured InCommandFunction.apply, whose actual target still requires resolution. MacroFunction.instantiate takes the native stringification + getAndMoveToLast hit path; cached path still has operations and observer hooks, not proof of purity. Effective DirectSchedulerPrototype.tryExecute rejects non-DirectFunction immediately; observed callee is PlainTextFunction; TypedScoreIRDirectScheduler.tryExecute starts with enabled/active checks. Need audit effective flag/configuration and remaining active hooks before seal. Captured fixture transformations differ from ordinary build.
+
+Disposition: promising but not yet a valid runtime authority. Next bounded proof gate is exact six linked ExecuteCommand callbacks, captured ArgProvider delegate, inherited permission chain, NBT/storage read path and native selector/score predicates, plus exact allowed configuration/effective ordinary runtime and concurrency premise. Use actual linked callback provenance or constrained construction-time identity registration, not hidden-name matching. No further broad census and no timing; establish small explicit effect proof/authority or stop under compiler-only constraints. No forwarding implementation, no main/production runtime change. Archive plan 93 artifacts.
