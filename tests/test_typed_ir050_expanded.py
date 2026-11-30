@@ -12,12 +12,14 @@ def row(key,line,selector,adapter="direct",predicates=100):
 class ExpandedTests(unittest.TestCase):
     def test_template_correspondence_not_literal_equality(self):
         self.assertTrue(template_match("$tag @s add $(name)","tag @s add sample"))
+        self.assertTrue(template_match("tag @s add $(name)","tag @s add sample"))
+        self.assertFalse(template_match("tag @s add $(name)","tag @s remove sample"))
         self.assertFalse(template_match("$tag @s add $(name)","tag @s remove sample"))
         self.assertFalse(template_match("tag @s add sample","tag @s add other"))
     def test_parse_conservation_and_macro_provenance(self):
         selector="@e[type=minecraft:marker,tag=a]"
         line="tag "+selector+" add x"
-        template="$tag @e[type=minecraft:marker,tag=$(name)] add x"
+        template="tag @e[type=minecraft:marker,tag=$(name)] add x"
         pack=SimpleNamespace(functions={"erb:a":[line],"erb_generated:b":[template]})
         digest=hashlib.sha256(line.encode()).hexdigest()
         raw=("IR050_BEGIN registered=2 objects=2 outside=0\n"+
