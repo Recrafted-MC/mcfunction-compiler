@@ -22,6 +22,9 @@ final class CompilerFixtures {
     static String diagnostics() { return ReentrantQueueProbe.diagnostics(); }
     private CompilerFixtures() {}
     static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        if (Boolean.parseBoolean(System.getenv("FC_IR052_PERTURB"))) {
+            dispatcher.register(Commands.literal("fc_ir052_arm").executes(c -> IR052GuardWitness.arm(c.getSource())));
+        }
         if (Boolean.parseBoolean(System.getenv("FC_IR050_CENSUS"))) {
             dispatcher.register(Commands.literal("fc_ir050_census")
                     .then(Commands.literal("start").executes(c -> IR050SelectorCensus.start(c.getSource())))
