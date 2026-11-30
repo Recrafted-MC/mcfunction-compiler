@@ -1053,6 +1053,18 @@
       "sha256": "47b0c096d0b989c02a7c62328a884e54a91b06c93d73dcffd47f6ef8781554b4",
       "path": "evidence/compiler/15338672558-ir050-native-selector-census.zip",
       "bytes": 314622
+    },
+    {
+      "run": 46336450068,
+      "id": 15339744597,
+      "name": "ir050-expanded-selector-census",
+      "size": 1448251,
+      "digest": "sha256:e4c37ccfb5bf40fd02673d1fe158ce3eaa6bc2ab9a528c74c5c2667de79aa727",
+      "expired": false,
+      "status": "archived",
+      "sha256": "e4c37ccfb5bf40fd02673d1fe158ce3eaa6bc2ab9a528c74c5c2667de79aa727",
+      "path": "evidence/compiler/15339744597-ir050-expanded-selector-census.zip",
+      "bytes": 1448251
     }
   ]
 }
