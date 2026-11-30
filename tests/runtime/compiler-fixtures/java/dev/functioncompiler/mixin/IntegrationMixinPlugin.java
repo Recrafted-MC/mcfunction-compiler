@@ -21,6 +21,7 @@ public final class IntegrationMixinPlugin implements IMixinConfigPlugin {
                 || mixin.endsWith(".IR048FunctionBuilderFixtureMixin"))
             return flag("FC_IR048_CENSUS");
         if (mixin.endsWith(".IR050MacroFixtureMixin")) return flag("FC_IR050_CENSUS") && flag("FC_IR050_EXPANDED");
+        if (mixin.endsWith(".IR052CallFunctionFixtureMixin")) return flag("FC_IR050_CENSUS") && flag("FC_IR052_WITNESS");
         if (mixin.endsWith(".IR051QueueFixtureMixin")) return flag("FC_IR050_CENSUS") && System.getenv("FC_IR051_FOCUS") != null;
         if (mixin.contains(".IR050")) return flag("FC_IR050_CENSUS");
         return true;
