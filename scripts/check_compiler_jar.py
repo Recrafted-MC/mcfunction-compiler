@@ -19,7 +19,8 @@ with zipfile.ZipFile(jars[0]) as z:
                  "IR048DispatchCensus","mixin/IR048BuildContextsFixtureMixin",
                  "mixin/IR048ContextChainFixtureMixin","mixin/IR048FunctionBuilderFixtureMixin",
                  "IR050SelectorCensus","mixin/IR050FunctionBuilderFixtureMixin",
-                 "mixin/IR050EntitySelectorFixtureMixin","mixin/IR050PredicateFixtureMixin","mixin/IR050MacroFixtureMixin","mixin/IR051QueueFixtureMixin","IR052GuardWitness","mixin/IR052CallFunctionFixtureMixin"):
+                 "mixin/IR050EntitySelectorFixtureMixin","mixin/IR050PredicateFixtureMixin","mixin/IR050MacroFixtureMixin","mixin/IR051QueueFixtureMixin","IR052GuardWitness","mixin/IR052CallFunctionFixtureMixin",
+                 "IR054PathWitness","mixin/IR054MacroPathFixtureMixin","mixin/IR054ProviderFixtureMixin","mixin/IR054AccessorFixtureMixin"):
         assert (prefix+name+".class" in names)==fixture,name
     assert ("function_compiler.fixtures.mixins.json" in names)==fixture
     assert ("function_compiler.fixtures.mixins.json" in mod["mixins"])==fixture
