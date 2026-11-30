@@ -10,7 +10,8 @@
     "IR048FunctionBuilderFixtureMixin",
     "IR050FunctionBuilderFixtureMixin",
     "IR050EntitySelectorFixtureMixin",
-    "IR050PredicateFixtureMixin"
+    "IR050PredicateFixtureMixin",
+    "IR050MacroFixtureMixin"
   ],
   "injectors": {
     "defaultRequire": 1
