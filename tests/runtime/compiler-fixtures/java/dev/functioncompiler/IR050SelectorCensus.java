@@ -11,6 +11,7 @@ import net.minecraft.commands.functions.PlainTextFunction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import java.util.*;
+import java.nio.charset.StandardCharsets;
 
  /** Fixture-only native selector identity and predicate-call census. */
 public final class IR050SelectorCensus {
@@ -82,9 +83,10 @@ public final class IR050SelectorCensus {
         if(scope==null){outside++;return;}
         scope.site.predicates++;if(passed)scope.site.passes++;
     }
+    private static String encoded(String s){return Base64.getEncoder().encodeToString(s.getBytes(StandardCharsets.UTF_8));}
     private static void report(Site s){
-        FunctionCompilerMod.LOGGER.info("IR050_SITE key={} calls={} returns={} outputs={} max={} predicates={} passes={}",
-          s.key,s.calls,s.returns,s.outputs,s.maxOutputs,s.predicates,s.passes);
+        FunctionCompilerMod.LOGGER.info("IR050_SITE key={} calls={} returns={} outputs={} max={} predicates={} passes={} input64={} selector64={}",
+          s.key,s.calls,s.returns,s.outputs,s.maxOutputs,s.predicates,s.passes,encoded(s.input),encoded(s.selector));
     }
     public static synchronized int stop(CommandSourceStack source){
         if(!active)return 0;
