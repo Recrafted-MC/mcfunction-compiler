@@ -38,11 +38,12 @@ public final class IR055Provenance {
             for(Field f:c.getDeclaredFields()){
                 if(Modifier.isStatic(f.getModifiers()))continue;
                 if(provider && !f.getName().equals("val$access"))continue;
-                if(!f.trySetAccessible())throw new IllegalStateException("inaccessible captured field "+f.getName());
+                if(!f.trySetAccessible()){field(id,f.getName(),f.getType().getName(),0,"inaccessible");continue;}
                 Object v=f.get(o);
                 String literal="-";int child=0;
                 if(v==null)literal="null";
-                else if(f.getType().isPrimitive() || v instanceof String || v instanceof Enum<?>)literal=String.valueOf(v);
+                else if(v instanceof Enum<?> e)literal=e.name();
+                else if(f.getType().isPrimitive() || v instanceof String)literal=String.valueOf(v);
                 else if(v instanceof List<?> list && selector){
                     int index=0;
                     for(Object item:list){
