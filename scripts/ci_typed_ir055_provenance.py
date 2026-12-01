@@ -9,7 +9,7 @@ import ci_typed_ir054_effective as capture
 import ci_typed_ir042_publisher as pub
 
 OUT=pub.base.ROOT/"build/reports/COMPILER-IR-055-PROVENANCE"
-EXPORT="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED"
+ASM_VERSION="9.9"
 
 def build_link_agent(work):
     src=pub.base.ROOT/"tests/runtime/effective-bytecode"
@@ -18,11 +18,39 @@ def build_link_agent(work):
     subprocess.run(["javac","--release","21","-d",str(helper),str(src/"IR055Bootstrap.java")],check=True)
     bridge=work/"bridge.jar"
     subprocess.run(["jar","cf",str(bridge),"-C",str(helper),"."],check=True)
-    subprocess.run(["javac",EXPORT,"-d",str(classes),str(src/"IR055LambdaAgent.java")],check=True)
-    mf=work/"link.MF";mf.write_text("Manifest-Version: 1.0\nPremain-Class: IR055LambdaAgent\n\n")
+    # Resolve an explicit diagnostic-only dependency; do not alter the mod's
+    # dependencies or put ASM on the game/system classpath.
+    init=work/"ir055-asm.gradle"
+    init.write_text("""gradle.projectsEvaluated {
+        rootProject.repositories.mavenCentral()
+        rootProject.tasks.register('ir055ResolveAsm') {
+            doLast {
+                def dep = rootProject.dependencies.create('org.ow2.asm:asm:9.9')
+                def conf = rootProject.configurations.detachedConfiguration(dep)
+                conf.transitive = false
+                println('IR055_ASM=' + conf.singleFile.absolutePath)
+            }
+        }
+    }
+    """)
+    resolved=subprocess.run([str(pub.base.ROOT/"gradlew"),"--no-daemon","-q","-I",str(init),"ir055ResolveAsm"],
+        cwd=pub.base.ROOT,text=True,capture_output=True,check=True,timeout=180)
+    import shutil,zipfile
+    matches=[l.split("=",1)[1] for l in resolved.stdout.splitlines() if l.startswith("IR055_ASM=")]
+    assert len(matches)==1,matches
+    asm=work/f"asm-{ASM_VERSION}.jar";shutil.copyfile(matches[0],asm)
+    with zipfile.ZipFile(asm) as z:
+        assert "org/objectweb/asm/ClassReader.class" in z.namelist()
+        assert "Implementation-Version: 9.9" in z.read("META-INF/MANIFEST.MF").decode() or "Bundle-Version: 9.9" in z.read("META-INF/MANIFEST.MF").decode()
+    subprocess.run(["javac","--release","21","-cp",str(asm),"-d",str(classes),str(src/"IR055LambdaAgent.java")],check=True)
+    worker=work/"link-worker.jar"
+    subprocess.run(["jar","cf",str(worker),"-C",str(classes),"."],check=True)
+    launcher=work/"launcher-classes";launcher.mkdir()
+    subprocess.run(["javac","--release","21","-d",str(launcher),str(src/"IR055AgentLauncher.java")],check=True)
+    mf=work/"link.MF";mf.write_text("Manifest-Version: 1.0\nPremain-Class: IR055AgentLauncher\n\n")
     agent=work/"link.jar"
-    subprocess.run(["jar","cfm",str(agent),str(mf),"-C",str(classes),"."],check=True)
-    opts=[EXPORT,f"-javaagent:{agent}={bridge}"]
+    subprocess.run(["jar","cfm",str(agent),str(mf),"-C",str(launcher),"."],check=True)
+    opts=[f"-javaagent:{agent}={bridge}"]
     # Independent smoke test proves actual linkage rather than trusting the
     # class-name or bootstrap table. Two captured callbacks differ in value.
     smoke=work/"IR055Smoke.java"
@@ -43,7 +71,7 @@ public class IR055Smoke {
     smoke_out=subprocess.run(["java",*opts,"-cp",str(work),"net.minecraft.server.commands.IR055Smoke"],check=True,text=True,capture_output=True)
     assert "IR055_SMOKE " in smoke_out.stdout,smoke_out.stdout
     (OUT/"link-smoke.txt").write_text(smoke_out.stdout+smoke_out.stderr)
-    return opts,{"agent_sha256":capture.digest(agent),"bridge_sha256":capture.digest(bridge)}
+    return opts,{"agent_sha256":capture.digest(agent),"bridge_sha256":capture.digest(bridge),"worker_sha256":capture.digest(worker),"asm_version":ASM_VERSION,"asm_sha256":capture.digest(asm)}
 
 def dec(s):return base64.b64decode(s,validate=True).decode()
 
