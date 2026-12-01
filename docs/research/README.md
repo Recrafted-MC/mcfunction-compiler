@@ -45,3 +45,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-054 — Effective runtime effect-fence feasibility](compiler-typed-ir-054.md) investigates a bounded compiler-local proof of guard-to-consumer stability against actual loaded definitions; no production authority.
 
 [IR-055 — Linked callback provenance and bounded effect-closure gate](compiler-typed-ir-055.md) resolves actual linked callback targets and captured objects before evaluating the compiler-local effect proof.
+
+[IR-056 — Finite effect-closure and certificate design](compiler-typed-ir-056.md) closes the current forwarding investigation with an explicit no-go under the existing support contract; reopening requires an enforceable runtime effect authority.
