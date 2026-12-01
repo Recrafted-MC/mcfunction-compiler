@@ -13,3 +13,7 @@ At actual parsed focused callback registration and provider observation, bounded
 ## Stopping rule
 
 Audit exact linked method bodies and captures, distinguish actual runtime-required path from unused callbacks. If bounded effect proof cannot be supported by stable construction-time registration, immutable concrete receivers, closed relevant effects and a credible supported-runtime premise, stop the candidate under current constraints. Do not introduce production hooks, global mutation tracking, broad selector index, or expensive prefix rescan. No further timing or optimizer qualification before authority. No changes to main or production runtime behavior.
+
+## Launch
+
+[46544927612](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/46544927612) at e7a1d1a. Manual-only trigger restored. All 93 preceding artifacts verified archived. The link observer and graph parser are newly implemented, not yet qualified. No effect authority.
