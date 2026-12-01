@@ -106,7 +106,7 @@ def dependencies(root,folder,rows):
     return {"server_pid":pid.name,"disassembled":found,"unresolved":missing,
             "diagnostic_fixture_transforms_present":True,"effect_authority":False}
 
-def run(arm,agent,root):
+def run(arm,agent,root,extra_jvm_options=""):
     folder=OUT/arm
     folder.mkdir()
     witness.OUT=folder
@@ -121,7 +121,7 @@ def run(arm,agent,root):
     root.mkdir()
     old=os.environ.get("JAVA_TOOL_OPTIONS")
     assert not re.search(r"-javaagent:|-agentlib:|-agentpath:",old or "")
-    os.environ["JAVA_TOOL_OPTIONS"]=((old or "")+f" -javaagent:{agent}={root}").strip()
+    os.environ["JAVA_TOOL_OPTIONS"]=((old or "")+f" -javaagent:{agent}={root} "+extra_jvm_options).strip()
     try:
         original=witness.original()
     finally:
