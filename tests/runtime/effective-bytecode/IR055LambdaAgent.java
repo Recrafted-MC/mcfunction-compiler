@@ -1,7 +1,7 @@
 import java.lang.instrument.*;
 import java.security.ProtectionDomain;
 import java.util.jar.JarFile;
-import jdk.internal.org.objectweb.asm.*;
+import org.objectweb.asm.*;
 
 /** Diagnostic-only: intercept selected standard LambdaMetafactory links.
  * Preserve original implementation handle and returned object; add an identity witness. */
