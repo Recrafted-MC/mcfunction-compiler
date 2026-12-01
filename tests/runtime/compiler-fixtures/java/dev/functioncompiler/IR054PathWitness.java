@@ -30,10 +30,11 @@ public final class IR054PathWitness {
     public static boolean active(){return ENABLED && ordinal!=0;}
     public static void register(EntitySelector selector,List<? extends CommandContext<?>> contexts){
         if(!ENABLED)return;
+        IR055Provenance.root("selector",kind(selector),selector);
         var names=new ArrayList<String>();
         for(var ctx:contexts){
-            if(ctx.getRedirectModifier()!=null)names.add("modifier:"+kind(ctx.getRedirectModifier()));
-            if(ctx.getCommand()!=null)names.add("command:"+kind(ctx.getCommand()));
+            if(ctx.getRedirectModifier()!=null){names.add("modifier:"+kind(ctx.getRedirectModifier()));IR055Provenance.root("modifier",kind(ctx.getRedirectModifier()),ctx.getRedirectModifier());}
+            if(ctx.getCommand()!=null){names.add("command:"+kind(ctx.getCommand()));IR055Provenance.root("command",kind(ctx.getCommand()),ctx.getCommand());}
         }
         CALLBACKS.put(selector,String.join(",",names));
     }
@@ -48,7 +49,7 @@ public final class IR054PathWitness {
         reset();
         if(success){ordinal=n;guardCallbacks=CALLBACKS.getOrDefault(selector,"missing");}
     }
-    public static void provider(Object p){if(active()){providers++;provider=kind(p);}}
+    public static void provider(Object p){if(active()){providers++;provider=kind(p);IR055Provenance.root("provider",provider,p);}}
     public static void accessor(Object a){if(active()){accessors++;accessor=kind(a);}}
     public static void instantiate(Object args){
         if(active()){instantiations++;arguments=args==null?"null":args.getClass().getName();}
