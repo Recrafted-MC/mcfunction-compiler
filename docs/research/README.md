@@ -43,3 +43,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-053 — Proof-carrying one-shot selector forwarding contract](compiler-typed-ir-053.md) establishes a conditional first-match theorem and offline checks; production admission is blocked by missing effect authority.
 
 [IR-054 — Effective runtime effect-fence feasibility](compiler-typed-ir-054.md) investigates a bounded compiler-local proof of guard-to-consumer stability against actual loaded definitions; no production authority.
+
+[IR-055 — Linked callback provenance and bounded effect-closure gate](compiler-typed-ir-055.md) resolves actual linked callback targets and captured objects before evaluating the compiler-local effect proof.
