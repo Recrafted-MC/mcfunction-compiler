@@ -121,6 +121,20 @@ def main():
             rows=json.loads((folder/"path.json").read_text())["rows"]
             graph=parse((folder/"ir052-original.server.log").read_text(errors="replace"),rows)
             (OUT/"provenance.json").write_text(json.dumps(graph,indent=2)+"\n")
+            # Archive actual linked implementation owners, not guessed hidden names.
+            pid,defs=capture.select_server(work/"definitions")
+            owners={o["link"].split("|")[5].replace(".","/") for o in graph["objects"].values() if o["linked"]}
+            linked_dir=OUT/"linked-owners";linked_dir.mkdir()
+            linked_defs=[]
+            for name in sorted(owners):
+                paths=defs.get(name,[])
+                if len(paths)!=1:
+                    linked_defs.append({"name":name,"definitions":len(paths)});continue
+                raw=paths[0]
+                dump=subprocess.run(["javap","-p","-s","-c","-v",str(raw)],text=True,capture_output=True,check=True,timeout=60).stdout
+                (linked_dir/(name.replace("/",".")+".javap.txt")).write_text(dump)
+                linked_defs.append({"name":name,"sha256":capture.digest(raw),"definitions":1})
+            r["linked_owner_definitions"]=linked_defs
             r["provenance"]=graph["summary"]
             print("IR055_SUMMARY "+json.dumps(r["provenance"]),flush=True)
         r["status"]="observed"
