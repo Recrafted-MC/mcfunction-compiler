@@ -1,9 +1,6 @@
 name: IR-057 residual compiler opportunity triage
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir057-residual.yml']
 permissions:
   contents: read
 jobs:
