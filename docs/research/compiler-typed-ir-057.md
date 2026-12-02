@@ -19,3 +19,7 @@ Earlier evidence constrains ranking:
 Reprocess all four accepted IR049 JDK25 recordings from the durable archive, independently verify original ZIP/each JFR digest, exact thread name/TID and prior quality/category counts; require zero truncated stacks. Partition disjointly: any selector ancestor first; otherwise nearest orchestration (queue/function, Brigadier, function/execute command, compiler), state (world/entity, scoreboard, NBT/codec, data/score command), other. Preserve per-boot and pooled denominators, cross-tab, all nonselector 20-frame prefixes, leaves and nearest command frames. This is descriptive, not exclusive cost or a bound on possible gain. No server, no new datapack, no runtime changes.
 
 Selection gate: a new compiler mechanism requires a reproducible specific residual path in both validated recordings, concrete program-level operation and exact source/activation join, plausible whole-event benefit at existing 5% material screen and manageable correctness boundary. Rank by evidence and complexity, not source frequency or inclusive ancestors. Do not treat 5% aggregate orchestration share as sufficient or strict statistical bound. If no specific path meets evidence gate, change workload instead of further narrowing Blastback. No promotion or threshold relaxation. All prior 95 artifacts permanently archived.
+
+## Launch
+
+[46821053784](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/46821053784) at 8f912c1. Manual-only trigger restored. No runtime or optimizer changes; raw replay results pending.
