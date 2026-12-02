@@ -1,0 +1,39 @@
+name: IR-057 residual compiler opportunity triage
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir057-residual.yml']
+permissions:
+  contents: read
+jobs:
+  residual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check residual partition contracts
+        run: |
+          python3 -m unittest discover -s tests -p test_ir057_residual.py -v
+          python3 -m py_compile scripts/check_ir057_residual.py
+      - name: Retrieve exact durable IR049 evidence
+        run: |
+          git fetch --depth=1 origin archive/compiler-evidence-ir047
+          git show FETCH_HEAD:evidence/compiler/15284047260-ir049-publisher-attribution.zip > ir049.zip
+          echo 'd2faa55deee505f79a6007aa3037bb3ea1fa13771df65c71c4662f82fa2b0887  ir049.zip' | sha256sum -c -
+      - name: Independently decode all original CPU-time samples
+        run: python3 -u scripts/check_ir057_residual.py ir049.zip build/reports/COMPILER-IR-057-RESIDUAL/results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir057-residual-attribution
+          path: build/reports/COMPILER-IR-057-RESIDUAL/
+          if-no-files-found: warn
+          retention-days: 30
