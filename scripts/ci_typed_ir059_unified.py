@@ -104,6 +104,7 @@ def run(arm):
             _,plain_steps=typed_delta(c,"function fc_ir:ir059_plain")
             _,macro_steps=typed_delta(c,"function fc_ir:ir059_macro {value:3}")
             assert plain_steps>0,(arm,plain_steps)
+            print("IR059_COVERAGE "+json.dumps({"arm":arm,"plain_steps":plain_steps,"macro_steps":macro_steps}),flush=True)
             if unified:assert macro_steps>0,(arm,macro_steps)
             else:assert macro_steps==0,(arm,macro_steps)
             metrics=c.command("functioncompiler status")
@@ -134,7 +135,7 @@ def run(arm):
                 "status":status,"diagnostic":c.command("functioncompiler ir008")}
     finally:
         base.stop(p,c,l)
-        (OUT/"native.server.log").rename(OUT/(arm+".server.log"))
+        (OUT/"native.server.log").rename(OUT/("reference-native.server.log" if arm=="native" else arm+".server.log"))
 
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
