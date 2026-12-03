@@ -32,7 +32,9 @@ def main(suite):
     base.options=lambda mode: mod.options(mode)|{
         "FC_TYPED_IR_UNIFIED":str(mode!="native").lower(),
         "FC_TYPED_IR_COVERAGE":"true",
-        "FC_TYPED_IR_DIRECT_FUNCTION":"false",
+        "FC_TYPED_IR_DIRECT_FUNCTION":str(suite=="047").lower(),
+        **({"FC_TYPED_IR_DIRECT_FUNCTION_HARNESS":"true",
+            "FC_TYPED_IR_DIRECT_FUNCTION_TOGGLE":"true"} if suite=="047" else {}),
     }
     # Preserve all original fixture assertions. Additional H stage witness
     # verifies that second-stage node names are normalized in the common plan.
@@ -42,6 +44,9 @@ def main(suite):
         p,c,l=start(mode)
         try:
             if mode!="native":
+                if suite=="047":
+                    d=c.command("functioncompiler ir008")
+                    assert " direct_function=false " in d and " direct_function_executed=0 " in d,d
                 summary=c.command("functioncompiler coverage")
                 assert "IR060 cumulative" in summary and "source_lines=0 " not in summary,summary
                 coverage[mode]={"summary":summary}
@@ -61,6 +66,9 @@ def main(suite):
     try:
         for mode in ("native","interpreted","bytecode"):
             row=mod.run(mode);result["arms"].append(row)
+            if suite=="047" and mode!="native":
+                d=row["diagnostics"]
+                assert " direct_function=false " in d and " direct_function_executed=0 " in d,d
             ref=result["arms"][0]["cases"]
             diffs={k:{"native":v,"actual":row["cases"].get(k)} for k,v in ref.items() if row["cases"].get(k)!=v}
             assert row["cases"]==ref,(suite,mode,list(diffs.items())[:10])
