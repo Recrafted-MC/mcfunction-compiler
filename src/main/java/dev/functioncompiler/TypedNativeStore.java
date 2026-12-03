@@ -92,6 +92,11 @@ final class TypedNativeStore {
 
     @SuppressWarnings("unchecked")
     static Plan lower(UnboundEntryAction<CommandSourceStack> original, Identifier id) {
+        return lower(original, id, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    static Plan lower(UnboundEntryAction<CommandSourceStack> original, Identifier id, ParsedCommandPlan shared) {
         if (!ENABLED || !TypedScoreIR.enabledFor(id)
                 || ProbeConfiguration.scoreAddPrototypeEnabled()
                 || ProbeConfiguration.scoreAddTimingEnabled()
@@ -99,7 +104,7 @@ final class TypedNativeStore {
                 || ProbeConfiguration.bytecodeRegionPrototypeEnabled()
                 || !(original instanceof BuildContexts.Unbound<?> unbound)) return null;
         var access = (BuildContextsAccessor<CommandSourceStack>) (Object) unbound;
-        String input = access.functionCompiler$getCommandInput();
+        String input = shared == null ? access.functionCompiler$getCommandInput() : shared.input();
         if (input == null || !input.startsWith("execute ")) return null;
         String[] parts = input.substring(8).split(" run ", -1);
         if (parts.length != 2) return null;
@@ -107,11 +112,12 @@ final class TypedNativeStore {
         if (!store.matches()) return null;
         boolean data = GET.matcher(parts[1]).matches() || COPY.matcher(parts[1]).matches();
         if (!data && !ADD.matcher(parts[1]).matches()) return null;
-        var chain = access.functionCompiler$getCommand();
+        var chain = shared == null ? access.functionCompiler$getCommand() : shared.chain();
         if (chain.getStage() == ContextChain.Stage.EXECUTE) return null;
         var parsed = (ContextChainAccessor<CommandSourceStack>) (Object) chain;
-        var modifiers = parsed.functionCompiler$getModifiers();
-        if (modifiers.size() != 2) return null;
+        var modifiers = shared == null ? parsed.functionCompiler$getModifiers() : shared.modifiers();
+        if (modifiers.size() != 2 || (shared != null && !shared.ordered(
+                ParsedCommandPlan.Kind.STORE, ParsedCommandPlan.Kind.RUN))) return null;
         var mod = modifiers.getFirst();
         var run = modifiers.getLast();
         if (!ScoreAddPrototype.nodeNames(run).equals(List.of("run"))
@@ -122,7 +128,7 @@ final class TypedNativeStore {
         if (!names.equals(List.of("execute","store",store.group(1),"score","targets","objective"))
                 || !store.group(2).equals(ScoreAddPrototype.extractNodeText(mod,"targets"))
                 || !store.group(3).equals(ScoreAddPrototype.extractNodeText(mod,"objective"))) return null;
-        var terminal = parsed.functionCompiler$getExecutable();
+        var terminal = shared == null ? parsed.functionCompiler$getExecutable() : shared.terminal();
         if (terminal == null || terminal.isForked() || terminal.getCommand() == null
                 || terminal.getCommand() instanceof CustomCommandExecutor<?>) return null;
         // Match the entire original terminal node range, not a reparse or
