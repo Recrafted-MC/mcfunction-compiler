@@ -16,12 +16,41 @@ import java.util.List;
  * opaque effects until a dedicated adapter proves a stronger contract.
  * Capturing a plan is not authorization to execute or skip its stages. */
 record ParsedCommandPlan(UnboundEntryAction<CommandSourceStack> original,
-        String input, List<Stage> stages, CommandContext<CommandSourceStack> terminal) {
+        String input, ContextChain<CommandSourceStack> chain, List<Stage> stages, CommandContext<CommandSourceStack> terminal) {
     enum Kind { CONTEXT, CONDITION, STORE, RUN, OPAQUE }
     record Stage(Kind kind, CommandContext<CommandSourceStack> parsed, List<String> nodes) {
         Stage { nodes = List.copyOf(nodes); }
     }
-    ParsedCommandPlan { stages = List.copyOf(stages); }
+    ParsedCommandPlan {
+        java.util.Objects.requireNonNull(original);
+        java.util.Objects.requireNonNull(chain);
+        java.util.Objects.requireNonNull(terminal);
+        stages = List.copyOf(stages);
+    }
+    List<CommandContext<CommandSourceStack>> modifiers() {
+        return stages.stream().map(Stage::parsed).toList();
+    }
+    ContextChain<CommandSourceStack> terminalChain() {
+        var current = chain;
+        while (current.getStage() != ContextChain.Stage.EXECUTE) current = current.nextStage();
+        return current;
+    }
+    boolean ordered(Kind... kinds) {
+        if (kinds.length != stages.size()) return false;
+        for (int i = 0; i < kinds.length; i++)
+            if (stages.get(i).kind() != kinds[i]) return false;
+        return true;
+    }
+    boolean conditionsThenRun(int count) {
+        if (count == 0) return stages.isEmpty();
+        if (stages.size() != count + 1 || stages.getLast().kind() != Kind.RUN) return false;
+        return stages.subList(0, count).stream().allMatch(s -> s.kind() == Kind.CONDITION);
+    }
+    boolean nativeRedirectsThenRun() {
+        return stages.size() > 1 && stages.getLast().kind() == Kind.RUN
+                && stages.subList(0, stages.size()-1).stream().allMatch(s ->
+                    s.kind() == Kind.CONTEXT || s.kind() == Kind.CONDITION || s.kind() == Kind.STORE);
+    }
     @SuppressWarnings("unchecked")
     static ParsedCommandPlan capture(UnboundEntryAction<CommandSourceStack> entry) {
         if (!(entry instanceof BuildContexts.Unbound<?> unbound)) return null;
@@ -31,24 +60,26 @@ record ParsedCommandPlan(UnboundEntryAction<CommandSourceStack> original,
         var terminal = ca.functionCompiler$getExecutable();
         String input = access.functionCompiler$getCommandInput();
         if (terminal == null || input == null) return null;
-        var stages = ca.functionCompiler$getModifiers().stream().map(ctx -> {
+        var stages = new java.util.ArrayList<Stage>();
+        for (var ctx : ca.functionCompiler$getModifiers()) {
             var nodes = ScoreAddPrototype.nodeNames(ctx);
             Kind kind = Kind.OPAQUE;
             if (nodes.equals(List.of("run")) && ctx.getRedirectModifier() == null && !ctx.isForked())
                 kind = Kind.RUN;
-            else if (nodes.size() >= 2 && nodes.getFirst().equals("execute")
-                    && ctx.getRedirectModifier() != null
+            else if (!nodes.isEmpty() && ctx.getRedirectModifier() != null
                     && !(ctx.getRedirectModifier() instanceof CustomModifierExecutor<?>)) {
-                kind = switch (nodes.get(1)) {
+                int prefix = stages.isEmpty() ? 1 : 0;
+                if (nodes.size() > prefix && (prefix == 0 || nodes.getFirst().equals("execute")))
+                kind = switch (nodes.get(prefix)) {
                     case "if", "unless" -> Kind.CONDITION;
                     case "store" -> Kind.STORE;
                     case "as", "at", "positioned", "rotated", "anchored", "in", "align", "facing", "on" -> Kind.CONTEXT;
                     default -> Kind.OPAQUE;
                 };
             }
-            return new Stage(kind, ctx, nodes);
-        }).toList();
-        return new ParsedCommandPlan(entry, input, stages, terminal);
+            stages.add(new Stage(kind, ctx, nodes));
+        }
+        return new ParsedCommandPlan(entry, input, chain, stages, terminal);
     }
     boolean ordinaryTerminal() {
         return terminal.getCommand() != null && !terminal.isForked()
