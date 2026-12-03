@@ -106,6 +106,11 @@ final class TypedConditionalTerminal {
 
     @SuppressWarnings("unchecked")
     static Plan lower(UnboundEntryAction<CommandSourceStack> original, Identifier id) {
+        return lower(original, id, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    static Plan lower(UnboundEntryAction<CommandSourceStack> original, Identifier id, ParsedCommandPlan shared) {
         if (!ENABLED || !TypedScoreIR.enabledFor(id)
                 || ProbeConfiguration.scoreAddPrototypeEnabled()
                 || ProbeConfiguration.scoreAddTimingEnabled()
@@ -113,7 +118,7 @@ final class TypedConditionalTerminal {
                 || ProbeConfiguration.bytecodeRegionPrototypeEnabled()
                 || !(original instanceof BuildContexts.Unbound<?> unbound)) return null;
         var access = (BuildContextsAccessor<CommandSourceStack>) (Object) unbound;
-        String input = access.functionCompiler$getCommandInput();
+        String input = shared == null ? access.functionCompiler$getCommandInput() : shared.input();
         if (input == null || !input.startsWith("execute ")) return null;
         String[] halves = input.substring(8).split(" run ", -1);
         if (halves.length != 2) return null;
@@ -125,11 +130,12 @@ final class TypedConditionalTerminal {
         if (!tagTerminal && !(blockGuard && add.matches())) return null;
         if (!blockGuard && !(halves[0].startsWith("if score ")
                 || halves[0].startsWith("unless score "))) return null;
-        var chain = access.functionCompiler$getCommand();
+        var chain = shared == null ? access.functionCompiler$getCommand() : shared.chain();
         if (chain.getStage() == ContextChain.Stage.EXECUTE) return null;
         var parsed = (ContextChainAccessor<CommandSourceStack>) (Object) chain;
-        var modifiers = parsed.functionCompiler$getModifiers();
-        if (modifiers.size() != 2) return null;
+        var modifiers = shared == null ? parsed.functionCompiler$getModifiers() : shared.modifiers();
+        if (modifiers.size() != 2 || (shared != null && !shared.ordered(
+                ParsedCommandPlan.Kind.CONDITION, ParsedCommandPlan.Kind.RUN))) return null;
         var guard = modifiers.getFirst();
         var run = modifiers.getLast();
         if (!ScoreAddPrototype.nodeNames(run).equals(List.of("run"))
@@ -153,7 +159,7 @@ final class TypedConditionalTerminal {
         } else if (ScoreAddPrototype.parseDispatchPredicates(chain, new String[]{halves[0]}) == null) {
             return null;
         }
-        var terminal = parsed.functionCompiler$getExecutable();
+        var terminal = shared == null ? parsed.functionCompiler$getExecutable() : shared.terminal();
         if (terminal == null || terminal.isForked() || terminal.getCommand() == null
                 || terminal.getCommand() instanceof CustomCommandExecutor<?>) return null;
         var callback = terminal.getCommand().getClass();
