@@ -19,6 +19,11 @@ import java.util.Map;
 public final class ProbeFunctionWrapper<T extends ExecutionCommandSource<T>> implements CommandFunction<T> {
     private final CommandFunction<T> delegate;
     private final InstantiatedFunction<T> compiledInstantiation;
+    private final boolean unifiedTyped;
+    // Native instantiation remains authoritative. Cache only the compiled
+    // derivative of the actual returned object, never a textual argument tuple.
+    private final java.util.IdentityHashMap<PlainTextFunction<?>, InstantiatedFunction<T>>
+            typedMacroPlans = new java.util.IdentityHashMap<>();
     private final Map<List<String>, InstantiatedFunction<T>> parameterizedMacroCache =
             Collections.synchronizedMap(new LinkedHashMap<>(64, 0.75f, true) {
                 @Override
@@ -37,6 +42,7 @@ public final class ProbeFunctionWrapper<T extends ExecutionCommandSource<T>> imp
     @SuppressWarnings("unchecked")
     public ProbeFunctionWrapper(CommandFunction<T> delegate) {
         this.delegate = delegate;
+        unifiedTyped = TypedCompilerConfiguration.unifiedFor(delegate.id());
         ProbeMetrics.wrapperCreated();
         boolean excluded = delegate.id() != null
                 && ProbeConfiguration.isNamespaceExcluded(delegate.id().getNamespace());
@@ -44,7 +50,7 @@ public final class ProbeFunctionWrapper<T extends ExecutionCommandSource<T>> imp
         boolean typedIrThisFunction = !excluded && TypedScoreIR.enabledFor(delegate.id());
         boolean directThisFunction = !excluded
                 && ProbeConfiguration.directSchedulerForFunction(delegate.id());
-        if (!excluded && (ProbeConfiguration.scoreAddPrototypeEnabled()
+        if (!unifiedTyped && !excluded && (ProbeConfiguration.scoreAddPrototypeEnabled()
                 || ProbeConfiguration.scoreAddTimingEnabled()
                 || ProbeConfiguration.fusedRegionPrototypeEnabled()
                 || ProbeConfiguration.bytecodeRegionPrototypeEnabled()
@@ -69,7 +75,8 @@ public final class ProbeFunctionWrapper<T extends ExecutionCommandSource<T>> imp
                     (PlainTextFunction<CommandSourceStack>) plainTextFunction;
             InstantiatedFunction<CommandSourceStack> compiled;
             if (typedIrThisFunction) {
-                compiled = TypedScoreIR.compile(typedFunction);
+                compiled = unifiedTyped ? TypedScoreIR.compile(typedFunction, delegate.id(), true)
+                        : TypedScoreIR.compile(typedFunction);
             } else if (fuseThisFunction && !ProbeConfiguration.bytecodeRegionPrototypeEnabled()
                     && Boolean.parseBoolean(System.getenv("FC_BENCH_COMPILE_TIMING"))) {
                 long started = System.nanoTime();
@@ -111,6 +118,13 @@ public final class ProbeFunctionWrapper<T extends ExecutionCommandSource<T>> imp
         ProbeMetrics.wrapperInstantiated();
         if (compiledInstantiation != null) return compiledInstantiation;
         if (delegate instanceof MacroFunction<?> macro) {
+            if (unifiedTyped) {
+                // Preserve native argument checks, stringification, LRU and
+                // parse failures on EVERY call, including cache hits.
+                InstantiatedFunction<T> expanded = delegate.instantiate(arguments, dispatcher);
+                return expanded instanceof PlainTextFunction<?> plain
+                        ? typedMacro(plain) : expanded;
+            }
             List<String> argValues = MacroTemplateCompiler.extractArguments(macro, arguments);
             if (argValues != null) {
                 InstantiatedFunction<T> cached = parameterizedMacroCache.get(argValues);
@@ -125,6 +139,18 @@ public final class ProbeFunctionWrapper<T extends ExecutionCommandSource<T>> imp
             return instantiated;
         }
         return delegate.instantiate(arguments, dispatcher);
+    }
+
+    @SuppressWarnings("unchecked")
+    private synchronized InstantiatedFunction<T> typedMacro(PlainTextFunction<?> plain) {
+        if (!TypedCompilerConfiguration.unifiedFor(delegate.id())) return (InstantiatedFunction<T>) plain;
+        var cached = typedMacroPlans.get(plain);
+        if (cached != null) return cached;
+        var result = (InstantiatedFunction<T>) TypedScoreIR.compile(
+                (PlainTextFunction<CommandSourceStack>) plain, delegate.id(), true);
+        if (typedMacroPlans.size() >= 8) typedMacroPlans.clear();
+        typedMacroPlans.put(plain, result);
+        return result;
     }
 
     private boolean isEligibleMacro(InstantiatedFunction<T> instantiated) {
