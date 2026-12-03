@@ -1,0 +1,37 @@
+name: IR-060 IR047 fixture retry
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir060-047-retry.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      ORG_GRADLE_PROJECT_fcIntegrationFixtures: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build and audit fixture JAR
+        run: |
+          ./gradlew --no-daemon clean build
+          python3 scripts/check_compiler_jar.py fixture
+      - name: Repeat complete IR047 native and unified matrix
+        run: python3 -u scripts/ci_typed_ir060_regressions.py 047
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir060-regression-047-retry
+          path: build/reports/
+          if-no-files-found: warn
+          retention-days: 30
