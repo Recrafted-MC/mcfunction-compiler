@@ -164,6 +164,11 @@ final class TypedFunctionDispatch {
 
     @SuppressWarnings("unchecked")
     static Plan lower(UnboundEntryAction<CommandSourceStack> original, Identifier functionId) {
+        return lower(original, functionId, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    static Plan lower(UnboundEntryAction<CommandSourceStack> original, Identifier functionId, ParsedCommandPlan shared) {
         if (!ENABLED || !TypedScoreIR.enabledFor(functionId)
                 || ProbeConfiguration.scoreAddPrototypeEnabled()
                 || ProbeConfiguration.scoreAddTimingEnabled()
@@ -171,7 +176,7 @@ final class TypedFunctionDispatch {
                 || ProbeConfiguration.bytecodeRegionPrototypeEnabled()
                 || !(original instanceof BuildContexts.Unbound<?> unbound)) return null;
         var access = (BuildContextsAccessor<CommandSourceStack>) (Object) unbound;
-        String input = access.functionCompiler$getCommandInput();
+        String input = shared == null ? access.functionCompiler$getCommandInput() : shared.input();
         if (input == null) return null;
         String terminalText = input;
         String[] parts = new String[0];
@@ -183,17 +188,19 @@ final class TypedFunctionDispatch {
             if (parts.length > CompoundScoreIR.MAX_PREDICATES) return null;
             if (parts.length > 1 && !CompoundScoreIR.enabled()) return null;
         }
+        if (shared != null && !shared.conditionsThenRun(parts.length)) return null;
         var matcher = TARGET.matcher(terminalText);
         if (!matcher.matches()) return null;
         Identifier target = Identifier.tryParse(matcher.group(1));
         if (target == null) return null;
-        var chain = access.functionCompiler$getCommand();
+        var chain = shared == null ? access.functionCompiler$getCommand() : shared.chain();
         if ((chain.getStage() == ContextChain.Stage.EXECUTE) != (parts.length == 0)) return null;
         List<CompoundScoreIR.Predicate> predicates = parts.length == 0 ? List.of()
                 : ScoreAddPrototype.parseDispatchPredicates(chain, parts);
         if (predicates == null) return null;
-        while (chain.getStage() != ContextChain.Stage.EXECUTE) chain = chain.nextStage();
-        var terminal = chain.getTopContext();
+        if (shared != null) chain = shared.terminalChain();
+        else while (chain.getStage() != ContextChain.Stage.EXECUTE) chain = chain.nextStage();
+        var terminal = shared == null ? chain.getTopContext() : shared.terminal();
         if (!ScoreAddPrototype.nodeNames(terminal).equals(List.of("function", "name"))
                 || !matcher.group(1).equals(ScoreAddPrototype.extractNodeText(terminal, "name"))
                 || terminal.isForked()
