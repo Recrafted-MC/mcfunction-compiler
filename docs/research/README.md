@@ -51,3 +51,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-057 — Residual compiler opportunity triage](compiler-typed-ir-057.md) reprocesses original CPU recordings to select a concrete remaining opportunity or change workload.
 
 [IR-058 — Compiler capability audit and architecture-led expansion](compiler-typed-ir-058.md) distinguishes maintained typed capabilities, legacy prototypes and missing general transformations; proposes a compositional coverage-first direction.
+
+[IR-059 — First unified compiler implementation slice](compiler-typed-ir-059.md) introduces detached typed plan lowering and native-expanded typed macros as the first consolidation step.
