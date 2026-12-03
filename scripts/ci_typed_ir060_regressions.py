@@ -33,7 +33,6 @@ def main(suite):
         "FC_TYPED_IR_UNIFIED":str(mode!="native").lower(),
         "FC_TYPED_IR_COVERAGE":"true",
         "FC_TYPED_IR_DIRECT_FUNCTION":"false",
-        "FC_TYPED_IR_DIRECT_FUNCTION_HARNESS":"false",
     }
     # Preserve all original fixture assertions. Additional H stage witness
     # verifies that second-stage node names are normalized in the common plan.
