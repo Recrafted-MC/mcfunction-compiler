@@ -205,6 +205,12 @@ public final class ScoreAddPrototype {
     @SuppressWarnings("unchecked")
     static TypedScoreIR.Compound lowerCompound(
             UnboundEntryAction<CommandSourceStack> entry, Identifier functionId) {
+        return lowerCompound(entry, functionId, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    static TypedScoreIR.Compound lowerCompound(
+            UnboundEntryAction<CommandSourceStack> entry, Identifier functionId, ParsedCommandPlan shared) {
         if (!CompoundScoreIR.enabled() || !(entry instanceof BuildContexts.Unbound<?> unbound)) return null;
         // Do not compose with a legacy callback-rewriting prototype.
         if (ProbeConfiguration.scoreAddPrototypeEnabled()
@@ -212,22 +218,23 @@ public final class ScoreAddPrototype {
                 || ProbeConfiguration.fusedRegionPrototypeEnabled()
                 || ProbeConfiguration.bytecodeRegionPrototypeEnabled()) return null;
         var accessor = (BuildContextsAccessor<CommandSourceStack>) unbound;
-        String input = accessor.functionCompiler$getCommandInput();
+        String input = shared == null ? accessor.functionCompiler$getCommandInput() : shared.input();
         if (input == null || !input.startsWith("execute ")) return null;
         String[] halves = input.substring(8).split(" run ", -1);
         if (halves.length != 2) return null;
         String[] parts = halves[0].split(" (?=(?:if|unless) score )", -1);
-        if (parts.length < 2 || parts.length > CompoundScoreIR.MAX_PREDICATES) return null;
+        if (parts.length < 2 || parts.length > CompoundScoreIR.MAX_PREDICATES
+                || (shared != null && !shared.conditionsThenRun(parts.length))) return null;
         for (String part : parts) {
             if (!ScoreConditionCommand.typedIrLiteralGuardShape(
                     "execute " + part + " run " + halves[1])) return null;
         }
 
-        ContextChain<CommandSourceStack> chain = accessor.functionCompiler$getCommand();
+        ContextChain<CommandSourceStack> chain = shared == null ? accessor.functionCompiler$getCommand() : shared.chain();
         if (chain.getStage() == ContextChain.Stage.EXECUTE) return null;
         var chainAccessor = (ContextChainAccessor<CommandSourceStack>) (Object) chain;
         List<CompoundScoreIR.Predicate> predicates = new ArrayList<>();
-        for (CommandContext<CommandSourceStack> modifier : chainAccessor.functionCompiler$getModifiers()) {
+        for (CommandContext<CommandSourceStack> modifier : shared == null ? chainAccessor.functionCompiler$getModifiers() : shared.modifiers()) {
             if (nodeNames(modifier).equals(List.of("run"))) continue;
             if (predicates.size() >= parts.length || modifier.getRedirectModifier() == null) return null;
             // Source text is ONLY an eligibility and identity check. Actual
@@ -257,7 +264,7 @@ public final class ScoreAddPrototype {
             }
         }
         if (predicates.size() != parts.length) return null;
-        var executable = chainAccessor.functionCompiler$getExecutable();
+        var executable = shared == null ? chainAccessor.functionCompiler$getExecutable() : shared.terminal();
         if (executable == null || executable.isForked()) return null;
         var copy = new CommandContext<>(executable.getSource(), executable.getInput(),
                 ((CommandContextAccessor<CommandSourceStack>) (Object) executable)
