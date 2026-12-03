@@ -196,6 +196,11 @@ final class TypedContextDispatch {
 
     @SuppressWarnings("unchecked")
     static Plan lower(UnboundEntryAction<CommandSourceStack> original, Identifier id) {
+        return lower(original, id, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    static Plan lower(UnboundEntryAction<CommandSourceStack> original, Identifier id, ParsedCommandPlan shared) {
         if (!ENABLED || !TypedScoreIR.enabledFor(id)
                 || ProbeConfiguration.scoreAddPrototypeEnabled()
                 || ProbeConfiguration.scoreAddTimingEnabled()
@@ -203,13 +208,14 @@ final class TypedContextDispatch {
                 || ProbeConfiguration.bytecodeRegionPrototypeEnabled()
                 || !(original instanceof BuildContexts.Unbound<?> unbound)) return null;
         var access = (BuildContextsAccessor<CommandSourceStack>) (Object) unbound;
-        String input = access.functionCompiler$getCommandInput();
+        String input = shared == null ? access.functionCompiler$getCommandInput() : shared.input();
         if (input == null || !input.startsWith("execute ") || input.contains("$(")) return null;
-        var chain = access.functionCompiler$getCommand();
+        var chain = shared == null ? access.functionCompiler$getCommand() : shared.chain();
         if (chain.getStage() == ContextChain.Stage.EXECUTE) return null;
         var parsed = (ContextChainAccessor<CommandSourceStack>) (Object) chain;
-        var mods = parsed.functionCompiler$getModifiers();
-        if (mods.size() != 3 && mods.size() != 4) return null;
+        var mods = shared == null ? parsed.functionCompiler$getModifiers() : shared.modifiers();
+        if ((mods.size() != 3 && mods.size() != 4)
+                || (shared != null && !shared.nativeRedirectsThenRun())) return null;
         var run = mods.getLast();
         if (!ScoreAddPrototype.nodeNames(run).equals(List.of("run"))
                 || run.isForked() || run.getRedirectModifier() != null) return null;
@@ -225,8 +231,9 @@ final class TypedContextDispatch {
         if (!kinds.equals(List.of(Kind.AS, Kind.AT_SELF))
                 && !kinds.equals(List.of(Kind.SCORE, Kind.AS, Kind.AT_SELF))
                 && !kinds.equals(List.of(Kind.AS, Kind.SCORE))) return null;
-        while (chain.getStage() != ContextChain.Stage.EXECUTE) chain = chain.nextStage();
-        var terminal = chain.getTopContext();
+        if (shared != null) chain = shared.terminalChain();
+        else while (chain.getStage() != ContextChain.Stage.EXECUTE) chain = chain.nextStage();
+        var terminal = shared == null ? chain.getTopContext() : shared.terminal();
         String terminalText = text(terminal);
         if (terminal.isForked()
                 || !ScoreAddPrototype.nodeNames(terminal).equals(List.of("function", "name"))
