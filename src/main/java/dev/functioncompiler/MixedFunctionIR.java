@@ -275,36 +275,40 @@ final class MixedFunctionIR {
         List<Node> nodes = new ArrayList<>();
         List<TypedScoreIR.Instruction> pending = new ArrayList<>();
         List<UnboundEntryAction<CommandSourceStack>> entries = original.entries();
+        List<ParsedCommandPlan> represented = detached && CompilerCoverageLedger.enabled()
+                ? new ArrayList<>(entries.size()) : null;
         int first = 0;
         for (int index = 0; index < entries.size(); index++) {
             UnboundEntryAction<CommandSourceStack> entry = entries.get(index);
-            TypedFunctionDispatch.Plan call = TypedFunctionDispatch.lower(entry, owner);
+            ParsedCommandPlan shared = detached ? ParsedCommandPlan.capture(entry) : null;
+            if (represented != null) represented.add(shared);
+            TypedFunctionDispatch.Plan call = TypedFunctionDispatch.lower(entry, owner, shared);
             if (call != null) {
                 flush(nodes, pending, first, owner);
                 nodes.add(new TypedCallBoundary(index, call, call));
                 continue;
             }
-            TypedContextDispatch.Plan contextCall = TypedContextDispatch.lower(entry, owner);
+            TypedContextDispatch.Plan contextCall = TypedContextDispatch.lower(entry, owner, shared);
             if (contextCall != null) {
                 flush(nodes, pending, first, owner);
                 nodes.add(new TypedContextCallBoundary(index, contextCall));
                 continue;
             }
-            TypedConditionalTerminal.Plan guard = TypedConditionalTerminal.lower(entry, owner);
+            TypedConditionalTerminal.Plan guard = TypedConditionalTerminal.lower(entry, owner, shared);
             if (guard != null) {
                 flush(nodes, pending, first, owner);
                 nodes.add(new TypedGuardBoundary(index, guard));
                 continue;
             }
-            TypedNativeStore.Plan store = TypedNativeStore.lower(entry, owner);
+            TypedNativeStore.Plan store = TypedNativeStore.lower(entry, owner, shared);
             if (store != null) {
                 flush(nodes, pending, first, owner);
                 nodes.add(new TypedStoreBoundary(index, store));
                 continue;
             }
-            TypedScoreIR.Instruction instruction = ScoreAddPrototype.lowerCompound(entry, owner);
+            TypedScoreIR.Instruction instruction = ScoreAddPrototype.lowerCompound(entry, owner, shared);
             if (instruction == null) instruction = detached
-                    ? ScoreAddPrototype.lowerDetached(ParsedCommandPlan.capture(entry), owner)
+                    ? ScoreAddPrototype.lowerDetached(shared, owner)
                     : TypedScoreIR.lower(entry);
             if (instruction == null) {
                 flush(nodes, pending, first, owner);
@@ -322,6 +326,7 @@ final class MixedFunctionIR {
         }
         flush(nodes, pending, first, owner);
         Program program = new Program(original.id(), entries.size(), nodes);
+        if (represented != null) CompilerCoverageLedger.record(owner, program, represented);
         if (DIAGNOSTICS) {
             VISITED.increment();
             if (program.typedRegionCount() > 0 && program.opaqueCount() > 0) MIXED.increment();
