@@ -1,6 +1,6 @@
 # IR-060 — Common parsed-plan contract and coverage ledger
 
-**Status:** Implemented on work/compiler-ir048; qualification pending. No promotion, legacy retirement or new general execution engine.
+**Status:** Five of six initial qualification jobs passed; IR047 blocked at interpreter fixture startup. Targeted harness correction and retry in progress. No promotion or legacy retirement.
 
 IR059 accepted ordinary and native-expanded macro typed execution, 228/228 native state comparisons. This milestone makes representation and coverage measurable and migrates validation of existing D/G/T/H and compound-score boundaries onto the shared plan. It does not add a new shape-specific optimizer or repeat the selector census.
 
@@ -19,3 +19,10 @@ Production JAR and inherited static/reference checks, exact IR059 differential (
 Next: qualify this shared plan/ledger, then Phase II execution contract for compositional native-backed stages (retain original callback ordering, fork/queue/quota/result and error behavior; no unverified state reuse). Expand dynamic source/operation coverage separately from this compilation ledger. All 98 prior artifacts archived. Main unchanged.
 
 Campaign [47187003671](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/47187003671), head 981c0483. Manual-only trigger restored. Qualification pending.
+
+
+## Initial qualification results — 47187003671
+
+All production and fixture builds/audits passed. CI logs confirm four production coverage arms (76 state cases each, 228 non-native comparisons), exact coverage assertions and IR059 parity; four inherited suites accepted on native, unified interpreter and unified bytecode: IR043 880 cases/arm, IR044 203, IR045 203, IR048 186. Total 1472 inherited cases/backend, 2944 comparisons, 3172 successful non-native comparisons including production. These are per-suite state comparisons, not full trace equivalence. Coverage mixed function 10/10 parsed, 2 typed-region source entries, 2 call plans, 1 guard plan, 1 store plan, 1 native typed singleton, 3 represented-native; compound ordered stage witness passed. 260-entry ledger detail bounded to 256, cumulative 289 source observations with 18 typed region entries, 2 singletons, 4 native-backed plans, 265 represented-native, all 289 parsed; this fixture distribution is not publisher coverage. Macro template owner and unchanged observation on repeated native cache hit verified. IR048 ordered context witnesses and original native semantic assertions passed.
+
+IR047 fresh native arm 670 cases matched frozen reference. Unified interpreter did not reach semantic tests: inherited IR017 launcher requires fc_ir012_direct off command, but IR060 regression wrapper forced startup FC_TYPED_IR_DIRECT_FUNCTION=false, preventing fixture registration. No unified IR047 mismatch established; neither unified backend qualified. Correction 11df1efb restores historical fixture startup flag and toggle registration only for suite047, retains native launcher off command, explicitly asserts direct_function=false and direct_function_executed=0 at post-start and final diagnostics. No production code change and no relaxation of original cases. Targeted retry [47194231843](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/47194231843) at a55cbfe2; manual-only trigger restored. All six initial artifacts registered in archive plan (104 total); archive validation pending. Results above derived from CI logs, not yet independently audited raw ZIP contents.
