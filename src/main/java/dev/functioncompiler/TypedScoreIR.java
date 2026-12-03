@@ -334,7 +334,13 @@ public final class TypedScoreIR {
     static InstantiatedFunction<CommandSourceStack> compile(
             PlainTextFunction<CommandSourceStack> original
     ) {
-        MixedFunctionIR.Program mixed = MixedFunctionIR.lower(original);
+        return compile(original, original.id(), false);
+    }
+
+    static InstantiatedFunction<CommandSourceStack> compile(
+            PlainTextFunction<CommandSourceStack> original, Identifier owner, boolean detached) {
+        MixedFunctionIR.Program mixed = detached
+                ? MixedFunctionIR.lower(original, owner, true) : MixedFunctionIR.lower(original);
         if (mixed.typedRegionCount() == 0
                 && mixed.typedCallCount() == 0 && mixed.typedGuardCount() == 0 && mixed.typedStoreCount() == 0
                 && mixed.typedContextCallCount() == 0) return original;
