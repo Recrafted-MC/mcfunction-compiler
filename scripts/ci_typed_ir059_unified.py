@@ -4,7 +4,6 @@ Real production build, native state oracle; not a CPU campaign.
 """
 import json
 import os
-from pathlib import Path
 import ci_typed_ir017 as base
 from ci_typed_ir013 import stat
 
@@ -23,7 +22,7 @@ base.FUNCTIONS={
     ],
     "ir059_macro":[
         "$scoreboard players set #x fc_ir $(value)",
-        "$scoreboard players add #y fc_ir $(value)",
+        "$scoreboard players set #y fc_ir $(value)",
         "execute if score #x fc_ir matches 1.. run scoreboard players add #y fc_ir 2",
         "execute if score #x fc_ir matches 1.. if score #x fc_ir matches 0.. run scoreboard players add #x fc_ir 1",
         "scoreboard players operation #x fc_ir += #y fc_ir",
