@@ -1,9 +1,6 @@
 name: IR-060 shared plan and coverage qualification
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir060-coverage.yml']
 permissions:
   contents: read
 jobs:
