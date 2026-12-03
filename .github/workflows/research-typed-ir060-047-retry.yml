@@ -1,9 +1,6 @@
 name: IR-060 IR047 fixture retry
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir060-047-retry.yml']
 permissions:
   contents: read
 jobs:
