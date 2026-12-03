@@ -15,6 +15,17 @@ public final class TypedCompilerConfiguration {
             "FC_TYPED_IR_REENTRANT_SAFE", "FC_TYPED_IR_DISPATCH",
             "FC_TYPED_IR_GUARD_TERMINAL", "FC_TYPED_IR_NATIVE_STORE",
             "FC_TYPED_IR_GUARD_RUN_REUSE", "FC_TYPED_IR_GUARD_PREFLIGHT_REUSE");
+    // First consolidation slice remains independently opt-in until qualified.
+    static boolean unifiedFor(net.minecraft.resources.Identifier id) {
+        return Boolean.parseBoolean(System.getenv("FC_TYPED_IR_UNIFIED"))
+                && TypedScoreIR.enabledFor(id)
+                && !ProbeConfiguration.scoreAddPrototypeEnabled()
+                && !ProbeConfiguration.scoreAddTimingEnabled()
+                && !ProbeConfiguration.fusedRegionPrototypeEnabled()
+                && !ProbeConfiguration.bytecodeRegionPrototypeEnabled()
+                && !ProbeConfiguration.commandCallbackMetricsEnabled()
+                && !ProbeConfiguration.directSchedulerForFunction(id);
+    }
     private TypedCompilerConfiguration() {}
     public static boolean profileActive() { return VALIDATED; }
     public static String mode() {
