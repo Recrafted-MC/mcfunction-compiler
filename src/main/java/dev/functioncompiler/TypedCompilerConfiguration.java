@@ -16,7 +16,7 @@ public final class TypedCompilerConfiguration {
             "FC_TYPED_IR_GUARD_TERMINAL", "FC_TYPED_IR_NATIVE_STORE",
             "FC_TYPED_IR_GUARD_RUN_REUSE", "FC_TYPED_IR_GUARD_PREFLIGHT_REUSE");
     // First consolidation slice remains independently opt-in until qualified.
-    static boolean unifiedFor(net.minecraft.resources.Identifier id) {
+    public static boolean unifiedFor(net.minecraft.resources.Identifier id) {
         return Boolean.parseBoolean(System.getenv("FC_TYPED_IR_UNIFIED"))
                 && TypedScoreIR.enabledFor(id)
                 && !ProbeConfiguration.scoreAddPrototypeEnabled()
