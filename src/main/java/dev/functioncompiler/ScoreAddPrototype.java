@@ -277,6 +277,48 @@ public final class ScoreAddPrototype {
                 CompoundScoreIR.dataflowEnabledFor(functionId));
     }
 
+    /** Detached adapter: reuse the existing parsed score validators without
+     * modifying the native entry, including when a later adapter declines.
+     * Single guards retain the qualified condition descriptor; compounds use
+     * the existing ordered predicate lowerer. */
+    static TypedScoreIR.Instruction lowerDetached(ParsedCommandPlan plan, Identifier owner) {
+        if (plan == null || !plan.ordinaryTerminal()) return null;
+        String input = plan.input();
+        boolean guarded = !plan.stages().isEmpty();
+        String terminalText = input;
+        ParsedCondition condition = null;
+        if (guarded) {
+            if (!ScoreConditionCommand.typedIrLiteralGuardShape(input)
+                    || ScoreOperationCommand.exceptionalSourceShape(input)
+                    || plan.stages().size() != 2
+                    || plan.stages().get(0).kind() != ParsedCommandPlan.Kind.CONDITION
+                    || plan.stages().get(1).kind() != ParsedCommandPlan.Kind.RUN) return null;
+            var guard = plan.stages().getFirst().parsed();
+            if (!guard.isForked()) return null;
+            condition = parseScoreCondition(guard, true, true);
+            if (condition == null) return null;
+            terminalText = input.substring(input.indexOf(" run ") + 5);
+        } else if (!ScoreAddCommand.typedIrLiteralSourceShape(input)
+                && !ScoreOperationCommand.typedIrLiteralSourceShape(input)) return null;
+        var copy = plan.detachedTerminal();
+        if (!compileScoreAdd(copy, owner) && !compileScoreOperation(copy, owner)) return null;
+        var chain = new ContextChain<CommandSourceStack>(List.of(), copy);
+        var parsed = new FusedRegionPrototype.FusedCommand(plan.original(), chain, input);
+        if (condition != null) {
+            var nativeChain = ((BuildContextsAccessor<CommandSourceStack>) (Object) plan.original())
+                    .functionCompiler$getCommand();
+            var c = condition;
+            return new ScoreConditionCommand(nativeChain, c.targetHolder(), c.isTargetSelf(),
+                    c.targetObjective(), c.operator(), c.sourceHolder(), c.isSourceSelf(),
+                    c.sourceObjective(), c.range(), c.unless(), copy.getCommand(), owner).toTypedIR(parsed);
+        }
+        if (copy.getCommand() instanceof ScoreAddCommand mutation)
+            return mutation.toMutation(parsed, terminalText);
+        if (copy.getCommand() instanceof ScoreOperationCommand binary)
+            return binary.toBinary(parsed, terminalText);
+        return null;
+    }
+
     @SuppressWarnings("unchecked")
     static List<CompoundScoreIR.Predicate> parseDispatchPredicates(
             ContextChain<CommandSourceStack> chain, String[] parts) {
