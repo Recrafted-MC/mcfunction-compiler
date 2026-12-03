@@ -32,6 +32,11 @@ final class ProbeCommands {
                                 .executes(context -> MixedFunctionIR.report(
                                         context.getSource(),
                                         StringArgumentType.getString(context, "function")))))
+                .then(Commands.literal("coverage")
+                        .executes(context -> CompilerCoverageLedger.report(context.getSource(), ""))
+                        .then(Commands.argument("query", StringArgumentType.greedyString())
+                                .executes(context -> CompilerCoverageLedger.report(context.getSource(),
+                                        StringArgumentType.getString(context, "query")))))
                 .then(Commands.literal("reload").executes(context -> ProbeStatus.reloadConfig(context.getSource())))
                 .then(Commands.literal("collect").executes(context -> ProbeStatus.collect(context.getSource())))
                 .then(Commands.literal("stats")
@@ -59,6 +64,11 @@ final class ProbeCommands {
                                 .executes(context -> MixedFunctionIR.report(
                                         context.getSource(),
                                         StringArgumentType.getString(context, "function")))))
+                .then(Commands.literal("coverage")
+                        .executes(context -> CompilerCoverageLedger.report(context.getSource(), ""))
+                        .then(Commands.argument("query", StringArgumentType.greedyString())
+                                .executes(context -> CompilerCoverageLedger.report(context.getSource(),
+                                        StringArgumentType.getString(context, "query")))))
                 .then(Commands.literal("reload").executes(context -> ProbeStatus.reloadConfig(context.getSource())))
                 .then(Commands.literal("collect").executes(context -> ProbeStatus.collect(context.getSource())))
                 .then(Commands.literal("stats")
