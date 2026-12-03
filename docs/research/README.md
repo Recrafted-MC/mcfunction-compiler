@@ -53,3 +53,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-058 — Compiler capability audit and architecture-led expansion](compiler-typed-ir-058.md) distinguishes maintained typed capabilities, legacy prototypes and missing general transformations; proposes a compositional coverage-first direction.
 
 [IR-059 — First unified compiler implementation slice](compiler-typed-ir-059.md) introduces detached typed plan lowering and native-expanded typed macros as the first consolidation step.
+
+[IR-060 — Common parsed-plan contract and coverage ledger](compiler-typed-ir-060.md) consolidates structural admission and records per-source emitted outcomes, with inherited native differential gates.
