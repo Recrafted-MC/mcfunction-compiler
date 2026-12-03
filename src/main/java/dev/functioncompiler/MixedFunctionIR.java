@@ -268,53 +268,59 @@ final class MixedFunctionIR {
     }
 
     static Program lower(PlainTextFunction<CommandSourceStack> original) {
+        return lower(original, original.id(), false);
+    }
+
+    static Program lower(PlainTextFunction<CommandSourceStack> original, Identifier owner, boolean detached) {
         List<Node> nodes = new ArrayList<>();
         List<TypedScoreIR.Instruction> pending = new ArrayList<>();
         List<UnboundEntryAction<CommandSourceStack>> entries = original.entries();
         int first = 0;
         for (int index = 0; index < entries.size(); index++) {
             UnboundEntryAction<CommandSourceStack> entry = entries.get(index);
-            TypedFunctionDispatch.Plan call = TypedFunctionDispatch.lower(entry, original.id());
+            TypedFunctionDispatch.Plan call = TypedFunctionDispatch.lower(entry, owner);
             if (call != null) {
-                flush(nodes, pending, first, original.id());
+                flush(nodes, pending, first, owner);
                 nodes.add(new TypedCallBoundary(index, call, call));
                 continue;
             }
-            TypedContextDispatch.Plan contextCall = TypedContextDispatch.lower(entry, original.id());
+            TypedContextDispatch.Plan contextCall = TypedContextDispatch.lower(entry, owner);
             if (contextCall != null) {
-                flush(nodes, pending, first, original.id());
+                flush(nodes, pending, first, owner);
                 nodes.add(new TypedContextCallBoundary(index, contextCall));
                 continue;
             }
-            TypedConditionalTerminal.Plan guard = TypedConditionalTerminal.lower(entry, original.id());
+            TypedConditionalTerminal.Plan guard = TypedConditionalTerminal.lower(entry, owner);
             if (guard != null) {
-                flush(nodes, pending, first, original.id());
+                flush(nodes, pending, first, owner);
                 nodes.add(new TypedGuardBoundary(index, guard));
                 continue;
             }
-            TypedNativeStore.Plan store = TypedNativeStore.lower(entry, original.id());
+            TypedNativeStore.Plan store = TypedNativeStore.lower(entry, owner);
             if (store != null) {
-                flush(nodes, pending, first, original.id());
+                flush(nodes, pending, first, owner);
                 nodes.add(new TypedStoreBoundary(index, store));
                 continue;
             }
-            TypedScoreIR.Instruction instruction = ScoreAddPrototype.lowerCompound(entry, original.id());
-            if (instruction == null) instruction = TypedScoreIR.lower(entry);
+            TypedScoreIR.Instruction instruction = ScoreAddPrototype.lowerCompound(entry, owner);
+            if (instruction == null) instruction = detached
+                    ? ScoreAddPrototype.lowerDetached(ParsedCommandPlan.capture(entry), owner)
+                    : TypedScoreIR.lower(entry);
             if (instruction == null) {
-                flush(nodes, pending, first, original.id());
+                flush(nodes, pending, first, owner);
                 nodes.add(new OpaqueBarrier(index, entry,
                         isFunctionDispatch(entry) ? BarrierKind.FUNCTION_DISPATCH
                                 : BarrierKind.UNSUPPORTED_OR_CONTROL));
             } else {
                 if (pending.isEmpty()) first = index;
                 if (pending.size() == TypedScoreIR.MAX_REGION_LENGTH) {
-                    flush(nodes, pending, first, original.id());
+                    flush(nodes, pending, first, owner);
                     first = index;
                 }
                 pending.add(instruction);
             }
         }
-        flush(nodes, pending, first, original.id());
+        flush(nodes, pending, first, owner);
         Program program = new Program(original.id(), entries.size(), nodes);
         if (DIAGNOSTICS) {
             VISITED.increment();
