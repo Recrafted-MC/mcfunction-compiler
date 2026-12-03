@@ -523,6 +523,15 @@ final class TypedScoreIRRuntime {
         }
 
         private int original(TypedScoreIR.Instruction instruction) {
+            // A detached guard has an untouched multi-stage native entry, not
+            // the old collapsed callback. Resume through the native queue.
+            if (instruction instanceof TypedScoreIR.Conditional
+                    && instruction.vanilla().original() instanceof net.minecraft.commands.execution.tasks.BuildContexts.Unbound<?> unbound) {
+                var chain = ((dev.functioncompiler.mixin.BuildContextsAccessor<CommandSourceStack>) (Object) unbound)
+                        .functionCompiler$getCommand();
+                if (chain.getStage() != com.mojang.brigadier.context.ContextChain.Stage.EXECUTE)
+                    return compoundNative(instruction);
+            }
             TypedScoreIR.fallback();
             return FusedRegionPrototype.executeCommand(
                     instruction.vanilla(), source, context, frame
