@@ -1,6 +1,7 @@
 package dev.functioncompiler.mixin;
 
 import dev.functioncompiler.ProbeConfiguration;
+import dev.functioncompiler.TypedCompilerConfiguration;
 import dev.functioncompiler.ProbeMetrics;
 import dev.functioncompiler.ProbeFunctionWrapper;
 import net.minecraft.commands.functions.CommandFunction;
@@ -28,7 +29,8 @@ abstract class FunctionBuilderMixin {
 
         CommandFunction<?> built = callback.getReturnValue();
         boolean compileMacroExpansion = built instanceof MacroFunction
-                && (ProbeConfiguration.scoreAddPrototypeEnabled()
+                && (TypedCompilerConfiguration.unifiedFor(id)
+                || ProbeConfiguration.scoreAddPrototypeEnabled()
                 || ProbeConfiguration.scoreAddTimingEnabled()
                 || ProbeConfiguration.commandCallbackMetricsEnabled());
         if (built instanceof PlainTextFunction<?> || compileMacroExpansion) {
