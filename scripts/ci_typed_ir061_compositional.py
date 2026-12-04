@@ -108,6 +108,21 @@ def run(arm):
     try:
         assert "fixture_build=false" in c.command("functioncompiler status")
         establish(c)
+        # Qualify admission before the lengthy state matrix, including the
+        # actual scalar-context and store adapter. Record evidence on failure.
+        if arm!="native":
+            reset(c,3,1)
+            invoke(c,"ir061_macro")
+            for name in ROOTS:
+                reply=c.command("functioncompiler coverage fc_ir:"+name+" 0")
+                r["layouts"][name]=reply
+            r["preflight_diagnostics"]=c.command("functioncompiler ir008")
+            print("IR061_PREFLIGHT "+json.dumps({"arm":arm,"layouts":r["layouts"],
+                       "diagnostics":r["preflight_diagnostics"]}),flush=True)
+            if arm in ("interpreter","bytecode"):
+                for name,reply in r["layouts"].items():
+                    assert ("outcome=COMPOSITIONAL_PLAN" in reply)==(name!="ir061_opaque"),(name,reply)
+                assert stat(r["preflight_diagnostics"],"ir061_entered")>0,r["preflight_diagnostics"]
         for name,n,gate in SCENARIOS:
             for quota in QUOTAS:
                 reset(c,n,gate)
@@ -133,7 +148,8 @@ def run(arm):
         assert "trace" in answer.lower(),answer
         r["cases"]["trace"]=snapshot(c)
         if arm in ("interpreter","bytecode"):
-            assert stat(c.command("functioncompiler ir008"),"ir061_fallbacks")>before
+            r["trace_diagnostics"]=c.command("functioncompiler ir008")
+            assert stat(r["trace_diagnostics"],"ir061_fallbacks")>before,(before,r["trace_diagnostics"])
         # An outer store produces a non-empty callback before the inner plan.
         reset(c,3,1)
         c.command("execute store result score #result fc_ir run function fc_ir:ir061_single_store")
