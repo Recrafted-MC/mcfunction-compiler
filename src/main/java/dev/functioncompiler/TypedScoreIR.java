@@ -343,7 +343,7 @@ public final class TypedScoreIR {
                 ? MixedFunctionIR.lower(original, owner, true) : MixedFunctionIR.lower(original);
         if (mixed.typedRegionCount() == 0
                 && mixed.typedCallCount() == 0 && mixed.typedGuardCount() == 0 && mixed.typedStoreCount() == 0
-                && mixed.typedContextCallCount() == 0) return original;
+                && mixed.typedContextCallCount() == 0 && mixed.compositionalCount() == 0) return original;
         List<UnboundEntryAction<CommandSourceStack>> entries = mixed.executableEntries();
         List<UnboundEntryAction<CommandSourceStack>> directChunks =
                 TypedScoreIRDirectScheduler.compilationEnabled()
@@ -587,6 +587,7 @@ public final class TypedScoreIR {
                 + TypedContextDispatch.diagnostics()
                 + TypedConditionalTerminal.diagnostics()
                 + TypedNativeStore.diagnostics()
+                + CompositionalCommandPlan.diagnostics()
                 + GuardRunReuse.diagnostics()
                 + GuardPreflightReuse.diagnostics();
     }
