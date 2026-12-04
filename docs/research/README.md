@@ -55,3 +55,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-059 — First unified compiler implementation slice](compiler-typed-ir-059.md) introduces detached typed plan lowering and native-expanded typed macros as the first consolidation step.
 
 [IR-060 — Common parsed-plan contract and coverage ledger](compiler-typed-ir-060.md) consolidates structural admission and records per-source emitted outcomes, with inherited native differential gates.
+
+[IR-061 — Compositional native-backed execution](compiler-typed-ir-061.md) introduces one ordered native-backed execution boundary for context, condition, store and terminal composition while retaining typed arithmetic and call dataflow.
