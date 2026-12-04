@@ -1,0 +1,177 @@
+package dev.functioncompiler;
+
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.ContextChain;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandResultCallback;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.execution.*;
+import net.minecraft.commands.execution.tasks.BuildContexts;
+import net.minecraft.commands.execution.tasks.ContinuationTask;
+import net.minecraft.commands.execution.tasks.ExecuteCommand;
+import net.minecraft.resources.Identifier;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.atomic.LongAdder;
+
+/** One ordered native-backed execution plan. No predicate or world-state
+ * caching. All live callbacks, selector order and terminal scheduling remain native.
+ * Custom modifiers and non-function custom terminals remain opaque. */
+final class CompositionalCommandPlan {
+    private static final boolean ENABLED = TypedCompilerConfiguration.flag("FC_TYPED_IR_COMPOSITIONAL");
+    private static final boolean DIAGNOSTICS = Boolean.parseBoolean(System.getenv("FC_TYPED_IR_DIAGNOSTICS"));
+    private static final LongAdder LOWERED=new LongAdder(), ENTERED=new LongAdder(),
+            FALLBACK=new LongAdder(), DEBITS=new LongAdder(), EMPTY_DEBITS=new LongAdder(),
+            MODIFIERS=new LongAdder(), MULTI_STAGES=new LongAdder(), ERRORS=new LongAdder(),
+            LIMIT_ERRORS=new LongAdder(), EMPTY=new LongAdder(), ORDINARY=new LongAdder(),
+            CUSTOM=new LongAdder(), SOURCES=new LongAdder();
+    private CompositionalCommandPlan() {}
+    static boolean enabled() { return ENABLED; }
+    record Stage(CommandContext<CommandSourceStack> parsed, boolean forked) {}
+    record Plan(ParsedCommandPlan original, List<Stage> stages, ContextChain<CommandSourceStack> terminalChain,
+                ChainModifiers modifiers, ExecuteCommand<CommandSourceStack> ordinary,
+                CustomCommandExecutor<CommandSourceStack> custom)
+            implements UnboundEntryAction<CommandSourceStack> {
+        Plan { stages=List.copyOf(stages); }
+        @Override public void execute(CommandSourceStack source, ExecutionContext<CommandSourceStack> context, Frame frame) {
+            if (DIAGNOSTICS) ENTERED.increment();
+            // Pre-effect fallback only. Store stages may create callbacks;
+            // these must flow into subsequent stages and native terminals.
+            if (context.tracer()!=null || source.callback()!=CommandResultCallback.EMPTY || context.forkLimit()<=1) {
+                if (DIAGNOSTICS) FALLBACK.increment();
+                original.original().execute(source,context,frame);
+                return;
+            }
+            CommandSourceStack single=source;
+            List<CommandSourceStack> many=null;
+            int limit=context.forkLimit();
+            context.profiler().push(() -> original.input());
+            try {
+                for (Stage stage:stages) {
+                    context.incrementCost();
+                    if (DIAGNOSTICS) DEBITS.increment();
+                    if (single==null && many==null) {
+                        if (DIAGNOSTICS) EMPTY_DEBITS.increment();
+                        continue;
+                    }
+                    if (many==null) {
+                        Collection<CommandSourceStack> out;
+                        try {
+                            out=run(stage,single);
+                        } catch (CommandSyntaxException error) {
+                            if (DIAGNOSTICS) ERRORS.increment();
+                            single.handleError(error,stage.forked(),context.tracer());
+                            if (!stage.forked()) return;
+                            single=null;
+                            continue;
+                        }
+                        if (out.size()>=limit) {
+                            limitError(source,context,stage.forked(),limit);
+                            return;
+                        }
+                        if (out.isEmpty()) single=null;
+                        else if (out.size()==1) single=out.iterator().next();
+                        else { many=new ArrayList<>(out); single=null; }
+                    } else {
+                        if (DIAGNOSTICS) MULTI_STAGES.increment();
+                        var next=new ArrayList<CommandSourceStack>();
+                        for (var transformed:many) {
+                            Collection<CommandSourceStack> out;
+                            try {
+                                out=run(stage,transformed);
+                            } catch (CommandSyntaxException error) {
+                                if (DIAGNOSTICS) ERRORS.increment();
+                                transformed.handleError(error,stage.forked(),context.tracer());
+                                if (!stage.forked()) return;
+                                continue;
+                            }
+                            if (next.size()+out.size()>=limit) {
+                                limitError(source,context,stage.forked(),limit);
+                                return;
+                            }
+                            next.addAll(out);
+                        }
+                        single=next.size()==1?next.getFirst():null;
+                        many=next.size()>1?next:null;
+                    }
+                }
+            } finally { context.profiler().pop(); }
+            if (single==null && many==null) {
+                if (DIAGNOSTICS) EMPTY.increment();
+                return;
+            }
+            if (DIAGNOSTICS) SOURCES.add(many==null?1:many.size());
+            if (custom!=null) {
+                if (DIAGNOSTICS) CUSTOM.increment();
+                var control=ExecutionControl.create(context,frame);
+                if (many==null) custom.run(single,terminalChain,modifiers,control);
+                else for (var transformed:many) custom.run(transformed,terminalChain,modifiers,control);
+            } else {
+                if (DIAGNOSTICS) ORDINARY.increment();
+                // Keep native deferred terminal quota, callbacks and errors.
+                if (many==null) context.queueNext(new CommandQueueEntry<>(frame,ordinary.bind(single)));
+                else ContinuationTask.schedule(context,frame,many,
+                        (f,s)->new CommandQueueEntry<>(f,ordinary.bind(s)));
+            }
+        }
+    }
+    private static Collection<CommandSourceStack> run(Stage stage,CommandSourceStack source)
+            throws CommandSyntaxException {
+        if (DIAGNOSTICS) MODIFIERS.increment();
+        return ContextChain.runModifier(stage.parsed(),source,(c,s,r)->{},stage.forked());
+    }
+    private static void limitError(CommandSourceStack source,ExecutionContext<CommandSourceStack> context,
+                                   boolean forked,int limit) {
+        if (DIAGNOSTICS) LIMIT_ERRORS.increment();
+        source.handleError(BuildContexts.ERROR_FORK_LIMIT_REACHED.create(limit),forked,context.tracer());
+    }
+    @SuppressWarnings("unchecked")
+    static Plan lower(ParsedCommandPlan plan,Identifier owner) {
+        if (!ENABLED || !TypedCompilerConfiguration.unifiedFor(owner) || plan==null
+                || !plan.nativeRedirectsThenRun() || plan.stages().size()>65) return null;
+        var stages=new ArrayList<Stage>();
+        boolean forked=false;
+        for (var stage:plan.stages().subList(0,plan.stages().size()-1)) {
+            var c=stage.parsed();
+            var redirect=c.getRedirectModifier();
+            // Structural classification is not authorization. Require the
+            // vanilla ExecuteCommand callback family; never replace its body.
+            if (redirect==null || redirect instanceof CustomModifierExecutor<?>
+                    || !redirect.getClass().isSynthetic()
+                    || redirect.getClass().getNestHost()!=net.minecraft.server.commands.ExecuteCommand.class)
+                return null;
+            forked|=c.isForked();
+            stages.add(new Stage(c,forked));
+        }
+        var terminal=plan.terminal();
+        var callback=terminal.getCommand();
+        if (callback==null || terminal.isForked()) return null;
+        var mods=forked?ChainModifiers.DEFAULT.setForked():ChainModifiers.DEFAULT;
+        var chain=plan.terminalChain();
+        CustomCommandExecutor<CommandSourceStack> custom=null;
+        ExecuteCommand<CommandSourceStack> ordinary=null;
+        if (callback instanceof CustomCommandExecutor<?> executor) {
+            if (callback.getClass().getNestHost()!=net.minecraft.server.commands.FunctionCommand.class
+                    || !ScoreAddPrototype.nodeNames(terminal).equals(List.of("function","name"))) return null;
+            custom=(CustomCommandExecutor<CommandSourceStack>)executor;
+        } else {
+            // Ordinary terminals retain native ExecuteCommand, including all
+            // live argument resolution and gameplay effects. Decline unknown
+            // callback families in this first scoped implementation.
+            if (!plan.ordinaryTerminal() || !callback.getClass().isSynthetic()
+                    || !callback.getClass().getNestHost().getName().startsWith("net.minecraft.server.commands.")) return null;
+            ordinary=new ExecuteCommand<>(plan.input(),mods,terminal);
+        }
+        if (DIAGNOSTICS) LOWERED.increment();
+        return new Plan(plan,stages,chain,mods,ordinary,custom);
+    }
+    static String diagnostics() {
+        return " ir061_lowered="+LOWERED.sum()+" ir061_entered="+ENTERED.sum()
+                +" ir061_fallbacks="+FALLBACK.sum()+" ir061_debits="+DEBITS.sum()
+                +" ir061_empty_debits="+EMPTY_DEBITS.sum()+" ir061_modifiers="+MODIFIERS.sum()
+                +" ir061_multi_stages="+MULTI_STAGES.sum()+" ir061_errors="+ERRORS.sum()
+                +" ir061_limit_errors="+LIMIT_ERRORS.sum()+" ir061_empty="+EMPTY.sum()
+                +" ir061_ordinary="+ORDINARY.sum()+" ir061_custom="+CUSTOM.sum()+" ir061_sources="+SOURCES.sum();
+    }
+}
