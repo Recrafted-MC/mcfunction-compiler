@@ -1,6 +1,6 @@
 # IR-061 — Compositional native-backed execution, first slice
 
-**Status:** Implemented, qualification pending. Independent opt-in FC_TYPED_IR_COMPOSITIONAL=true requires unified typed admission. No default change or main merge.
+**Status:** Initial production builds and flag-off regression passed; new differential stopped in native reference diagnostics. Harness-only correction committed; retry requested. No compositional qualification.
 
 ## Architecture
 
@@ -19,3 +19,8 @@ Four independent production JVM arms: native, previous unified (H enabled), unif
 Next gate: after actual parity, test extended callback and mod/trace cases, integrate per-stage typed predicate/operand lowering and general typed terminals without losing native semantics, migrate remaining old paths only after qualified coverage. Full mixed-backend reentrant suite with new flag and broad publisher tests remain future gates; this is scoped first Phase II slice, not full consolidation.
 
 Campaign [47422617346](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/47422617346), head fcda1f1c. Manual-only trigger restored. Qualification pending.
+
+
+## Initial campaign — 47422617346
+
+Both production builds/JAR audits and inherited contracts passed. Flag-off IR060/IR059 regression passed 76 cases in all four arms (228 non-native comparisons), including the coverage assertions and actual typed macro execution. New compositional job completed the 672 quota/population cases and four fork-limit cases (676 native state records) including independent full-budget assertions, then called stat(ir061_fallbacks) on the deliberately disabled native IR008 report. It failed before trace/callback cases and before any non-native arm. Artifact 15890161504 (88983 bytes), SHA256 5b4dc2c87f1c70c3b8a7dba45e6cf73c5ab3a6cf71c433fb82737586119e17eb verified locally with ZIP CRC; native.json has 676 cases and results.json records the exact diagnostic failure. No compositional semantic mismatch or activation established. Flag-off artifact 15889511745 (101226 bytes), SHA256 ea31e59232b1475d645ed65494412cdadd23d379bb40e0ce43402f9da8dd5e52, accepted from CI logs pending archive integrity checks. Harness-only correction bde4fa18 reads trace fallback counter only in active compositional arms; no changed production code or relaxed active-arm assertions. Repeat full original gate. Both initial artifacts included in archive plan (107).
