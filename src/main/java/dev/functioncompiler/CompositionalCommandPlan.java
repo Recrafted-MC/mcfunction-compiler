@@ -138,8 +138,14 @@ final class CompositionalCommandPlan {
             // Structural classification is not authorization. Require the
             // vanilla ExecuteCommand callback family; never replace its body.
             if (redirect==null || redirect instanceof CustomModifierExecutor<?>
-                    || !redirect.getClass().isSynthetic()
-                    || redirect.getClass().getNestHost()!=net.minecraft.server.commands.ExecuteCommand.class)
+                    || !redirect.getClass().isSynthetic()) return null;
+            var host=redirect.getClass().getNestHost();
+            // Brigadier ArgumentBuilder.redirect(SingleRedirectModifier)
+            // wraps the native scalar callback in a singleton collection.
+            // The wrapper is invoked unchanged, not unwrapped or assumed pure.
+            boolean scalarAdapter=!c.isForked()
+                    && host==com.mojang.brigadier.builder.ArgumentBuilder.class;
+            if (host!=net.minecraft.server.commands.ExecuteCommand.class && !scalarAdapter)
                 return null;
             forked|=c.isForked();
             stages.add(new Stage(c,forked));
