@@ -1269,6 +1269,30 @@
       "sha256": "b143f534af0bd0a55f8a9d8b914dedcb0d4330dc01c9b57599833fb44ba5df82",
       "path": "evidence/compiler/15770620985-ir060-regression-047-retry.zip",
       "bytes": 124050
+    },
+    {
+      "run": 47422617346,
+      "id": 15890161504,
+      "name": "ir061-compositional",
+      "size": 88983,
+      "digest": "sha256:5b4dc2c87f1c70c3b8a7dba45e6cf73c5ab3a6cf71c433fb82737586119e17eb",
+      "expired": false,
+      "status": "archived",
+      "sha256": "5b4dc2c87f1c70c3b8a7dba45e6cf73c5ab3a6cf71c433fb82737586119e17eb",
+      "path": "evidence/compiler/15890161504-ir061-compositional.zip",
+      "bytes": 88983
+    },
+    {
+      "run": 47422617346,
+      "id": 15889511745,
+      "name": "ir061-previous-unified-regression",
+      "size": 101226,
+      "digest": "sha256:ea31e59232b1475d645ed65494412cdadd23d379bb40e0ce43402f9da8dd5e52",
+      "expired": false,
+      "status": "archived",
+      "sha256": "ea31e59232b1475d645ed65494412cdadd23d379bb40e0ce43402f9da8dd5e52",
+      "path": "evidence/compiler/15889511745-ir061-previous-unified-regression.zip",
+      "bytes": 101226
     }
   ]
 }
