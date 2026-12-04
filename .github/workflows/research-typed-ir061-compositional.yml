@@ -1,6 +1,9 @@
 name: IR-061 compositional execution qualification
 on:
   workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir061-compositional.yml']
 permissions:
   contents: read
 jobs:
