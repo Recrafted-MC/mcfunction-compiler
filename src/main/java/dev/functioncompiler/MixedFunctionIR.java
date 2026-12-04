@@ -48,7 +48,7 @@ final class MixedFunctionIR {
 
     private MixedFunctionIR() {}
 
-    sealed interface Node permits TypedRegion, OpaqueBarrier, TypedCallBoundary, TypedGuardBoundary, TypedStoreBoundary, TypedContextCallBoundary {
+    sealed interface Node permits TypedRegion, OpaqueBarrier, TypedCallBoundary, TypedGuardBoundary, TypedStoreBoundary, TypedContextCallBoundary, CompositionalBoundary {
         int firstSourceIndex();
         int sourceCount();
         UnboundEntryAction<CommandSourceStack> action();
@@ -113,6 +113,15 @@ final class MixedFunctionIR {
         @Override public UnboundEntryAction<CommandSourceStack> action() { return plan; }
     }
 
+    record CompositionalBoundary(int firstSourceIndex, CompositionalCommandPlan.Plan plan) implements Node {
+        CompositionalBoundary {
+            if (firstSourceIndex < 0) throw new IllegalArgumentException("negative source index");
+            java.util.Objects.requireNonNull(plan);
+        }
+        @Override public int sourceCount() { return 1; }
+        @Override public UnboundEntryAction<CommandSourceStack> action() { return plan; }
+    }
+
     enum BarrierKind {
         UNSUPPORTED_OR_CONTROL, FUNCTION_DISPATCH, TYPED_SINGLETON
     }
@@ -168,6 +177,9 @@ final class MixedFunctionIR {
             }
         }
 
+        int compositionalCount() {
+            return (int) nodes.stream().filter(CompositionalBoundary.class::isInstance).count();
+        }
         int typedCallCount() {
             return (int) nodes.stream().filter(TypedCallBoundary.class::isInstance).count();
         }
@@ -241,6 +253,7 @@ final class MixedFunctionIR {
                         : node instanceof TypedGuardBoundary ? "G"
                         : node instanceof TypedStoreBoundary ? "T"
                         : node instanceof TypedContextCallBoundary ? "H"
+                        : node instanceof CompositionalBoundary ? "C"
 
                         : node instanceof OpaqueBarrier b
                             && b.kind() == BarrierKind.TYPED_SINGLETON ? "S"
@@ -252,6 +265,7 @@ final class MixedFunctionIR {
             return "IR016 function=" + id + " source_lines=" + sourceCount
                     + " typed_lines=" + typedSourceCount()
                     + " typed_regions=" + typedRegionCount()
+                    + " compositional=" + compositionalCount()
                     + " typed_calls=" + typedCallCount()
                     + " typed_context_calls=" + typedContextCallCount()
                     + " typed_guards=" + typedGuardCount()
@@ -288,6 +302,22 @@ final class MixedFunctionIR {
                 nodes.add(new TypedCallBoundary(index, call, call));
                 continue;
             }
+            // Preserve optimized score regions and static call dataflow.
+            // Otherwise migrate native-backed G/T/H shapes to a shared
+            // compositional backend when independently enabled.
+            TypedScoreIR.Instruction instruction = null;
+            if (detached && CompositionalCommandPlan.enabled()) {
+                instruction = ScoreAddPrototype.lowerCompound(entry, owner, shared);
+                if (instruction == null) instruction = ScoreAddPrototype.lowerDetached(shared, owner);
+                if (instruction == null) {
+                    var compositional = CompositionalCommandPlan.lower(shared, owner);
+                    if (compositional != null) {
+                        flush(nodes, pending, first, owner);
+                        nodes.add(new CompositionalBoundary(index, compositional));
+                        continue;
+                    }
+                }
+            }
             TypedContextDispatch.Plan contextCall = TypedContextDispatch.lower(entry, owner, shared);
             if (contextCall != null) {
                 flush(nodes, pending, first, owner);
@@ -306,7 +336,7 @@ final class MixedFunctionIR {
                 nodes.add(new TypedStoreBoundary(index, store));
                 continue;
             }
-            TypedScoreIR.Instruction instruction = ScoreAddPrototype.lowerCompound(entry, owner, shared);
+            if (instruction == null) instruction = ScoreAddPrototype.lowerCompound(entry, owner, shared);
             if (instruction == null) instruction = detached
                     ? ScoreAddPrototype.lowerDetached(shared, owner)
                     : TypedScoreIR.lower(entry);
