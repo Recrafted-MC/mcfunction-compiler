@@ -128,7 +128,7 @@ def run(arm):
             c.command("gamerule minecraft:max_command_forks 65536")
             r["cases"][f"fork/{limit}"]=snapshot(c)
         reset(c,3,1)
-        before=stat(c.command("functioncompiler ir008"),"ir061_fallbacks")
+        before=stat(c.command("functioncompiler ir008"),"ir061_fallbacks") if arm in ("interpreter","bytecode") else None
         answer=c.command("debug function fc_ir:ir061_order")
         assert "trace" in answer.lower(),answer
         r["cases"]["trace"]=snapshot(c)
