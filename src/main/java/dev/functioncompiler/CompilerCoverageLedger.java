@@ -20,7 +20,7 @@ final class CompilerCoverageLedger {
     private static final int MAX_OWNERS = 512, MAX_SITES = 256;
     enum Outcome {
         OPAQUE, REPRESENTED_NATIVE, TYPED_SINGLETON, TYPED_INTERPRETER, TYPED_BYTECODE,
-        NATIVE_CALL_PLAN, NATIVE_GUARD_PLAN, NATIVE_STORE_PLAN, NATIVE_CONTEXT_PLAN
+        NATIVE_CALL_PLAN, NATIVE_GUARD_PLAN, NATIVE_STORE_PLAN, NATIVE_CONTEXT_PLAN, COMPOSITIONAL_PLAN
     }
     record Site(int index, String stages, String terminal, String terminalKind, Outcome outcome,
                 boolean parsed, boolean opaqueStage) {}
@@ -33,6 +33,7 @@ final class CompilerCoverageLedger {
     static boolean enabled() { return ENABLED; }
 
     private static Outcome outcome(MixedFunctionIR.Node node, ParsedCommandPlan plan) {
+        if (node instanceof MixedFunctionIR.CompositionalBoundary) return Outcome.COMPOSITIONAL_PLAN;
         if (node instanceof MixedFunctionIR.TypedRegion t)
             return t.bytecode() ? Outcome.TYPED_BYTECODE : Outcome.TYPED_INTERPRETER;
         if (node instanceof MixedFunctionIR.TypedCallBoundary) return Outcome.NATIVE_CALL_PLAN;
