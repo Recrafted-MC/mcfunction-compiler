@@ -1257,6 +1257,18 @@
       "sha256": "8524e103bc5bba0043597ceec5a416cc46fedb755de8cf86b3f09511f1b82fd3",
       "path": "evidence/compiler/15763653957-ir060-regression-047.zip",
       "bytes": 96580
+    },
+    {
+      "run": 47194231843,
+      "id": 15770620985,
+      "name": "ir060-regression-047-retry",
+      "size": 124050,
+      "digest": "sha256:b143f534af0bd0a55f8a9d8b914dedcb0d4330dc01c9b57599833fb44ba5df82",
+      "expired": false,
+      "status": "archived",
+      "sha256": "b143f534af0bd0a55f8a9d8b914dedcb0d4330dc01c9b57599833fb44ba5df82",
+      "path": "evidence/compiler/15770620985-ir060-regression-047-retry.zip",
+      "bytes": 124050
     }
   ]
 }
