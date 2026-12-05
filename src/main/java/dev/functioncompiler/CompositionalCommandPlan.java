@@ -37,12 +37,9 @@ final class CompositionalCommandPlan {
     }
     record Plan(ParsedCommandPlan original, List<Stage> stages, ContextChain<CommandSourceStack> terminalChain,
                 ChainModifiers modifiers, ExecuteCommand<CommandSourceStack> ordinary,
-                CustomCommandExecutor<CommandSourceStack> custom)
+                CustomCommandExecutor<CommandSourceStack> custom, int typedStageCount)
             implements UnboundEntryAction<CommandSourceStack> {
         Plan { stages=List.copyOf(stages); }
-        int typedStageCount() {
-            return (int) stages.stream().filter(s -> s.typed()!=null).count();
-        }
         @Override public void execute(CommandSourceStack source, ExecutionContext<CommandSourceStack> context, Frame frame) {
             if (DIAGNOSTICS) ENTERED.increment();
             // Pre-effect fallback only. Store stages may create callbacks;
@@ -188,7 +185,9 @@ final class CompositionalCommandPlan {
             ordinary=new ExecuteCommand<>(plan.input(),mods,terminal);
         }
         if (DIAGNOSTICS) LOWERED.increment();
-        return new Plan(plan,CompositionalPredicateStages.prepare(stages,owner),chain,mods,ordinary,custom);
+        var prepared=CompositionalPredicateStages.prepare(stages,owner);
+        return new Plan(plan,prepared,chain,mods,ordinary,custom,
+                (int) prepared.stream().filter(s -> s.typed()!=null).count());
     }
     static String diagnostics() {
         return " ir061_lowered="+LOWERED.sum()+" ir061_entered="+ENTERED.sum()
