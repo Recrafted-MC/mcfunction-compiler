@@ -890,6 +890,22 @@
       "size": 101280,
       "digest": "sha256:f447adc4c2f2f312df1549a275d6637f65f0e9d2829ed40ecaa9762eb714d95f",
       "expired": false
+    },
+    {
+      "run": 47471932464,
+      "id": 15912515786,
+      "name": "ir062-predicates",
+      "size": 109826,
+      "digest": "sha256:5915b9e3c83c7b9079d1991d2ec4c015d359249c15619f6a891f8e27f0642fc0",
+      "expired": false
+    },
+    {
+      "run": 47471932464,
+      "id": 15912064037,
+      "name": "ir062-inherited",
+      "size": 132931,
+      "digest": "sha256:7adf614e5253b5f415d164052a847575f3adc73089d5bee862fe556cf993bbae",
+      "expired": false
     }
   ]
 }
