@@ -15,8 +15,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.atomic.LongAdder;
 
-/** One ordered native-backed execution plan. No predicate or world-state
- * caching. All live callbacks, selector order and terminal scheduling remain native.
+/** One ordered native-backed execution plan, with independently admitted typed
+ * score predicate stages. Native callbacks, selector order and terminal scheduling remain native.
  * Custom modifiers and non-function custom terminals remain opaque. */
 final class CompositionalCommandPlan {
     private static final boolean ENABLED = TypedCompilerConfiguration.flag("FC_TYPED_IR_COMPOSITIONAL");
@@ -28,12 +28,21 @@ final class CompositionalCommandPlan {
             CUSTOM=new LongAdder(), SOURCES=new LongAdder();
     private CompositionalCommandPlan() {}
     static boolean enabled() { return ENABLED; }
-    record Stage(CommandContext<CommandSourceStack> parsed, boolean forked) {}
+    record Stage(CommandContext<CommandSourceStack> parsed, boolean forked,
+                 CompositionalPredicateStages.Effects effects,
+                 CompositionalPredicateStages.Typed typed) {
+        Stage(CommandContext<CommandSourceStack> parsed, boolean forked) {
+            this(parsed,forked,CompositionalPredicateStages.Effects.nativeStage(),null);
+        }
+    }
     record Plan(ParsedCommandPlan original, List<Stage> stages, ContextChain<CommandSourceStack> terminalChain,
                 ChainModifiers modifiers, ExecuteCommand<CommandSourceStack> ordinary,
                 CustomCommandExecutor<CommandSourceStack> custom)
             implements UnboundEntryAction<CommandSourceStack> {
         Plan { stages=List.copyOf(stages); }
+        int typedStageCount() {
+            return (int) stages.stream().filter(s -> s.typed()!=null).count();
+        }
         @Override public void execute(CommandSourceStack source, ExecutionContext<CommandSourceStack> context, Frame frame) {
             if (DIAGNOSTICS) ENTERED.increment();
             // Pre-effect fallback only. Store stages may create callbacks;
@@ -46,6 +55,7 @@ final class CompositionalCommandPlan {
             CommandSourceStack single=source;
             List<CommandSourceStack> many=null;
             int limit=context.forkLimit();
+            var predicates=typedStageCount()==0?null:new CompositionalPredicateStages.Session();
             context.profiler().push(() -> original.input());
             try {
                 for (Stage stage:stages) {
@@ -55,10 +65,11 @@ final class CompositionalCommandPlan {
                         if (DIAGNOSTICS) EMPTY_DEBITS.increment();
                         continue;
                     }
+                    if (predicates!=null) predicates.begin(stage);
                     if (many==null) {
                         Collection<CommandSourceStack> out;
                         try {
-                            out=run(stage,single);
+                            out=run(stage,single,predicates,true);
                         } catch (CommandSyntaxException error) {
                             if (DIAGNOSTICS) ERRORS.increment();
                             single.handleError(error,stage.forked(),context.tracer());
@@ -79,7 +90,7 @@ final class CompositionalCommandPlan {
                         for (var transformed:many) {
                             Collection<CommandSourceStack> out;
                             try {
-                                out=run(stage,transformed);
+                                out=run(stage,transformed,predicates,false);
                             } catch (CommandSyntaxException error) {
                                 if (DIAGNOSTICS) ERRORS.increment();
                                 transformed.handleError(error,stage.forked(),context.tracer());
@@ -116,8 +127,15 @@ final class CompositionalCommandPlan {
             }
         }
     }
-    private static Collection<CommandSourceStack> run(Stage stage,CommandSourceStack source)
+    private static Collection<CommandSourceStack> run(Stage stage,CommandSourceStack source,
+            CompositionalPredicateStages.Session predicates,boolean scalar)
             throws CommandSyntaxException {
+        if (stage.typed()!=null && predicates!=null) {
+            Boolean pass=predicates.evaluate(stage.typed(),source,scalar);
+            if (pass!=null) return pass?List.of(source):List.of();
+            // Only this modifier falls back, after its existing quota debit.
+            // The session has already invalidated the prefix; no replay.
+        }
         if (DIAGNOSTICS) MODIFIERS.increment();
         return ContextChain.runModifier(stage.parsed(),source,(c,s,r)->{},stage.forked());
     }
@@ -170,7 +188,7 @@ final class CompositionalCommandPlan {
             ordinary=new ExecuteCommand<>(plan.input(),mods,terminal);
         }
         if (DIAGNOSTICS) LOWERED.increment();
-        return new Plan(plan,stages,chain,mods,ordinary,custom);
+        return new Plan(plan,CompositionalPredicateStages.prepare(stages,owner),chain,mods,ordinary,custom);
     }
     static String diagnostics() {
         return " ir061_lowered="+LOWERED.sum()+" ir061_entered="+ENTERED.sum()
