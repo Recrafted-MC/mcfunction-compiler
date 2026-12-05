@@ -1,9 +1,6 @@
 name: IR-062 typed predicate stage qualification
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir062-predicates.yml']
 permissions:
   contents: read
 jobs:
