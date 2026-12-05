@@ -18,6 +18,7 @@ ROOTS={
     "ir062_absent":[P+"unless score #absent fc_ir matches 0..10 unless score #absent fc_ir matches 1..2"+T],
     "ir062_compare":[P+f"as {SEL} if score @s fc_ir > #zero fc_ir if score @s fc_ir >= #zero fc_ir"+T],
     "ir062_filter":[P+f"as {SEL} if score @s fc_ir matches 2.. if score @s fc_ir matches 1..10"+T],
+    "ir062_filter_proven":[P+f"as {SEL} if score @s fc_ir matches 2.. if score @s fc_ir matches 1.."+T],
     "ir062_context_barrier":[P+"if score #gate fc_ir matches 1..10 positioned ~ ~ ~ if score #gate fc_ir matches 0..20"+T],
     "ir062_entity_barrier":[P+f"if score #gate fc_ir matches 1..10 if entity {SEL} if score #gate fc_ir matches 0..20"+T],
     "ir062_source_barrier":[P+"as @e[tag=fc061_1,limit=1] if score @s fc_ir matches 1 as @e[tag=fc061_3,limit=1] if score @s fc_ir matches 1"+T],
@@ -30,7 +31,7 @@ ROOTS={
                       "scoreboard players set #gate fc_ir -1",
                       P+"if score #gate fc_ir matches 1..10 if score #gate fc_ir matches 0..20"+T],
 }
-STAGES={"scalar":3,"fail":2,"absent":2,"compare":2,"filter":2,"context_barrier":2,
+STAGES={"scalar":3,"fail":2,"absent":2,"compare":2,"filter":2,"filter_proven":2,"context_barrier":2,
         "entity_barrier":2,"source_barrier":2,"store_barrier":2,"missing":3,
         "missing_self":2,"split":9,"macro":2,"between":2}
 KEYS=("evaluated","fallbacks","reads","reused","proof_pass","proof_fail","barriers","invalidations","multi")
@@ -40,7 +41,9 @@ WITNESSES={
     "fail":{"evaluated":2,"reads":1,"proof_fail":1,"fallbacks":0},
     "absent":{"evaluated":2,"reads":1,"proof_pass":1,"fallbacks":0},
     "compare":{"evaluated":6,"reads":6,"proof_pass":3,"multi":6,"fallbacks":0},
-    "filter":{"evaluated":5,"reads":3,"proof_pass":2,"multi":5,"fallbacks":0},
+    # 2.. does not imply 1..10; retain this negative proof control.
+    "filter":{"evaluated":5,"reads":5,"proof_pass":0,"multi":5,"fallbacks":0},
+    "filter_proven":{"evaluated":5,"reads":3,"proof_pass":2,"multi":5,"fallbacks":0},
     "context_barrier":{"evaluated":2,"reads":2,"proof_pass":0,"reused":0,"barriers":1},
     "entity_barrier":{"evaluated":2,"reads":2,"proof_pass":0,"reused":0,"barriers":1},
     "source_barrier":{"evaluated":2,"reads":2,"proof_pass":0,"reused":0,"barriers":1},
