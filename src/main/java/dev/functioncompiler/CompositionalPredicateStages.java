@@ -4,7 +4,8 @@ import net.minecraft.commands.CommandResultCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.scores.ScoreHolder;
-import net.minecraft.world.scores.ReadOnlyScoreInfo;
+import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.Scoreboard;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -41,7 +42,7 @@ final class CompositionalPredicateStages {
 
     static List<CompositionalCommandPlan.Stage> prepare(
             List<CompositionalCommandPlan.Stage> stages, Identifier owner) {
-        if (!ENABLED || !TypedScoreIR.extendedScoreEnabled()) return stages;
+        if (!ENABLED || !CompoundScoreIR.enabled()) return stages;
         var result=new ArrayList<CompositionalCommandPlan.Stage>(stages.size());
         var pending=new ArrayList<CompoundScoreIR.Predicate>();
         var nativeStages=new ArrayList<CompositionalCommandPlan.Stage>();
@@ -130,7 +131,7 @@ final class CompositionalPredicateStages {
             if (lo==null || lh==null || (p.right()!=null && (ro==null || rh==null))) return decline();
             if (DIAGNOSTICS) { EVALUATED.increment(); if (!scalar) MULTI.increment(); }
             boolean reuse=valid && typed.group().plan().dataflow();
-            if (!scalar || !reuse) clearValues();
+            if (!scalar || !reuse || typed.group().plan().stages().size()==1) clearValues();
             else if (cachedSource!=source) {
                 clearValues(); cachedSource=source;
                 values=new int[typed.group().plan().slots().size()];
@@ -143,30 +144,31 @@ final class CompositionalPredicateStages {
             int li=typed.stage().leftIndex(),ri=typed.stage().rightIndex();
             // The per-source cache stores integer/absence snapshots, not live
             // score objects. No cache in fanout, even if later reduced to one.
-            Integer left=read(li,()->board.getPlayerScoreInfo(lh,lo));
+            long left=read(li,board,lh,lo);
             boolean matched=false;
-            if (left!=null) {
-                if (p.right()==null) matched=p.range().matches(left);
+            if (left!=Long.MIN_VALUE) {
+                if (p.right()==null) matched=p.range().matches((int)left);
                 else {
-                    Integer right=ri==li?left:read(ri,()->board.getPlayerScoreInfo(rh,ro));
-                    matched=right!=null && ScoreConditionCommand.compareScores(left,right,p.comparison());
+                    long right=ri==li?left:read(ri,board,rh,ro);
+                    matched=right!=Long.MIN_VALUE && ScoreConditionCommand.compareScores((int)left,(int)right,p.comparison());
                 }
             }
             return matched!=p.unless();
         }
-        private Integer read(int slot,java.util.function.Supplier<ReadOnlyScoreInfo> get) {
+        // All actual values are int; a long sentinel represents absence without boxing.
+        private long read(int slot,Scoreboard board,ScoreHolder holder,Objective objective) {
             int bit=1<<slot;
             if (values!=null && (visited&bit)!=0) {
                 if (DIAGNOSTICS) REUSED.increment();
-                return (present&bit)!=0?values[slot]:null;
+                return (present&bit)!=0?values[slot]:Long.MIN_VALUE;
             }
             if (DIAGNOSTICS) READS.increment();
-            var info=get.get();
+            var info=board.getPlayerScoreInfo(holder,objective);
             if (values!=null) {
                 visited|=bit;
                 if (info!=null) { present|=bit; values[slot]=info.value(); }
             }
-            return info==null?null:info.value();
+            return info==null?Long.MIN_VALUE:info.value();
         }
     }
     static String diagnostics() {
