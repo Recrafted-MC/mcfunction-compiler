@@ -23,7 +23,7 @@ final class CompilerCoverageLedger {
         NATIVE_CALL_PLAN, NATIVE_GUARD_PLAN, NATIVE_STORE_PLAN, NATIVE_CONTEXT_PLAN, COMPOSITIONAL_PLAN
     }
     record Site(int index, String stages, String terminal, String terminalKind, Outcome outcome,
-                boolean parsed, boolean opaqueStage) {}
+                boolean parsed, boolean opaqueStage, int typedPredicateStages) {}
     record Snapshot(long observation, String owner, String instance, int sourceCount,
                     int parsed, int opaqueStage, Map<Outcome,Integer> outcomes, List<Site> sites) {}
     private static final Map<String,Snapshot> LATEST = new LinkedHashMap<>();
@@ -74,7 +74,9 @@ final class CompilerCoverageLedger {
                         kind = plan.ordinaryTerminal() ? "ORDINARY"
                                 : plan.terminal().getCommand() instanceof CustomCommandExecutor<?> ? "CUSTOM" : "OPAQUE";
                     }
-                    sites.add(new Site(i, stages, terminal, kind, out, plan != null, unknown));
+                    int typedPredicates=node instanceof MixedFunctionIR.CompositionalBoundary c
+                            ? c.plan().typedStageCount() : 0;
+                    sites.add(new Site(i, stages, terminal, kind, out, plan != null, unknown, typedPredicates));
                 }
             }
         }
@@ -125,7 +127,8 @@ final class CompilerCoverageLedger {
             return "IR060 site="+index+" observation="+snapshot.observation()+
                     " stages="+site.stages()+" terminal="+site.terminal()+
                     " terminal_kind="+site.terminalKind()+" outcome="+site.outcome()+
-                    " parsed="+site.parsed()+" opaque_stage="+site.opaqueStage();
+                    " parsed="+site.parsed()+" opaque_stage="+site.opaqueStage()
+                    +" typed_predicate_stages="+site.typedPredicateStages();
         } catch (NumberFormatException invalid) { return "IR060 invalid index"; }
     }
     static int report(CommandSourceStack source, String query) {
