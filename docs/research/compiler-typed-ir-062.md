@@ -1,6 +1,6 @@
 # IR-062 — Typed predicate stages and stage effect boundaries
 
-**Status:** Implemented on work/compiler-ir048; qualification pending. Independently gated FC_TYPED_IR_STAGE_PREDICATES=true, requires unified composition plus existing compound/extended score gates. No default change, production promotion or main merge.
+**Status:** Full inherited matrix accepted with typed predicates enabled; initial predicate-specific matrix blocked by invalid expected implication. Test-only correction and expanded retry launched; not yet fully qualified.
 
 IR061 accepted 2034 native state comparisons and actual compositional execution. All 111 prior artifacts archived. This slice integrates established CompoundScoreIR and PredicateFacts into the shared executor, not another execution engine.
 
@@ -19,3 +19,12 @@ Production JAR build/audit, inherited static checks. Four fresh production arms:
 Scope: still native terminals and conservative barriers; no general effect authority, arbitrary mod purity, full trace/feedback equivalence or adversarial reentrant stage observer. Further inherited matrices with composition enabled and publisher coverage/CPU qualification remain open. Next typed terminal stage contract after acceptance. Preserve every attempt.
 
 Campaign [47471932464](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/47471932464), head c74bbe7b. Manual-only trigger restored. Qualification pending.
+
+
+## Initial results — 47471932464
+
+Both production JAR builds/audits and inherited static checks passed. Independently downloaded artifacts 15912064037 (132931 bytes, SHA256 7adf614e5253b5f415d164052a847575f3adc73089d5bee862fe556cf993bbae) and 15912515786 (109826 bytes, SHA256 5915b9e3c83c7b9079d1991d2ec4c015d359249c15619f6a891f8e27f0642fc0); exact SHA and ZIP CRC verified. Full IR061 matrix accepted 678 cases each in native, previous, interpreter, bytecode (2034 non-native comparisons, exact raw state dictionaries). Both active configurations recorded four admitted groups/stages, 235 typed evaluations and reads, 52 stage fallbacks/invalidations, 92 native barriers, 156 multi-source evaluations; zero cached reads or proofs (single-stage groups), zero IR062 counters in previous arm. This establishes active typed single-stage execution and inherited state parity, not full IR062 proof qualification.
+
+New suite native and composition control 715/715 exact states; previous flag-off witnesses all zero. Interpreter first four exact witness assertions passed: scalar evaluated 3, reads 1, reuse 1, proof pass 1; contradiction evaluated 2, reads 1, proof fail 1; absent-row evaluated 2, reads 1, proof pass 1; comparison fanout evaluated 6, reads 6, proof pass 3. Failure at ir062_filter expected two proven passes and three reads, observed zero proofs and five reads (five typed evaluations, no fallback). The expected implication was invalid: [2,INT_MAX] is not a subset of [1,10]. Correct behavior requires reading the second predicate for surviving entities; the fixture population does not establish an abstract bound. No native mismatch observed in recorded interpreter cases; bytecode not reached and full active matrix unqualified.
+
+Test-only correction 1ca6894e retains original negative proof case with exact five reads/zero proofs, adds ir062_filter_proven (2.. implies 1..) requiring three reads/two proofs with five evaluations. No production changes or relaxation of valid assertions. Retry [47553426987](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/47553426987), head 149a9db2, manual-only workflow restored. Expanded 15-root suite: 766 cases per arm (750 quota/population, 15 witnesses, trace), 2298 non-native comparisons planned; inherited 2034 accepted, total 4332 if retry succeeds. Archive plan 113; previous 111 permanently archived. IR063 typed terminal work deferred until this gate closes.
