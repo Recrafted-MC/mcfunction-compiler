@@ -588,6 +588,7 @@ public final class TypedScoreIR {
                 + TypedConditionalTerminal.diagnostics()
                 + TypedNativeStore.diagnostics()
                 + CompositionalCommandPlan.diagnostics()
+                + CompositionalPredicateStages.diagnostics()
                 + GuardRunReuse.diagnostics()
                 + GuardPreflightReuse.diagnostics();
     }
