@@ -35,6 +35,10 @@ final class CompilerFixtures {
                     .then(Commands.literal("start").executes(c -> IR048DispatchCensus.start(c.getSource())))
                     .then(Commands.literal("stop").executes(c -> IR048DispatchCensus.stop(c.getSource()))));
         }
+        if (Boolean.parseBoolean(System.getenv("FC_IR064_STORE_HARNESS"))) {
+            dispatcher.register(Commands.literal("fc_ir064_store_callback")
+                    .executes(c -> ir064StoreCallback(c.getSource())));
+        }
         if (Boolean.parseBoolean(System.getenv("FC_IR048_NATIVE_HARNESS"))) {
             dispatcher.register(Commands.literal("fc_ir048_callback")
                     .executes(c -> ir048Callback(c.getSource())));
@@ -257,6 +261,30 @@ final class CompilerFixtures {
      * through the same Minecraft ExecutionContext as the current command.
      * No default mod installation registers this command.
      */
+    private static int ir064StoreCallback(CommandSourceStack source) {
+        var execution=ExecutionContextBridge.currentContext();
+        var function=source.getServer().getFunctions().get(Identifier.tryParse("fc_ir:ir019_ir064_store_callback"));
+        if (execution==null || function.isEmpty()) return 0;
+        try {
+            var board=source.getServer().getScoreboard();
+            var objective=board.getObjective("fc_ir");
+            if (objective==null) return 0;
+            CommandResultCallback callback=(success,result) -> {
+                board.getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder.forNameOnly("#ir064_seen"),objective).add(1);
+                board.getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder.forNameOnly("#ir064_value"),objective).set(result);
+                board.getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder.forNameOnly("#ir064_success"),objective).set(success?1:0);
+            };
+            ExecutionContext.queueInitialFunctionCall(execution,
+                    function.get().instantiate(null,source.dispatcher()),
+                    source.withSuppressedOutput().withCallback(callback),CommandResultCallback.EMPTY);
+            source.sendSuccess(() -> Component.literal("IR064 store callback queued"),false);
+            return 1;
+        } catch (Exception error) {
+            source.sendFailure(Component.literal("IR064 store callback failed "+error));
+            return 0;
+        }
+    }
+
     private static int ir048Callback(CommandSourceStack source) {
         ExecutionContext<CommandSourceStack> execution = ExecutionContextBridge.currentContext();
         var function = source.getServer().getFunctions().get(Identifier.tryParse("fc_ir:ir019_ir048_at"));
