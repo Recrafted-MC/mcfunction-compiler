@@ -1,0 +1,78 @@
+name: IR-064 consolidated boundary qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir064-consolidation.yml']
+permissions:
+  contents: read
+jobs:
+  inherited:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ['043','044','045','047','048']
+    env:
+      ORG_GRADLE_PROJECT_fcIntegrationFixtures: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inherited contracts
+        run: |
+          python3 -m unittest discover -s tests -p test_integration_001.py -v
+          python3 scripts/check_ir053_forwarding_contract.py
+          python3 -m py_compile scripts/ci_typed_ir064_regressions.py scripts/ir064_checks.py scripts/ci_typed_ir04{3,4,5,7,8}.py
+      - name: Build and audit fixture JAR
+        run: |
+          ./gradlew --no-daemon clean build
+          python3 scripts/check_compiler_jar.py fixture
+      - name: Full inherited native differential and migration witnesses
+        run: python3 -u scripts/ci_typed_ir064_regressions.py ${{ matrix.suite }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir064-inherited-${{ matrix.suite }}
+          path: build/reports/
+          if-no-files-found: warn
+          retention-days: 30
+  recent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [terminals, inherited, reentrant]
+    env:
+      ORG_GRADLE_PROJECT_fcIntegrationFixtures: ${{ matrix.suite == 'reentrant' && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build and audit JAR
+        run: |
+          ./gradlew --no-daemon clean build
+          python3 scripts/check_compiler_jar.py ${{ matrix.suite == 'reentrant' && 'fixture' || 'production' }}
+      - name: Complete accepted IR063 differential with consolidation enabled
+        run: python3 -u scripts/ci_typed_ir064_recent.py ${{ matrix.suite }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir064-recent-${{ matrix.suite }}
+          path: build/reports/
+          if-no-files-found: warn
+          retention-days: 30
