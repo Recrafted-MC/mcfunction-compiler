@@ -162,6 +162,7 @@ final class TypedScoreIRRuntime {
             }
             nextIndex++;
             if (quota() <= 0) { clearGuardRun(); return STOP; }
+            if (PublisherCoverage.ENABLED) PublisherCoverage.regionAttempt(instruction.vanilla().original());
             if (prepared.compound() != null) return startCompound(prepared);
             clearGuardRun();
             ScoreHolder target = prepared.targetSelf()
