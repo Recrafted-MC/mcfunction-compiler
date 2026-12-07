@@ -51,6 +51,7 @@ final class CompositionalCommandPlan {
             implements UnboundEntryAction<CommandSourceStack> {
         Plan { stages=List.copyOf(stages); }
         @Override public void execute(CommandSourceStack source, ExecutionContext<CommandSourceStack> context, Frame frame) {
+            if (PublisherCoverage.ENABLED) PublisherCoverage.boundaryEntry(original.original());
             if (DIAGNOSTICS) ENTERED.increment();
             // Pre-effect fallback only. Store stages may create callbacks;
             // these must flow into subsequent stages and native terminals.
