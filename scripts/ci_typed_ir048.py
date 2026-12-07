@@ -131,13 +131,13 @@ def expected(name,n,gate):
             "#position":len(ids) if at else 0,"#rotation":len(ids) if at else 0,
             "#after":1,"#callback_seen":0,"hits":[int(i in ids) for i in range(1,4)]}
 
-def run(mode):
+def run(mode, migration=False):
     proc,client,log=base.start(mode)
     r={"mode":mode,"status":"started","cases":{},"layouts":{}}
     enabled=mode in MODES[2:]
     def metrics():
         reply=client.command("functioncompiler ir008")
-        return {k:stat(reply,k) for k in KEYS}
+        return {k:stat(reply,k) for k in (("ir061_fallbacks",) if migration else KEYS)}
     try:
         establish(client)
         for name,n,gate in SCENARIOS:
@@ -165,27 +165,32 @@ def run(mode):
         assert "trace" in reply.lower(),reply
         r["trace_reply"]=reply
         r["cases"]["trace"]=snapshot(client)
-        if enabled: assert metrics()["ir048_fallbacks"]>before["ir048_fallbacks"],"trace fallback not reached"
+        if enabled: assert metrics()["ir061_fallbacks" if migration else "ir048_fallbacks"]>before["ir061_fallbacks" if migration else "ir048_fallbacks"],"trace fallback not reached"
         reset(client,1,1)
         before=metrics() if enabled else {}
         reply=client.command("fc_ir048_callback")
         assert "IR048 callback queued" in reply,reply
         r["cases"]["callback"]=snapshot(client)
-        if enabled: assert metrics()["ir048_fallbacks"]>before["ir048_fallbacks"],"callback fallback not reached"
-        if mode!="native":
-            for name in ROOTS:
-                ledger=client.command("functioncompiler ir016 fc_ir:"+name)
-                want=int(enabled and not name.endswith("_opaque"))
-                assert stat(ledger,"typed_context_calls")==want,ledger
-                if want: assert "direct_candidate=false" in ledger and "H1:1" in ledger,ledger
-                r["layouts"][name]=ledger
-            d=metrics()
-            r["counts"]=d
-            if enabled:
-                for k in KEYS:
-                    if k!="ir048_errors": assert d[k]>0,(k,d)
-                assert d["ir048_entered"]==sum(d[k] for k in ("ir048_empty","ir048_single","ir048_multi","ir048_fallbacks","ir048_limit_errors")),d
-            else: assert not any(d.values()),d
+        if enabled: assert metrics()["ir061_fallbacks" if migration else "ir048_fallbacks"]>before["ir061_fallbacks" if migration else "ir048_fallbacks"],"callback fallback not reached"
+        if mode!="native" and migration:
+            from ir064_checks import verify
+            import sys
+            verify(client,"048",sys.modules[__name__],r)
+        else:
+            if mode!="native":
+                for name in ROOTS:
+                    ledger=client.command("functioncompiler ir016 fc_ir:"+name)
+                    want=int(enabled and not name.endswith("_opaque"))
+                    assert stat(ledger,"typed_context_calls")==want,ledger
+                    if want: assert "direct_candidate=false" in ledger and "H1:1" in ledger,ledger
+                    r["layouts"][name]=ledger
+                d=metrics()
+                r["counts"]=d
+                if enabled:
+                    for k in KEYS:
+                        if k!="ir048_errors": assert d[k]>0,(k,d)
+                    assert d["ir048_entered"]==sum(d[k] for k in ("ir048_empty","ir048_single","ir048_multi","ir048_fallbacks","ir048_limit_errors")),d
+                else: assert not any(d.values()),d
         r["status"]="accepted"
         print("IR048_NATIVE_ARM "+json.dumps({"mode":mode,"cases":len(r["cases"]),"counts":r.get("counts"),"layouts":r["layouts"]}),flush=True)
         return r
