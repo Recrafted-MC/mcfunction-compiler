@@ -55,6 +55,7 @@ final class TypedContextDispatch {
 
         @Override public void execute(CommandSourceStack source,
                 ExecutionContext<CommandSourceStack> context, Frame frame) {
+            if (PublisherCoverage.ENABLED) PublisherCoverage.boundaryEntry(original);
             if (DIAGNOSTICS) ENTERED.increment();
             // Fallback only before any native modifier, debit or effect.
             if (context.tracer() != null || source.callback() != CommandResultCallback.EMPTY
