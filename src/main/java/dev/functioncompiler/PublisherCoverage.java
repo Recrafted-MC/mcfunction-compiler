@@ -21,7 +21,7 @@ public final class PublisherCoverage {
     private static final Map<String,Integer> TEMPLATES=new TreeMap<>();
     private static volatile boolean active;
     private static long overflow, conflicts, unsupported, unmappedCompiled;
-    private record Key(String owner,int index,boolean macro,String root) {}
+    private record Key(String owner,int index,boolean macro,String root,String stages,String terminalKind,String inputSha) {}
     private static final class Binding {
         final Site site; String role="NATIVE";
         Binding(Site site){this.site=site;}
@@ -31,10 +31,14 @@ public final class PublisherCoverage {
         String outcome="NATIVE";
         int predicates;
         boolean terminal;
-        long observations, nativeVisits, nativeLoweredVisits, regionAttempts, boundaryEntries;
+        long observations, nativeVisits, nativeLoweredVisits, nativeAmbiguousVisits, regionAttempts, boundaryEntries;
         Site(Key key){this.key=key;}
     }
     private PublisherCoverage(){}
+    private static String digest(String value){
+        try{return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8)));}
+        catch(java.security.NoSuchAlgorithmException error){throw new IllegalStateException(error);}
+    }
     private static boolean scope(Identifier id){return ENABLED && id!=null && NS.equals(id.getNamespace());}
     public static synchronized void plain(Identifier owner,CommandFunction<?> built){
         if(scope(owner) && built instanceof PlainTextFunction<?> p) register(owner,p,false);
@@ -61,7 +65,11 @@ public final class PublisherCoverage {
             String root=names.isEmpty()?"unknown":names.getFirst();
             // Macro expansions are grouped by template index and terminal
             // root, not claimed to be distinct physical source lines.
-            var key=new Key(owner.toString(),i,macro,root);
+            String stages=plan==null?"UNKNOWN":String.join(",",plan.stages().stream().map(s->s.kind().name()).toList());
+            if(stages.isEmpty())stages="-";
+            String kind=plan==null?"UNKNOWN":plan.ordinaryTerminal()?"ORDINARY":"CUSTOM";
+            String inputSha=macro||plan==null?"-":digest(plan.input().strip());
+            var key=new Key(owner.toString(),i,macro,root,stages,kind,inputSha);
             Site site=SITES.computeIfAbsent(key,Site::new);
             ENTRIES.put(entry,new Binding(site));site.observations++;
         }
@@ -81,8 +89,11 @@ public final class PublisherCoverage {
             for(int i=node.firstSourceIndex();i<node.firstSourceIndex()+node.sourceCount();i++){
                 var binding=ENTRIES.get(original.entries().get(i));
                 if(binding==null){unmappedCompiled++;continue;}
-                if(!binding.role.equals("NATIVE") && !binding.role.equals(outcome))conflicts++;
-                binding.role=outcome;
+                // The same plain-text entry may be shared among expanded
+                // macro instances whose region boundaries differ. Do not
+                // guess whether its native visits are fallback or opaque.
+                if(!binding.role.equals("NATIVE") && !binding.role.equals(outcome))binding.role="MIXED";
+                else binding.role=outcome;
                 var site=binding.site;
                 // A macro template position can compile differently across
                 // expansions. Preserve MIXED instead of selecting last outcome.
@@ -98,7 +109,8 @@ public final class PublisherCoverage {
     public static void nativeVisit(Object entry){
         if(!ENABLED || !active)return;
         var b=ENTRIES.get(entry);if(b!=null){
-            if(b.role.length()==1 && "IJD GTHC".indexOf(b.role.charAt(0))>=0)b.site.nativeLoweredVisits++;
+            if(b.role.equals("MIXED"))b.site.nativeAmbiguousVisits++;
+            else if(b.role.length()==1 && "IJDGTHC".indexOf(b.role.charAt(0))>=0)b.site.nativeLoweredVisits++;
             else b.site.nativeVisits++;
         }
     }
@@ -114,7 +126,8 @@ public final class PublisherCoverage {
     }
     static int start(CommandSourceStack source){
         if(!ENABLED || active || NS.isBlank())return 0;
-        for(Site s:SITES.values())s.nativeVisits=s.nativeLoweredVisits=s.regionAttempts=s.boundaryEntries=0;
+        for(Site s:SITES.values())s.nativeVisits=s.nativeLoweredVisits=s.nativeAmbiguousVisits=s.regionAttempts=s.boundaryEntries=0;
+        FunctionCompilerMod.LOGGER.info("IR065_COUNTERS_BEGIN {}",TypedScoreIR.diagnosticStatus());
         active=true;
         source.sendSuccess(()->Component.literal("FC_EXEC started ir065"),false);
         return 1;
@@ -122,12 +135,13 @@ public final class PublisherCoverage {
     static int stop(CommandSourceStack source){
         if(!ENABLED || !active)return 0;
         active=false;
+        FunctionCompilerMod.LOGGER.info("IR065_COUNTERS_END {}",TypedScoreIR.diagnosticStatus());
         FunctionCompilerMod.LOGGER.info("IR065_BEGIN namespace={}",NS);
         TEMPLATES.forEach((id,n)->FunctionCompilerMod.LOGGER.info("IR065_FUNCTION owner={} entries={}",id,n));
         for(Site s:SITES.values()) {
             Key k=s.key;
-            FunctionCompilerMod.LOGGER.info("IR065_SITE owner={} index={} macro={} root={} outcome={} observations={} predicates={} typed_terminal={} native={} native_lowered={} region={} boundary={}",
-                    k.owner(),k.index(),k.macro(),k.root(),s.outcome,s.observations,s.predicates,s.terminal,s.nativeVisits,s.nativeLoweredVisits,s.regionAttempts,s.boundaryEntries);
+            FunctionCompilerMod.LOGGER.info("IR065_SITE owner={} index={} macro={} root={} stages={} terminal_kind={} input_sha={} outcome={} observations={} predicates={} typed_terminal={} native={} native_lowered={} native_ambiguous={} region={} boundary={}",
+                    k.owner(),k.index(),k.macro(),k.root(),k.stages(),k.terminalKind(),k.inputSha(),s.outcome,s.observations,s.predicates,s.terminal,s.nativeVisits,s.nativeLoweredVisits,s.nativeAmbiguousVisits,s.regionAttempts,s.boundaryEntries);
         }
         long invalid=overflow+conflicts+unsupported+unmappedCompiled;
         FunctionCompilerMod.LOGGER.info("IR065_END overflow={} conflicts={} unsupported={} unmapped_compiled={}",overflow,conflicts,unsupported,unmappedCompiled);
