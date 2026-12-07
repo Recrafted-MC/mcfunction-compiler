@@ -120,7 +120,7 @@ def snapshot(client):
     r["storage"]=client.command("data get storage fc_ir:ir045")
     return r
 
-def run(mode):
+def run(mode, migration=False):
     proc,client,log=base.start(mode)
     r={"mode":mode,"cases":{},"layouts":{},"status":"started"}
     try:
@@ -138,18 +138,23 @@ def run(mode):
                 if quota==65536:
                     for k,v in EXPECTED[name].items():
                         if state[k]!=v:raise AssertionError(f"{mode}/{name}/{k}: {state[k]} != {v}; reply={reply!r}; state={state!r}")
-        if mode!="native":
-            for name,count in LAYOUTS.items():
-                ledger=client.command("functioncompiler ir016 fc_ir:"+name)
-                actual=stat(ledger,"typed_stores")
-                expected=count if mode in MODES[2:] else 0
-                if actual!=expected:raise AssertionError(f"{mode}/{name}: {actual} != {expected}: {ledger}")
-                if actual and "direct_candidate=true" in ledger:raise AssertionError("T node admitted into direct cursor")
-                r["layouts"][name]=ledger
-            r["diagnostics"]=client.command("functioncompiler ir008")
-            for k in ("ir045_lowered","ir045_data_lowered","ir045_score_lowered","ir045_entered","ir045_queued"):
-                if (stat(r["diagnostics"],k)>0)!=(mode in MODES[2:]):
-                    raise AssertionError("IR045 wrong path: "+k+" "+r["diagnostics"])
+        if mode!="native" and migration:
+            from ir064_checks import verify
+            import sys
+            verify(client,"045",sys.modules[__name__],r)
+        else:
+            if mode!="native":
+                for name,count in LAYOUTS.items():
+                    ledger=client.command("functioncompiler ir016 fc_ir:"+name)
+                    actual=stat(ledger,"typed_stores")
+                    expected=count if mode in MODES[2:] else 0
+                    if actual!=expected:raise AssertionError(f"{mode}/{name}: {actual} != {expected}: {ledger}")
+                    if actual and "direct_candidate=true" in ledger:raise AssertionError("T node admitted into direct cursor")
+                    r["layouts"][name]=ledger
+                r["diagnostics"]=client.command("functioncompiler ir008")
+                for k in ("ir045_lowered","ir045_data_lowered","ir045_score_lowered","ir045_entered","ir045_queued"):
+                    if (stat(r["diagnostics"],k)>0)!=(mode in MODES[2:]):
+                        raise AssertionError("IR045 wrong path: "+k+" "+r["diagnostics"])
         r["status"]="accepted"
         print("IR045_ARM "+json.dumps({"mode":mode,"cases":len(r["cases"]),
              "diagnostics":r.get("diagnostics"),"layouts":r["layouts"]}),flush=True)
