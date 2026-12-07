@@ -120,7 +120,7 @@ def snapshot(client):
     r["storage"]=client.command("data get storage fc_ir:ir045")
     return r
 
-def run(mode, migration=False):
+def run(mode, migration=False, extra_callback=False):
     proc,client,log=base.start(mode)
     r={"mode":mode,"cases":{},"layouts":{},"status":"started"}
     try:
@@ -138,6 +138,21 @@ def run(mode, migration=False):
                 if quota==65536:
                     for k,v in EXPECTED[name].items():
                         if state[k]!=v:raise AssertionError(f"{mode}/{name}/{k}: {state[k]} != {v}; reply={reply!r}; state={state!r}")
+        if extra_callback:
+            reset(client,"ir019_ir064_store_callback")
+            for h in ("#ir064_seen","#ir064_value","#ir064_success"):
+                client.command(f"scoreboard players set {h} fc_ir 0")
+            before=stat(client.command("functioncompiler ir008"),"ir064_store_callbacks") if migration else None
+            reply=client.command("fc_ir064_store_callback")
+            assert "IR064 store callback queued" in reply,reply
+            state=snapshot(client)|{h:base.nullable_score(client,h,"fc_ir") for h in ("#ir064_seen","#ir064_value","#ir064_success")}
+            r["cases"]["initial_callback"]=state
+            assert (state["#result"],state["#ir064_seen"],state["#ir064_value"],state["#ir064_success"])==(7,1,7,1),state
+            if migration:
+                assert stat(client.command("functioncompiler ir008"),"ir064_store_callbacks")==before+1
+                site=client.command("functioncompiler coverage fc_ir:ir019_ir064_store_callback 0")
+                assert "outcome=COMPOSITIONAL_PLAN" in site,site
+                r["initial_callback_site"]=site
         if mode!="native" and migration:
             from ir064_checks import verify
             import sys
