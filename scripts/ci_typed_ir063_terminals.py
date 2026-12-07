@@ -2,6 +2,7 @@
 """IR063 production native differential and exact deferred terminal witnesses."""
 import json
 import os
+import re
 import ci_typed_ir061_compositional as prior
 from ci_typed_ir013 import stat
 
@@ -62,7 +63,10 @@ def reset(c,n,gate):
 def snapshot(c):
     r=prior.snapshot(c)
     for h in ("#x","#y","#max","#new","#absent"):r[h]=prior.score(c,h)
-    r["aux"]=prior.score(c,"#x","fc_aux")
+    # A truncated remove/recreate sequence may leave the objective absent.
+    # Keep objective existence distinct from an existing objective with no row.
+    r["aux_exists"]=bool(re.search(r"\bfc_aux\b",c.command("scoreboard objectives list")))
+    r["aux"]=prior.score(c,"#x","fc_aux") if r["aux_exists"] else None
     for i in range(1,4):
         c.command(f"execute as @e[tag=fc061_{i},limit=1] run scoreboard players operation #probe fc_ir = @s fc_ir")
         r[f"score{i}"]=prior.score(c,"#probe")
@@ -94,7 +98,7 @@ def full_witness(short,state):
         "assign":{"#x":3},"plus":{"#x":-4},"minus":{"#x":-10},"multiply":{"#x":-21},
         "min":{"#x":-7},"max":{"#x":3},"divide":{"#x":-3},"modulo":{"#x":2},
         "swap":{"#x":3,"#y":-7},"alias":{"#x":-14},
-        "macro":{"#x":-2,"#result":-2},"recreate":{"aux":5,"#result":5},
+        "macro":{"#x":-2,"#result":-2},"recreate":{"aux_exists":True,"aux":5,"#result":5},
         "zero_divisor":{"#new":0,"#success":0},"zero_modulo":{"#new":0,"#success":0},
         "absent_rows":{"#new":0,"#absent":0},"fork_error":{"out1":0,"out2":0,"out3":0},
     }.get(short,{"#x":-7,"#success":0} if short in FALLBACKS else {})
@@ -130,7 +134,10 @@ def run(arm):
                     c.command(f"gamerule minecraft:max_command_sequence_length {quota}")
                     invoke(c,name)
                     c.command("gamerule minecraft:max_command_sequence_length 65536")
-                    r["cases"][f"{name}/{n}/{gate}/{quota}"]=snapshot(c)
+                    state=snapshot(c)
+                    r["cases"][f"{name}/{n}/{gate}/{quota}"]=state
+                    if name=="ir063_recreate" and quota==4:
+                        assert state["aux_exists"] is False and state["aux"] is None,state
         for limit in (1,2,3,4):
             reset(c,3,1)
             c.command(f"gamerule minecraft:max_command_forks {limit}")
