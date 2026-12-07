@@ -20,6 +20,14 @@ import java.util.concurrent.atomic.LongAdder;
  * Custom modifiers and non-function custom terminals remain opaque. */
 final class CompositionalCommandPlan {
     private static final boolean ENABLED = TypedCompilerConfiguration.flag("FC_TYPED_IR_COMPOSITIONAL");
+    private static final boolean CONSOLIDATED = TypedCompilerConfiguration.flag("FC_TYPED_IR_CONSOLIDATED_BOUNDARIES");
+    private static final LongAdder CALL_LOWERED=new LongAdder(), CALL_ENTERED=new LongAdder(),
+            CALL_PASS=new LongAdder(), CALL_SKIP=new LongAdder(), CALL_FALLBACK=new LongAdder(),
+            CALL_REUSED=new LongAdder(), CALL_EMPTY_DEBITS=new LongAdder(), CALL_PROOFS=new LongAdder(),
+            STORE_CALLBACK=new LongAdder(), SINGLE=new LongAdder(), MULTI=new LongAdder();
+    static boolean consolidatedFor(Identifier owner) {
+        return ENABLED && CONSOLIDATED && TypedCompilerConfiguration.unifiedFor(owner);
+    }
     private static final boolean DIAGNOSTICS = Boolean.parseBoolean(System.getenv("FC_TYPED_IR_DIAGNOSTICS"));
     private static final LongAdder LOWERED=new LongAdder(), ENTERED=new LongAdder(),
             FALLBACK=new LongAdder(), DEBITS=new LongAdder(), EMPTY_DEBITS=new LongAdder(),
@@ -38,18 +46,38 @@ final class CompositionalCommandPlan {
     record Plan(ParsedCommandPlan original, List<Stage> stages, ContextChain<CommandSourceStack> terminalChain,
                 ChainModifiers modifiers, ExecuteCommand<CommandSourceStack> ordinary,
                 CustomCommandExecutor<CommandSourceStack> custom, int typedStageCount,
-                TypedScoreIR.Effects terminalEffects)
+                TypedScoreIR.Effects terminalEffects, CompoundScoreIR.Plan scalarCall,
+                boolean allowInitialCallback)
             implements UnboundEntryAction<CommandSourceStack> {
         Plan { stages=List.copyOf(stages); }
         @Override public void execute(CommandSourceStack source, ExecutionContext<CommandSourceStack> context, Frame frame) {
             if (DIAGNOSTICS) ENTERED.increment();
             // Pre-effect fallback only. Store stages may create callbacks;
             // these must flow into subsequent stages and native terminals.
-            if (context.tracer()!=null || source.callback()!=CommandResultCallback.EMPTY || context.forkLimit()<=1) {
-                if (DIAGNOSTICS) FALLBACK.increment();
+            if (scalarCall!=null && DIAGNOSTICS) CALL_ENTERED.increment();
+            if (context.tracer()!=null || (!allowInitialCallback && source.callback()!=CommandResultCallback.EMPTY)
+                    || (context.forkLimit()<=1 && (scalarCall==null || !scalarCall.stages().isEmpty()))) {
+                if (DIAGNOSTICS) { FALLBACK.increment(); if (scalarCall!=null) CALL_FALLBACK.increment(); }
                 original.original().execute(source,context,frame);
                 return;
             }
+            if (scalarCall!=null) {
+                Boolean pass=CompositionalPredicateStages.evaluateScalarCall(scalarCall,original.input(),
+                        source,context,CALL_REUSED,CALL_EMPTY_DEBITS,CALL_PROOFS);
+                if (pass==null) {
+                    if (DIAGNOSTICS) { FALLBACK.increment(); CALL_FALLBACK.increment(); }
+                    original.original().execute(source,context,frame);
+                } else {
+                    if (DIAGNOSTICS) DEBITS.add(scalarCall.stages().size());
+                    if (pass) {
+                        if (DIAGNOSTICS) { CALL_PASS.increment(); CUSTOM.increment(); SOURCES.increment(); SINGLE.increment(); }
+                        custom.run(source,terminalChain,modifiers,ExecutionControl.create(context,frame));
+                    } else if (DIAGNOSTICS) { CALL_SKIP.increment(); EMPTY.increment(); }
+                }
+                return;
+            }
+            if (DIAGNOSTICS && allowInitialCallback && source.callback()!=CommandResultCallback.EMPTY)
+                STORE_CALLBACK.increment();
             CommandSourceStack single=source;
             List<CommandSourceStack> many=null;
             int limit=context.forkLimit();
@@ -110,7 +138,7 @@ final class CompositionalCommandPlan {
                 if (DIAGNOSTICS) EMPTY.increment();
                 return;
             }
-            if (DIAGNOSTICS) SOURCES.add(many==null?1:many.size());
+            if (DIAGNOSTICS) { SOURCES.add(many==null?1:many.size()); if (many==null) SINGLE.increment(); else MULTI.increment(); }
             if (custom!=null) {
                 if (DIAGNOSTICS) CUSTOM.increment();
                 var control=ExecutionControl.create(context,frame);
@@ -145,7 +173,17 @@ final class CompositionalCommandPlan {
     @SuppressWarnings("unchecked")
     static Plan lower(ParsedCommandPlan plan,Identifier owner) {
         if (!ENABLED || !TypedCompilerConfiguration.unifiedFor(owner) || plan==null
-                || !plan.nativeRedirectsThenRun() || plan.stages().size()>65) return null;
+                || plan.stages().size()>65) return null;
+        if (consolidatedFor(owner)) {
+            var call=TypedFunctionDispatch.lower(plan.original(),owner,plan,false);
+            if (call!=null && call.executor().getClass().getNestHost()==net.minecraft.server.commands.FunctionCommand.class) {
+                if (DIAGNOSTICS) { LOWERED.increment(); CALL_LOWERED.increment(); }
+                return new Plan(plan,List.of(),call.terminal(),
+                        call.predicates().stages().isEmpty()?ChainModifiers.DEFAULT:ChainModifiers.DEFAULT.setForked(),
+                        null,call.executor(),call.predicates().stages().size(),null,call.predicates(),false);
+            }
+        }
+        if (!plan.nativeRedirectsThenRun()) return null;
         var stages=new ArrayList<Stage>();
         boolean forked=false;
         for (var stage:plan.stages().subList(0,plan.stages().size()-1)) {
@@ -194,7 +232,9 @@ final class CompositionalCommandPlan {
         if (DIAGNOSTICS) LOWERED.increment();
         var prepared=CompositionalPredicateStages.prepare(stages,owner);
         return new Plan(plan,prepared,chain,mods,ordinary,custom,
-                (int) prepared.stream().filter(s -> s.typed()!=null).count(),terminalEffects);
+                (int) prepared.stream().filter(s -> s.typed()!=null).count(),terminalEffects,null,
+                consolidatedFor(owner) && ordinary!=null
+                        && plan.ordered(ParsedCommandPlan.Kind.STORE,ParsedCommandPlan.Kind.RUN));
     }
     static String diagnostics() {
         return " ir061_lowered="+LOWERED.sum()+" ir061_entered="+ENTERED.sum()
@@ -202,6 +242,11 @@ final class CompositionalCommandPlan {
                 +" ir061_empty_debits="+EMPTY_DEBITS.sum()+" ir061_modifiers="+MODIFIERS.sum()
                 +" ir061_multi_stages="+MULTI_STAGES.sum()+" ir061_errors="+ERRORS.sum()
                 +" ir061_limit_errors="+LIMIT_ERRORS.sum()+" ir061_empty="+EMPTY.sum()
-                +" ir061_ordinary="+ORDINARY.sum()+" ir061_custom="+CUSTOM.sum()+" ir061_sources="+SOURCES.sum();
+                +" ir061_ordinary="+ORDINARY.sum()+" ir061_custom="+CUSTOM.sum()+" ir061_sources="+SOURCES.sum()
+                +" ir064_call_lowered="+CALL_LOWERED.sum()+" ir064_call_entered="+CALL_ENTERED.sum()
+                +" ir064_call_pass="+CALL_PASS.sum()+" ir064_call_skip="+CALL_SKIP.sum()
+                +" ir064_call_fallbacks="+CALL_FALLBACK.sum()+" ir064_call_reused="+CALL_REUSED.sum()
+                +" ir064_call_empty_debits="+CALL_EMPTY_DEBITS.sum()+" ir064_call_proofs="+CALL_PROOFS.sum()
+                +" ir064_store_callbacks="+STORE_CALLBACK.sum()+" ir064_single="+SINGLE.sum()+" ir064_multi="+MULTI.sum();
     }
 }
