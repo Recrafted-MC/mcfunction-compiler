@@ -103,7 +103,7 @@ final class TypedIROptimizer {
         return new Plan(source, output);
     }
 
-    private static Step classify(TypedScoreIR.Instruction original) {
+    static Step classify(TypedScoreIR.Instruction original) {
         TypedScoreIR.Instruction terminal =
                 original instanceof TypedScoreIR.Conditional guard
                         ? guard.terminal() : original instanceof TypedScoreIR.Compound compound
