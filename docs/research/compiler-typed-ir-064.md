@@ -1,6 +1,6 @@
 # IR-064 — Consolidate specialized execution boundaries
 
-**Status:** Implemented; qualification pending. Research branch work/compiler-ir048. Opt-in FC_TYPED_IR_CONSOLIDATED_BOUNDARIES=true requires unified composition. No defaults changed, no main merge.
+**Status:** Six of eight initial suites passed. IR045 callback-witness and IR048 diagnostic-harness corrections pending targeted retry. No production promotion.
 
 ## Audit and migration
 
@@ -21,3 +21,10 @@ Three additional jobs rerun complete accepted IR063 terminal (1265), inherited p
 Full qualification pending. No broad effect authority or CPU performance measured; no removal of legacy compatibility classes. After acceptance, pinned publisher static/dynamic coverage census (Blastback, Vein Miner, Spawn Animations as applicable), separate workload completion and CPU comparisons, and broader typed coverage. Full trace/feedback equivalence, arbitrary mod compatibility, predicate-stage reentrancy remain outstanding. Archive all attempts.
 
 All 118 prior artifacts permanently archived. Campaign [47907279710](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/47907279710), head 15b58cdf. Manual-only trigger restored. Qualification pending.
+
+
+## Initial campaign — 47907279710
+
+Eight builds and audits passed. All eight raw artifacts independently downloaded, SHA256 and ZIP CRC verified against GitHub metadata. Six accepted results.json files contain four exact matching state dictionaries each: 043 880, 044 203, 047 670, recent terminals 1265, recent inherited 766, recent reentrant 70. Total 3854 cases per configuration, 11562 non-native comparisons, 7708 with consolidation enabled, zero mismatches. IR043 migrated 31 static call sites (34 site records including negative witnesses); old/new counts exactly equal for both active modes: lowered 31, entered 1494, calls/pass 829, skipped 402, fallbacks 263, reuse 660, empty suffix debits 328, proofs 183. IR044 19 migrated guard sites plus one return negative; both active modes 23 C plans, 483 entries, 150 empty, 308 ordinary, 155 typed predicate evaluations, 22 direct typed terminals. IR047 preserved exact original guard/preflight counters and frozen oracle. Recent three full matrices accepted without changed case/witness requirements.
+
+IR048 artifact 16098357975 native/legacy 186 each exact parity, wrapper stopped on KeyError diagnostics (old H harness recorded counts but not raw diagnostics). Added raw diagnostic field 07760082; no active arm reached. IR045 artifact 16098713402 native/legacy 203 each exact parity; interpreter raw interpreter.json all 203 states also exact, migrated-site checks passed, then failed positive initial callback witness: 21 C lowered, 493 entries, 422 ordinary, 46 typed-terminal callbacks, zero initial store callbacks. Historical nested store test did not supply a nonempty source callback. Added fixture-only fc_ir064_store_callback and one additional source case for all four configurations with actual injected nonempty callback; require stored result and callback value=7, success=1, invocation count=1, exact +1 shared store-callback counter in active arms. No original state assertions removed. Retry 47907891000 failed fixture Java compilation (generic var inferred ExecutionContext<Object>); fixed explicit ExecutionContext<CommandSourceStack> in 02d47a5d. No production Java changes after initial campaign. Second targeted retry [47908094474](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/47908094474), head c19c2367. Expanded IR045 204 cases; planned combined 12732 comparisons (8488 active). Initial eight artifacts registered in plan 126 and preservation run 47907998791 succeeded. Both failed fixture build artifacts to be preserved. Full acceptance pending.
