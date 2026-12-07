@@ -54,97 +54,9 @@ final class TypedFunctionDispatch {
                 invoke(source, context, frame, ChainModifiers.DEFAULT);
                 return;
             }
-            Scoreboard board = source.getServer().getScoreboard();
-            // Single-stage common case: avoid allocation of guard scratch.
-            if (predicates.stages().size() == 1) {
-                var stage = predicates.stages().getFirst();
-                var left = stage.predicate().left();
-                var right = stage.predicate().right();
-                Objective lo = board.getObjective(left.objective());
-                Objective ro = right == null ? null : left.objective().equals(right.objective())
-                        ? lo : board.getObjective(right.objective());
-                ScoreHolder lh = left.self() ? source.getEntity() : left.holder();
-                ScoreHolder rh = right == null ? null : right.self() ? source.getEntity() : right.holder();
-                if (lo == null || lh == null || (right != null && (ro == null || rh == null))) {
-                    fallback(source, context, frame);
-                    return;
-                }
-                boolean pass;
-                context.profiler().push(() -> input);
-                try {
-                    context.incrementCost();
-                    var l = board.getPlayerScoreInfo(lh, lo);
-                    boolean matched = false;
-                    if (l != null) {
-                        if (right == null) matched = stage.predicate().range().matches(l.value());
-                        else {
-                            var r = stage.leftIndex() == stage.rightIndex() ? l : board.getPlayerScoreInfo(rh, ro);
-                            matched = r != null && ScoreConditionCommand.compareScores(
-                                    l.value(), r.value(), stage.predicate().comparison());
-                        }
-                    }
-                    pass = matched != stage.predicate().unless();
-                } finally { context.profiler().pop(); }
-                if (pass) invoke(source, context, frame, ChainModifiers.DEFAULT.setForked());
-                else if (DIAGNOSTICS) SKIPPED.increment();
-                return;
-            }
-            int n = predicates.slots().size();
-            Objective[] objectives = new Objective[predicates.objectives().size()];
-            ScoreHolder[] holders = new ScoreHolder[n];
-            for (int i = 0; i < objectives.length; i++) {
-                objectives[i] = board.getObjective(predicates.objectives().get(i));
-                if (objectives[i] == null) { fallback(source, context, frame); return; }
-            }
-            for (int i = 0; i < n; i++) {
-                var operand = predicates.slots().get(i).operand();
-                holders[i] = operand.self() ? source.getEntity() : operand.holder();
-                if (holders[i] == null) { fallback(source, context, frame); return; }
-            }
-            boolean pass = true;
-            int[] values = new int[n];
-            int visited = 0, present = 0;
-            context.profiler().push(() -> input);
-            try {
-                for (var stage : predicates.stages()) {
-                    // Native BuildContexts charges remaining modifiers even
-                    // on the empty-source path and does not gate mid-chain.
-                    context.incrementCost();
-                    if (!pass) { if (DIAGNOSTICS) EMPTY_DEBITS.increment(); continue; }
-                    if (stage.evaluation() != CompoundScoreIR.Evaluation.READ) {
-                        if (DIAGNOSTICS) {
-                            REUSED.increment();
-                            if (stage.dataflowProven()) PROOFS.increment();
-                        }
-                        pass = stage.evaluation() == CompoundScoreIR.Evaluation.KNOWN_PASS;
-                        continue;
-                    }
-                    int left = stage.leftIndex(), right = stage.rightIndex();
-                    int bit = 1 << left;
-                    if (!predicates.dataflow() || (visited & bit) == 0) {
-                        var info = board.getPlayerScoreInfo(holders[left],
-                                objectives[predicates.slots().get(left).objectiveIndex()]);
-                        visited |= bit;
-                        if (info != null) { present |= bit; values[left] = info.value(); }
-                    } else if (DIAGNOSTICS) REUSED.increment();
-                    boolean matched = false;
-                    if ((present & bit) != 0) {
-                        if (right == -1) matched = stage.predicate().range().matches(values[left]);
-                        else {
-                            int rb = 1 << right;
-                            if (right != left && (!predicates.dataflow() || (visited & rb) == 0)) {
-                                var info = board.getPlayerScoreInfo(holders[right],
-                                        objectives[predicates.slots().get(right).objectiveIndex()]);
-                                visited |= rb;
-                                if (info != null) { present |= rb; values[right] = info.value(); }
-                            } else if (DIAGNOSTICS) REUSED.increment();
-                            matched = (present & rb) != 0 && ScoreConditionCommand.compareScores(
-                                    values[left], values[right], stage.predicate().comparison());
-                        }
-                    }
-                    pass = matched != stage.predicate().unless();
-                }
-            } finally { context.profiler().pop(); }
+            Boolean pass = CompositionalPredicateStages.evaluateScalarCall(
+                    predicates, input, source, context, REUSED, EMPTY_DEBITS, PROOFS);
+            if (pass == null) { fallback(source, context, frame); return; }
             if (pass) invoke(source, context, frame, ChainModifiers.DEFAULT.setForked());
             else if (DIAGNOSTICS) SKIPPED.increment();
         }
@@ -169,6 +81,12 @@ final class TypedFunctionDispatch {
 
     @SuppressWarnings("unchecked")
     static Plan lower(UnboundEntryAction<CommandSourceStack> original, Identifier functionId, ParsedCommandPlan shared) {
+        return lower(original, functionId, shared, true);
+    }
+
+    @SuppressWarnings("unchecked")
+    static Plan lower(UnboundEntryAction<CommandSourceStack> original, Identifier functionId,
+                      ParsedCommandPlan shared, boolean recordLegacyAdmission) {
         if (!ENABLED || !TypedScoreIR.enabledFor(functionId)
                 || ProbeConfiguration.scoreAddPrototypeEnabled()
                 || ProbeConfiguration.scoreAddTimingEnabled()
@@ -207,7 +125,7 @@ final class TypedFunctionDispatch {
                 || !(terminal.getCommand() instanceof CustomCommandExecutor<?> custom)) return null;
         var plan = CompoundScoreIR.preparePredicates(predicates,
                 CompoundScoreIR.dataflowEnabledFor(functionId), null, null);
-        if (DIAGNOSTICS) LOWERED.increment();
+        if (DIAGNOSTICS && recordLegacyAdmission) LOWERED.increment();
         return new Plan(original, input, target, chain,
                 (CustomCommandExecutor<CommandSourceStack>) custom, plan);
     }
