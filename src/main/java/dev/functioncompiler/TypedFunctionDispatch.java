@@ -42,6 +42,7 @@ final class TypedFunctionDispatch {
                 CompoundScoreIR.Plan predicates) implements UnboundEntryAction<CommandSourceStack> {
         @Override public void execute(CommandSourceStack source, ExecutionContext<CommandSourceStack> context,
                                       Frame frame) {
+            if (PublisherCoverage.ENABLED) PublisherCoverage.boundaryEntry(original);
             if (DIAGNOSTICS) ENTERED.increment();
             // Delegate before any debit or effect. Trace and arbitrary result
             // callbacks retain the exact full native BuildContexts action.
