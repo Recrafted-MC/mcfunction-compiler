@@ -49,6 +49,7 @@ final class TypedNativeStore {
             implements UnboundEntryAction<CommandSourceStack> {
         @Override public void execute(CommandSourceStack source,
                                       ExecutionContext<CommandSourceStack> context, Frame frame) {
+            if (PublisherCoverage.ENABLED) PublisherCoverage.boundaryEntry(original);
             if (DIAGNOSTICS) ENTERED.increment();
             // Native trace and restrictive fork limits retain original path.
             // Existing callbacks are deliberately permitted: the original
