@@ -19,3 +19,5 @@ Three additional jobs rerun complete accepted IR063 terminal (1265), inherited p
 ## Limits and next gate
 
 Full qualification pending. No broad effect authority or CPU performance measured; no removal of legacy compatibility classes. After acceptance, pinned publisher static/dynamic coverage census (Blastback, Vein Miner, Spawn Animations as applicable), separate workload completion and CPU comparisons, and broader typed coverage. Full trace/feedback equivalence, arbitrary mod compatibility, predicate-stage reentrancy remain outstanding. Archive all attempts.
+
+All 118 prior artifacts permanently archived. Campaign [47907279710](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/47907279710), head 15b58cdf. Manual-only trigger restored. Qualification pending.
