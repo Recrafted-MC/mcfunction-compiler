@@ -568,55 +568,7 @@ final class TypedScoreIRRuntime {
             TypedIRPreparedSteps.Prepared prepared = currentPrepared;
             TraceCallbacks tracer = context.tracer();
             try {
-                int result;
-                if (TypedScoreIR.singletonFeedbackEnabled()) {
-                    // Preserve original single tracked-holder feedback,
-                    // including distinct REMOVE/ADD/SET messages and
-                    // the original (un-signed) source literal amount.
-                    var holder = targetResolved;
-                    var resolvedObjective = objective;
-                    if (prepared.feedback() == TypedIRPreparedSteps.Feedback.OPERATION) {
-                        var message = ScoreboardCommandAccessor
-                                .functionCompiler$getScoreOperationResponse();
-                        source.sendSuccess(() -> message.onSuccess().onSingle()
-                                .create(holder, newScore, resolvedObjective), true);
-                    } else {
-                        var message = switch (prepared.feedback()) {
-                            case ADD -> ScoreboardCommandAccessor.functionCompiler$getScoreAddResponse();
-                            case REMOVE -> ScoreboardCommandAccessor.functionCompiler$getScoreRemoveResponse();
-                            case SET -> ScoreboardCommandAccessor.functionCompiler$getScoreSetResponse();
-                            case OPERATION -> throw new AssertionError("binary feedback in mutation");
-                        };
-                        source.sendSuccess(() -> message.onSuccess().onSingle()
-                                .create(holder, newScore, resolvedObjective,
-                                        prepared.feedbackAmount()), true);
-                    }
-                    result = newScore;
-                    TypedScoreIR.singletonFeedbackUsed();
-                } else {
-                    CommandResponseTracker<net.minecraft.world.scores.ScoreHolder> response =
-                            CommandResponseTracker.create();
-                    response.track(targetResolved, newScore);
-                    if (prepared.feedback() == TypedIRPreparedSteps.Feedback.OPERATION) {
-                        result = response.sendFeedback(
-                                source, true, ElementType.ANY,
-                                ScoreboardCommandAccessor.functionCompiler$getScoreOperationResponse(),
-                                objective
-                        );
-                    } else {
-                        var message = switch (prepared.feedback()) {
-                            case ADD -> ScoreboardCommandAccessor.functionCompiler$getScoreAddResponse();
-                            case REMOVE -> ScoreboardCommandAccessor.functionCompiler$getScoreRemoveResponse();
-                            case SET -> ScoreboardCommandAccessor.functionCompiler$getScoreSetResponse();
-                            case OPERATION -> throw new AssertionError("binary feedback in mutation");
-                        };
-                        result = response.sendFeedback(
-                                source, true, ElementType.ANY, message, objective,
-                                prepared.feedbackAmount()
-                        );
-                    }
-                    TypedScoreIR.trackerFeedbackUsed();
-                }
+                int result = sendFeedback(prepared, source, targetResolved, objective, newScore);
                 if (tracer != null) {
                     tracer.onReturn(frame.depth(), instruction.vanilla().commandInput(), result);
                 }
@@ -635,4 +587,62 @@ final class TypedScoreIRRuntime {
             targetResolved = null;
         }
     }
+
+    /** Shared original scoreboard result/feedback contract. Native deferred
+     * terminals let ExecuteCommand own result callbacks and error handling. */
+    static int sendFeedback(TypedIRPreparedSteps.Prepared prepared, CommandSourceStack source,
+                            ScoreHolder targetResolved, Objective objective, int newScore)
+            throws CommandSyntaxException {
+        int result;
+        if (TypedScoreIR.singletonFeedbackEnabled()) {
+            // Preserve original single tracked-holder feedback,
+            // including distinct REMOVE/ADD/SET messages and
+            // the original (un-signed) source literal amount.
+            var holder = targetResolved;
+            var resolvedObjective = objective;
+            if (prepared.feedback() == TypedIRPreparedSteps.Feedback.OPERATION) {
+                var message = ScoreboardCommandAccessor
+                        .functionCompiler$getScoreOperationResponse();
+                source.sendSuccess(() -> message.onSuccess().onSingle()
+                        .create(holder, newScore, resolvedObjective), true);
+            } else {
+                var message = switch (prepared.feedback()) {
+                    case ADD -> ScoreboardCommandAccessor.functionCompiler$getScoreAddResponse();
+                    case REMOVE -> ScoreboardCommandAccessor.functionCompiler$getScoreRemoveResponse();
+                    case SET -> ScoreboardCommandAccessor.functionCompiler$getScoreSetResponse();
+                    case OPERATION -> throw new AssertionError("binary feedback in mutation");
+                };
+                source.sendSuccess(() -> message.onSuccess().onSingle()
+                        .create(holder, newScore, resolvedObjective,
+                                prepared.feedbackAmount()), true);
+            }
+            result = newScore;
+            TypedScoreIR.singletonFeedbackUsed();
+        } else {
+            CommandResponseTracker<net.minecraft.world.scores.ScoreHolder> response =
+                    CommandResponseTracker.create();
+            response.track(targetResolved, newScore);
+            if (prepared.feedback() == TypedIRPreparedSteps.Feedback.OPERATION) {
+                result = response.sendFeedback(
+                        source, true, ElementType.ANY,
+                        ScoreboardCommandAccessor.functionCompiler$getScoreOperationResponse(),
+                        objective
+                );
+            } else {
+                var message = switch (prepared.feedback()) {
+                    case ADD -> ScoreboardCommandAccessor.functionCompiler$getScoreAddResponse();
+                    case REMOVE -> ScoreboardCommandAccessor.functionCompiler$getScoreRemoveResponse();
+                    case SET -> ScoreboardCommandAccessor.functionCompiler$getScoreSetResponse();
+                    case OPERATION -> throw new AssertionError("binary feedback in mutation");
+                };
+                result = response.sendFeedback(
+                        source, true, ElementType.ANY, message, objective,
+                        prepared.feedbackAmount()
+                );
+            }
+            TypedScoreIR.trackerFeedbackUsed();
+        }
+        return result;
+    }
+
 }
