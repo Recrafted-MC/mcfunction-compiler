@@ -21,6 +21,9 @@ final class ProbeCommands {
     private ProbeCommands() {}
     static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         CompilerFixtures.register(dispatcher);
+        if(PublisherCoverage.ENABLED) dispatcher.register(Commands.literal("fc_ir065")
+                .then(Commands.literal("start").executes(c -> PublisherCoverage.start(c.getSource())))
+                .then(Commands.literal("stop").executes(c -> PublisherCoverage.stop(c.getSource()))));
         dispatcher.register(Commands.literal("function_compiler_probe")
                 .then(Commands.literal("status").executes(context -> ProbeStatus.status(context.getSource())))
                 .then(Commands.literal("metrics").executes(context -> ProbeStatus.metrics(context.getSource())))
