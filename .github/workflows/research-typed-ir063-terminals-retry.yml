@@ -1,9 +1,6 @@
 name: IR-063 terminal snapshot retry
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir063-terminals-retry.yml']
 permissions:
   contents: read
 jobs:
