@@ -59,3 +59,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-061 — Compositional native-backed execution](compiler-typed-ir-061.md) introduces one ordered native-backed execution boundary for context, condition, store and terminal composition while retaining typed arithmetic and call dataflow.
 
 [IR-062 — Typed predicate stages and stage effect boundaries](compiler-typed-ir-062.md) reuses the shared predicate abstract interpreter within compositional execution, with native barriers, per-source proof and read witnesses.
+
+[IR-063 — Typed terminal operations inside compositional execution](compiler-typed-ir-063.md) integrates canonical typed score operations and tracker feedback into native deferred terminal scheduling, with result callback and reentrant queue qualification.
