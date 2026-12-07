@@ -11,6 +11,8 @@
     "FunctionCommandMixin",
     "SelectiveMacroArgumentsMixin",
     "BuildContextsAccessor",
+    "PublisherBuildContextsMixin",
+    "PublisherMacroMixin",
     "ExecutionContextAccessor",
     "CommandContextAccessor",
     "ContextChainAccessor",
