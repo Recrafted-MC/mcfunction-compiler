@@ -393,6 +393,10 @@ def main() -> int:
     assert isinstance(source, tuple) and isinstance(player, tuple)
     expected_work = args.side**3 - 1
     maximum_work = expected_work + 1
+    ir065_arm = os.environ.get("FC_IR065_RUN_ARM")
+    ir065_output = Path(os.environ["FC_IR065_OUTPUT"]) if ir065_arm else None
+    if ir065_arm:
+        assert args.stack=="fabric" and args.compiler_mode=="off" and args.no_spark
     compiler_enabled = args.compiler_mode != "off"
     callback_metrics_enabled = args.count_command_callbacks
     selective_macro_metrics_enabled = args.count_selective_macro_arguments
@@ -402,7 +406,7 @@ def main() -> int:
     }
     capture_spark = not args.no_spark
     capture_jfr_cpu = args.capture_jfr_cpu
-    compiler_probe_active = compiler_enabled or callback_metrics_enabled
+    compiler_probe_active = compiler_enabled or callback_metrics_enabled or ir065_arm in ('validated','consolidated')
     diagnostics = []
     if callback_metrics_enabled:
         diagnostics.append("command callback counters")
@@ -571,6 +575,9 @@ def main() -> int:
                     "FC_RUNTIME_TRACE": "false",
                 }
             )
+            if ir065_arm:
+                from ci_typed_ir065_coverage import flags
+                environment.update(flags(ir065_arm,"vm"))
             gradle = [
                 "--no-daemon",
                 "-Dorg.gradle.jvmargs=-Xmx1G -Dfile.encoding=UTF-8",
@@ -738,6 +745,10 @@ def main() -> int:
                 raise RuntimeError(
                     "Pre-event idle tick stability gate failed; not measuring or "
                     f"excluding this arm after observing treatment outcome: {tick_pre_event_stability}")
+        ir065_before = ir065_after = ""
+        if ir065_arm:
+            if ir065_arm!="native":ir065_before=rcon.command("functioncompiler ir008")
+            assert "FC_EXEC started" in rcon.command("fc_ir065 start")
         event_thread = None
         event_cpu_before = None
         event_throttle_before = None
@@ -837,6 +848,9 @@ def main() -> int:
             jfr_started = False
             if not jfr_path.is_file() or jfr_path.stat().st_size == 0:
                 raise RuntimeError("JFR CPU sampler did not save a recording")
+        if ir065_arm:
+            assert "overflow=0" in rcon.command("fc_ir065 stop")
+            if ir065_arm!="native":ir065_after=rcon.command("functioncompiler ir008")
         compiler_status_after = (
             rcon.command("function_compiler_probe status") if compiler_probe_active else None
         )
@@ -1046,6 +1060,7 @@ def main() -> int:
 
         result = {
             "benchmark": "PERF-011",
+            "ir065_arm": ir065_arm, "ir065_before": ir065_before, "ir065_after": ir065_after,
             "datapack": "Vein Miner 5.3.0 (26.3)",
             "datapack_sha256": sha256(PACK),
             "minecraft": "26.3 official server" if args.stack == "vanilla" else "26.3 Fabric Loom development server",
@@ -1322,6 +1337,10 @@ def main() -> int:
                 (work / "server.log").read_text(errors="replace")[-16000:],
                 encoding="utf-8",
             )
+        if ir065_output:
+            ir065_output.mkdir(parents=True,exist_ok=True)
+            if (work/"server.log").is_file():shutil.copy2(work/"server.log",ir065_output/"server.log")
+            if manifest_path.is_file():shutil.copy2(manifest_path,ir065_output/"results.json")
         shutil.rmtree(work, ignore_errors=True)
 
 
