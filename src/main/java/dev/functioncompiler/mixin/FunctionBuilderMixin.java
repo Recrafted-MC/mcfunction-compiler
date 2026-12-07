@@ -20,6 +20,8 @@ abstract class FunctionBuilderMixin {
             Identifier id,
             CallbackInfoReturnable<CommandFunction<?>> callback
     ) {
+        if (dev.functioncompiler.PublisherCoverage.ENABLED)
+            dev.functioncompiler.PublisherCoverage.plain(id,callback.getReturnValue());
         // Count every function the datapack load produces, grouped by namespace,
         // so FunctionCoverageReport can report totals once per reload.
         if (!ProbeConfiguration.wrapperEnabled()) {
