@@ -16,7 +16,7 @@ import ci_typed_ir026_blastback as base
 OUT=base.ROOT/"build/reports/COMPILER-IR-065"
 ARMS=("native","validated","consolidated")
 LOWERED=set("IJDGTHC")
-FIELDS=("observations","predicates","native","native_lowered","region","boundary")
+FIELDS=("observations","predicates","native","native_lowered","native_ambiguous","region","boundary")
 def flags(arm,ns):
     active=arm!="native"; new=arm=="consolidated"
     return base.DISABLED_FLAGS|{
@@ -75,11 +75,12 @@ def parse(raw,ns,pack=None):
         # Exact owner and entry count join for plain functions; report
         # unjoined publisher templates, rather than counting them as native.
         joined=[r for r in plain if r["owner"] in pack.functions
-                and len(pack.functions[r["owner"]])==functions[r["owner"]]]
+                and len(pack.functions[r["owner"]])==functions[r["owner"]]
+                and hashlib.sha256(pack.functions[r["owner"]][r["index"]].encode()).hexdigest()==r["input_sha"]]
         assert joined, "no publisher plain-source join"
     else:joined=plain
     def totals(group):
-        keys=("native","native_lowered","region","boundary","visits")
+        keys=("native","native_lowered","native_ambiguous","region","boundary","visits")
         return {k:sum(r[k] for r in group) for k in keys}
     summary={"plain_source_sites":len(plain),"joined_plain_source_sites":len(joined),
              "plain_outcomes":dict(Counter(r["outcome"] for r in joined)),
@@ -94,8 +95,13 @@ def parse(raw,ns,pack=None):
                  for root in sorted({r["root"] for r in rows})})),
              "hot_native_sites":sorted(rows,key=lambda r:-r["native"])[:40]}
     assert summary["dynamic"]["visits"]>0
-    d=summary["dynamic"];summary["lowered_entry_share"]=(d["region"]+d["boundary"])/d["visits"]
-    return {"summary":summary,"functions":functions,"sites":rows}
+    d=summary["dynamic"];numerator=d["region"]+d["boundary"]
+    summary["lowered_entry_share_bounds"]=[numerator/(d["visits"]+d["native_ambiguous"]),numerator/d["visits"]]
+    summary["exact_entry_denominator"]=(d["native_ambiguous"]==0)
+    before=[l.split("IR065_COUNTERS_BEGIN ",1)[1] for l in raw.splitlines() if "IR065_COUNTERS_BEGIN " in l]
+    after=[l.split("IR065_COUNTERS_END ",1)[1] for l in raw.splitlines() if "IR065_COUNTERS_END " in l]
+    assert len(before)==len(after)==1
+    return {"summary":summary,"functions":functions,"sites":rows,"runtime_deltas":deltas(before[0],after[0])}
 class Boundary:
     def __init__(self,c,arm):
         self.c=c;self.arm=arm;self.before=None;self.after=None
@@ -113,9 +119,10 @@ def deltas(before,after):
     b=dict(re.findall(r"\b([a-zA-Z0-9_]+)=(\d+)",after or ""))
     return {k:int(b[k])-int(v) for k,v in a.items() if k in b}
 def qualify(r,arm):
+    r["runtime_deltas"]=r["census"]["runtime_deltas"]
     d=r["census"]["summary"]["dynamic"]
     assert d["visits"]>0
-    if arm=="native":assert d["region"]==d["boundary"]==d["native_lowered"]==0,d
+    if arm=="native":assert d["region"]==d["boundary"]==d["native_lowered"]==d["native_ambiguous"]==0,d
     else:
         m=r["runtime_deltas"]
         assert m["direct_function_executed"]==0,m
