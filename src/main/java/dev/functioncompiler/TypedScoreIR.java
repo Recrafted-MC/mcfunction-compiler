@@ -673,7 +673,20 @@ public final class TypedScoreIR {
         int decision = state.begin(prepared);
         if (decision != TypedScoreIRRuntime.DIRECT) return decision;
         if (prepared.compound() != null && !state.completeCompound()) return TypedScoreIRRuntime.SKIP;
-        ScoreAccess score = state.access();
+        if (step.opcode() == TypedIROptimizer.Op.DIVIDE_SCORE
+                || step.opcode() == TypedIROptimizer.Op.MODULO_SCORE
+                || step.opcode() == TypedIROptimizer.Op.SWAP_SCORE) {
+            state.applyNativeArithmetic();
+            return TypedScoreIRRuntime.DIRECT;
+        }
+        int updated = applyCanonicalArithmetic(step, state.access(), state.sourceAccess());
+        state.finish(updated);
+        return TypedScoreIRRuntime.DIRECT;
+    }
+
+    /** Shared canonical arithmetic leaf. Caller owns preflight, quota, feedback,
+     * exception handling and the queue boundary. No retained score access. */
+    static int applyCanonicalArithmetic(TypedIROptimizer.Step step, ScoreAccess score, ScoreAccess sourceAccess) {
         int updated;
         switch (step.opcode()) {
             case ADD_LITERAL -> updated = score.add(step.literal());
@@ -681,12 +694,9 @@ public final class TypedScoreIR {
                 score.set(step.literal());
                 updated = step.literal();
             }
-            case DIVIDE_SCORE, MODULO_SCORE, SWAP_SCORE -> {
-                state.applyNativeArithmetic();
-                return TypedScoreIRRuntime.DIRECT;
-            }
+            case DIVIDE_SCORE, MODULO_SCORE, SWAP_SCORE -> throw new AssertionError("native arithmetic dispatched separately");
             case ASSIGN_SCORE, ADD_SCORE, SUBTRACT_SCORE, MULTIPLY_SCORE, MIN_SCORE, MAX_SCORE -> {
-                int operand = state.sourceAccess().get();
+                int operand = sourceAccess.get();
                 updated = switch (step.opcode()) {
                     case ASSIGN_SCORE -> {
                         score.set(operand);
@@ -710,8 +720,7 @@ public final class TypedScoreIR {
             }
             default -> throw new AssertionError("unknown canonical opcode");
         }
-        state.finish(updated);
-        return TypedScoreIRRuntime.DIRECT;
+        return updated;
     }
 
     static final class Interpreted implements UnboundEntryAction<CommandSourceStack> {
