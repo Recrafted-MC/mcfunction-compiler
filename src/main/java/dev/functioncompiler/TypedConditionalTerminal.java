@@ -56,6 +56,7 @@ final class TypedConditionalTerminal {
             implements UnboundEntryAction<CommandSourceStack> {
         @Override public void execute(CommandSourceStack source,
                                       ExecutionContext<CommandSourceStack> context, Frame frame) {
+            if (PublisherCoverage.ENABLED) PublisherCoverage.boundaryEntry(original);
             if (DIAGNOSTICS) ENTERED.increment();
             // Do not change a traced or callback-bearing original action.
             if (context.tracer() != null || source.callback() != CommandResultCallback.EMPTY
