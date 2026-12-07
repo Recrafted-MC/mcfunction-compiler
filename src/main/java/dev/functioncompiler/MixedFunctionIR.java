@@ -358,6 +358,7 @@ final class MixedFunctionIR {
         flush(nodes, pending, first, owner);
         Program program = new Program(original.id(), entries.size(), nodes);
         if (represented != null) CompilerCoverageLedger.record(owner, program, represented);
+        if (PublisherCoverage.ENABLED) PublisherCoverage.lowered(owner,original,program);
         if (DIAGNOSTICS) {
             VISITED.increment();
             if (program.typedRegionCount() > 0 && program.opaqueCount() > 0) MIXED.increment();
