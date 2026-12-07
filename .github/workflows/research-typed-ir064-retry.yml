@@ -1,0 +1,46 @@
+name: IR-064 store and context fixture retry
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir064-retry.yml']
+permissions:
+  contents: read
+jobs:
+  inherited:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ['045','048']
+    env:
+      ORG_GRADLE_PROJECT_fcIntegrationFixtures: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inherited contracts
+        run: |
+          python3 -m unittest discover -s tests -p test_integration_001.py -v
+          python3 scripts/check_ir053_forwarding_contract.py
+          python3 -m py_compile scripts/ci_typed_ir064_regressions.py scripts/ir064_checks.py scripts/ci_typed_ir045.py scripts/ci_typed_ir048.py
+      - name: Build and audit fixture JAR
+        run: |
+          ./gradlew --no-daemon clean build
+          python3 scripts/check_compiler_jar.py fixture
+      - name: Complete native differential and explicit migration witnesses
+        run: python3 -u scripts/ci_typed_ir064_regressions.py ${{ matrix.suite }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir064-inherited-${{ matrix.suite }}-retry
+          path: build/reports/
+          if-no-files-found: warn
+          retention-days: 30
