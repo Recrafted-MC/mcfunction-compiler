@@ -326,6 +326,26 @@ public final class ScoreAddPrototype {
         return null;
     }
 
+    /** Validate a detached ordinary terminal, without treating the parent
+     * execute chain as a standalone instruction or replayable fallback. */
+    static TypedScoreIR.Instruction lowerCompositionalTerminal(ParsedCommandPlan plan, Identifier owner) {
+        if (plan == null || !plan.ordinaryTerminal()) return null;
+        var callback = plan.terminal().getCommand();
+        if (!callback.getClass().isSynthetic()
+                || callback.getClass().getNestHost() != ScoreboardCommand.class) return null;
+        var nodes = plan.terminal().getNodes();
+        if (nodes.isEmpty()) return null;
+        String terminalText = plan.terminal().getInput().substring(
+                nodes.getFirst().getRange().getStart(), nodes.getLast().getRange().getEnd());
+        if (!ScoreAddCommand.typedIrLiteralSourceShape(terminalText)
+                && !ScoreOperationCommand.typedIrLiteralSourceShape(terminalText)) return null;
+        // Existing bare-score adapter consumes the exact parsed terminal and
+        // performs its usual detached validation. Original parent provenance
+        // is retained, but this descriptor must never enter region fallback.
+        return lowerDetached(new ParsedCommandPlan(plan.original(), terminalText,
+                plan.terminalChain(), List.of(), plan.terminal()), owner);
+    }
+
     @SuppressWarnings("unchecked")
     static List<CompoundScoreIR.Predicate> parseDispatchPredicates(
             ContextChain<CommandSourceStack> chain, String[] parts) {
