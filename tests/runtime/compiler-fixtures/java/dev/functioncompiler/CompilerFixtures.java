@@ -262,7 +262,7 @@ final class CompilerFixtures {
      * No default mod installation registers this command.
      */
     private static int ir064StoreCallback(CommandSourceStack source) {
-        var execution=ExecutionContextBridge.currentContext();
+        ExecutionContext<CommandSourceStack> execution=ExecutionContextBridge.currentContext();
         var function=source.getServer().getFunctions().get(Identifier.tryParse("fc_ir:ir019_ir064_store_callback"));
         if (execution==null || function.isEmpty()) return 0;
         try {
