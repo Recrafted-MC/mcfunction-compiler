@@ -16,18 +16,22 @@ public final class PublisherCoverage {
     public static final boolean ENABLED=Boolean.parseBoolean(System.getenv("FC_IR065_CENSUS"));
     private static final String NS=System.getenv().getOrDefault("FC_IR065_NAMESPACE","");
     private static final int LIMIT=500_000;
-    private static final IdentityHashMap<Object,Site> ENTRIES=new IdentityHashMap<>();
+    private static final IdentityHashMap<Object,Binding> ENTRIES=new IdentityHashMap<>();
     private static final Map<Key,Site> SITES=new LinkedHashMap<>();
     private static final Map<String,Integer> TEMPLATES=new TreeMap<>();
-    private static boolean active;
+    private static volatile boolean active;
     private static long overflow, conflicts, unsupported, unmappedCompiled;
     private record Key(String owner,int index,boolean macro,String root) {}
+    private static final class Binding {
+        final Site site; String role="NATIVE";
+        Binding(Site site){this.site=site;}
+    }
     private static final class Site {
         final Key key;
         String outcome="NATIVE";
         int predicates;
         boolean terminal;
-        long observations, nativeVisits, regionAttempts, boundaryEntries;
+        long observations, nativeVisits, nativeLoweredVisits, regionAttempts, boundaryEntries;
         Site(Key key){this.key=key;}
     }
     private PublisherCoverage(){}
@@ -45,7 +49,11 @@ public final class PublisherCoverage {
         }
         for(int i=0;i<p.entries().size();i++){
             Object entry=p.entries().get(i);
-            if(ENTRIES.containsKey(entry)) continue;
+            if(ENTRIES.containsKey(entry)) {
+                var old=ENTRIES.get(entry).site.key;
+                if(!old.owner().equals(owner.toString()) || old.index()!=i || old.macro()!=macro)conflicts++;
+                continue;
+            }
             if(ENTRIES.size()>=LIMIT || SITES.size()>=LIMIT){overflow++;continue;}
             if(!(entry instanceof BuildContexts.Unbound<?>)){unsupported++;continue;}
             var plan=ParsedCommandPlan.capture((net.minecraft.commands.execution.UnboundEntryAction<CommandSourceStack>)entry);
@@ -55,7 +63,7 @@ public final class PublisherCoverage {
             // root, not claimed to be distinct physical source lines.
             var key=new Key(owner.toString(),i,macro,root);
             Site site=SITES.computeIfAbsent(key,Site::new);
-            ENTRIES.put(entry,site);site.observations++;
+            ENTRIES.put(entry,new Binding(site));site.observations++;
         }
     }
     static synchronized void lowered(Identifier owner,PlainTextFunction<CommandSourceStack> original,
@@ -71,8 +79,11 @@ public final class PublisherCoverage {
                     node instanceof MixedFunctionIR.TypedContextCallBoundary?"H":
                     node instanceof MixedFunctionIR.OpaqueBarrier b && b.kind()==MixedFunctionIR.BarrierKind.TYPED_SINGLETON?"S":"V";
             for(int i=node.firstSourceIndex();i<node.firstSourceIndex()+node.sourceCount();i++){
-                var site=ENTRIES.get(original.entries().get(i));
-                if(site==null){unmappedCompiled++;continue;}
+                var binding=ENTRIES.get(original.entries().get(i));
+                if(binding==null){unmappedCompiled++;continue;}
+                if(!binding.role.equals("NATIVE") && !binding.role.equals(outcome))conflicts++;
+                binding.role=outcome;
+                var site=binding.site;
                 // A macro template position can compile differently across
                 // expansions. Preserve MIXED instead of selecting last outcome.
                 if(site.outcome.equals("NATIVE"))site.outcome=outcome;
@@ -86,21 +97,24 @@ public final class PublisherCoverage {
     }
     public static void nativeVisit(Object entry){
         if(!ENABLED || !active)return;
-        Site site=ENTRIES.get(entry);if(site!=null)site.nativeVisits++;
+        var b=ENTRIES.get(entry);if(b!=null){
+            if(b.role.length()==1 && "IJD GTHC".indexOf(b.role.charAt(0))>=0)b.site.nativeLoweredVisits++;
+            else b.site.nativeVisits++;
+        }
     }
     static void regionAttempt(Object original){
         if(!ENABLED || !active)return;
-        Site site=ENTRIES.get(original);if(site!=null)site.regionAttempts++;
+        var b=ENTRIES.get(original);if(b!=null)b.site.regionAttempts++;
         else unmappedCompiled++;
     }
     static void boundaryEntry(Object original){
         if(!ENABLED || !active)return;
-        Site site=ENTRIES.get(original);if(site!=null)site.boundaryEntries++;
+        var b=ENTRIES.get(original);if(b!=null)b.site.boundaryEntries++;
         else unmappedCompiled++;
     }
     static int start(CommandSourceStack source){
         if(!ENABLED || active || NS.isBlank())return 0;
-        for(Site s:SITES.values())s.nativeVisits=s.regionAttempts=s.boundaryEntries=0;
+        for(Site s:SITES.values())s.nativeVisits=s.nativeLoweredVisits=s.regionAttempts=s.boundaryEntries=0;
         active=true;
         source.sendSuccess(()->Component.literal("FC_EXEC started ir065"),false);
         return 1;
@@ -112,8 +126,8 @@ public final class PublisherCoverage {
         TEMPLATES.forEach((id,n)->FunctionCompilerMod.LOGGER.info("IR065_FUNCTION owner={} entries={}",id,n));
         for(Site s:SITES.values()) {
             Key k=s.key;
-            FunctionCompilerMod.LOGGER.info("IR065_SITE owner={} index={} macro={} root={} outcome={} observations={} predicates={} typed_terminal={} native={} region={} boundary={}",
-                    k.owner(),k.index(),k.macro(),k.root(),s.outcome,s.observations,s.predicates,s.terminal,s.nativeVisits,s.regionAttempts,s.boundaryEntries);
+            FunctionCompilerMod.LOGGER.info("IR065_SITE owner={} index={} macro={} root={} outcome={} observations={} predicates={} typed_terminal={} native={} native_lowered={} region={} boundary={}",
+                    k.owner(),k.index(),k.macro(),k.root(),s.outcome,s.observations,s.predicates,s.terminal,s.nativeVisits,s.nativeLoweredVisits,s.regionAttempts,s.boundaryEntries);
         }
         long invalid=overflow+conflicts+unsupported+unmappedCompiled;
         FunctionCompilerMod.LOGGER.info("IR065_END overflow={} conflicts={} unsupported={} unmapped_compiled={}",overflow,conflicts,unsupported,unmappedCompiled);
