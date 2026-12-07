@@ -296,7 +296,8 @@ final class MixedFunctionIR {
             UnboundEntryAction<CommandSourceStack> entry = entries.get(index);
             ParsedCommandPlan shared = detached ? ParsedCommandPlan.capture(entry) : null;
             if (represented != null) represented.add(shared);
-            TypedFunctionDispatch.Plan call = TypedFunctionDispatch.lower(entry, owner, shared);
+            boolean consolidated = detached && CompositionalCommandPlan.consolidatedFor(owner);
+            TypedFunctionDispatch.Plan call = consolidated ? null : TypedFunctionDispatch.lower(entry, owner, shared);
             if (call != null) {
                 flush(nodes, pending, first, owner);
                 nodes.add(new TypedCallBoundary(index, call, call));
@@ -318,19 +319,19 @@ final class MixedFunctionIR {
                     }
                 }
             }
-            TypedContextDispatch.Plan contextCall = TypedContextDispatch.lower(entry, owner, shared);
+            TypedContextDispatch.Plan contextCall = consolidated ? null : TypedContextDispatch.lower(entry, owner, shared);
             if (contextCall != null) {
                 flush(nodes, pending, first, owner);
                 nodes.add(new TypedContextCallBoundary(index, contextCall));
                 continue;
             }
-            TypedConditionalTerminal.Plan guard = TypedConditionalTerminal.lower(entry, owner, shared);
+            TypedConditionalTerminal.Plan guard = consolidated ? null : TypedConditionalTerminal.lower(entry, owner, shared);
             if (guard != null) {
                 flush(nodes, pending, first, owner);
                 nodes.add(new TypedGuardBoundary(index, guard));
                 continue;
             }
-            TypedNativeStore.Plan store = TypedNativeStore.lower(entry, owner, shared);
+            TypedNativeStore.Plan store = consolidated ? null : TypedNativeStore.lower(entry, owner, shared);
             if (store != null) {
                 flush(nodes, pending, first, owner);
                 nodes.add(new TypedStoreBoundary(index, store));
