@@ -37,7 +37,8 @@ final class CompositionalCommandPlan {
     }
     record Plan(ParsedCommandPlan original, List<Stage> stages, ContextChain<CommandSourceStack> terminalChain,
                 ChainModifiers modifiers, ExecuteCommand<CommandSourceStack> ordinary,
-                CustomCommandExecutor<CommandSourceStack> custom, int typedStageCount)
+                CustomCommandExecutor<CommandSourceStack> custom, int typedStageCount,
+                TypedScoreIR.Effects terminalEffects)
             implements UnboundEntryAction<CommandSourceStack> {
         Plan { stages=List.copyOf(stages); }
         @Override public void execute(CommandSourceStack source, ExecutionContext<CommandSourceStack> context, Frame frame) {
@@ -172,6 +173,7 @@ final class CompositionalCommandPlan {
         var chain=plan.terminalChain();
         CustomCommandExecutor<CommandSourceStack> custom=null;
         ExecuteCommand<CommandSourceStack> ordinary=null;
+        TypedScoreIR.Effects terminalEffects=null;
         if (callback instanceof CustomCommandExecutor<?> executor) {
             if (callback.getClass().getNestHost()!=net.minecraft.server.commands.FunctionCommand.class
                     || !ScoreAddPrototype.nodeNames(terminal).equals(List.of("function","name"))) return null;
@@ -182,12 +184,17 @@ final class CompositionalCommandPlan {
             // callback families in this first scoped implementation.
             if (!plan.ordinaryTerminal() || !callback.getClass().isSynthetic()
                     || !callback.getClass().getNestHost().getName().startsWith("net.minecraft.server.commands.")) return null;
+            var lowered=CompositionalScoreTerminal.lower(plan,owner);
+            if (lowered!=null) {
+                terminal=lowered.context();
+                terminalEffects=lowered.effects();
+            }
             ordinary=new ExecuteCommand<>(plan.input(),mods,terminal);
         }
         if (DIAGNOSTICS) LOWERED.increment();
         var prepared=CompositionalPredicateStages.prepare(stages,owner);
         return new Plan(plan,prepared,chain,mods,ordinary,custom,
-                (int) prepared.stream().filter(s -> s.typed()!=null).count());
+                (int) prepared.stream().filter(s -> s.typed()!=null).count(),terminalEffects);
     }
     static String diagnostics() {
         return " ir061_lowered="+LOWERED.sum()+" ir061_entered="+ENTERED.sum()
