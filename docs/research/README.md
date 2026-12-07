@@ -63,3 +63,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-063 — Typed terminal operations inside compositional execution](compiler-typed-ir-063.md) integrates canonical typed score operations and tracker feedback into native deferred terminal scheduling, with result callback and reentrant queue qualification.
 
 [IR-064 — Consolidate specialized execution boundaries](compiler-typed-ir-064.md) routes D/G/T/H through the common compositional plan, retains scalar-call preflight and runs historical plus recent native differential gates.
+
+[IR-065 — Pinned publisher coverage census](compiler-typed-ir-065.md) measures actual static admission and event-bounded source-entry coverage against pinned publisher workloads, with explicit macro ambiguity and fallback accounting.
