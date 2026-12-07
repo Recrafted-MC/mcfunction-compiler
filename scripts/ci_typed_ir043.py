@@ -145,7 +145,7 @@ def invoke(client,name,entity):
     if (not entity and "FC_ARCH_CALL queued" not in response) or "invalid or disallowed" in response:
         raise AssertionError("invoke failed "+response)
 
-def run(mode):
+def run(mode, migration=False):
     proc,client,log=base.start(mode)
     r={"mode":mode,"cases":{},"layouts":{},"status":"started"}
     try:
@@ -163,20 +163,25 @@ def run(mode):
                     if quota==65536 and (name not in SELF or entity):
                         for k,v in (base.EXPECTED|EXPECTED).get(name,{}).items():
                             if state[k]!=v:raise AssertionError(f"{mode}/{name}/{k}: {state[k]} != {v}")
-        if mode!="native":
-            for name,count in LAYOUTS.items():
-                ledger=client.command("functioncompiler ir016 fc_ir:"+name)
-                actual=stat(ledger,"typed_calls")
-                expected=count if mode in MODES[2:] else 0
-                if actual!=expected:raise AssertionError(f"{mode}/{name}: {actual} != {expected}: {ledger}")
-                if actual and "direct_candidate=true" in ledger:raise AssertionError("call entered direct cursor")
-                r["layouts"][name]=ledger
-            diag=client.command("functioncompiler ir008")
-            r["diagnostics"]=diag
-            for key in ("ir043_lowered","ir043_entered","ir043_calls","ir043_skipped",
-                        "ir043_fallbacks","ir043_reused","ir043_empty_debits","ir043_proofs"):
-                if (stat(diag,key)>0)!=(mode in MODES[2:]):
-                    raise AssertionError(f"{mode}: missing or unexpected {key}: {diag}")
+        if mode!="native" and migration:
+            from ir064_checks import verify
+            import sys
+            verify(client,"043",sys.modules[__name__],r)
+        else:
+            if mode!="native":
+                for name,count in LAYOUTS.items():
+                    ledger=client.command("functioncompiler ir016 fc_ir:"+name)
+                    actual=stat(ledger,"typed_calls")
+                    expected=count if mode in MODES[2:] else 0
+                    if actual!=expected:raise AssertionError(f"{mode}/{name}: {actual} != {expected}: {ledger}")
+                    if actual and "direct_candidate=true" in ledger:raise AssertionError("call entered direct cursor")
+                    r["layouts"][name]=ledger
+                diag=client.command("functioncompiler ir008")
+                r["diagnostics"]=diag
+                for key in ("ir043_lowered","ir043_entered","ir043_calls","ir043_skipped",
+                            "ir043_fallbacks","ir043_reused","ir043_empty_debits","ir043_proofs"):
+                    if (stat(diag,key)>0)!=(mode in MODES[2:]):
+                        raise AssertionError(f"{mode}: missing or unexpected {key}: {diag}")
         r["status"]="accepted"
         print("IR043_ARM "+json.dumps({"mode":mode,"cases":len(r["cases"]),
            "diagnostics":r.get("diagnostics"),"layouts":r["layouts"]}),flush=True)
