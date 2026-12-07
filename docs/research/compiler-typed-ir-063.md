@@ -1,6 +1,6 @@
 # IR-063 — Typed terminal operations inside compositional execution
 
-**Status:** Implemented; qualification pending. Independent opt-in `FC_TYPED_IR_STAGE_TERMINALS=true` requires unified compositional admission; preserves the IR062 predicate switch and existing arithmetic feature gates. Main/defaults unchanged. All 114 prior artifacts permanently archived.
+**Status:** Inherited predicate and reentrant suites accepted; dedicated terminal suite blocked by native snapshot harness. Test-only correction committed; targeted retry pending. No production promotion.
 
 ## Execution contract
 
@@ -17,3 +17,10 @@ Three parallel jobs. Production builds and audit, inherited static contracts. Pr
 Next after qualification: extend stage effect contract and integrate remaining typed execution boundaries, then widen typed operands/command coverage. Keep native terminal path for unknown or unsupported callback families.
 
 Campaign [47885068141](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/47885068141), head dee8fd3c. Manual-only trigger restored. Qualification pending.
+
+
+## Initial campaign — 47885068141
+
+All three builds/JAR audits and inherited static contracts passed. Independently downloaded and verified exact SHA256 and ZIP CRC for all three artifacts: inherited 16089452226 (134487 bytes, 0264057d905bd53c6a19ba92256e745032350f52282f4b16172a090fb126a661), reentrant 16088653254 (105164 bytes, 518137e8130ce51f97f6db679483f46e92232863c8d5d6d7eda0818c91223ba7), dedicated terminal 16087579764 (90239 bytes, 58532feea04f1ca4e99592c5423f8a46a776c78697a5834c8903edea24f01066). Accepted results.json raw state dictionaries exact equality: inherited four arms each 766 cases (2298 non-native comparisons); reentrant four arms each 70 cases (210 comparisons), total 2508. Inherited active arms retain all 15 original predicate witnesses and each record 273 direct typed mutations, 21 callback-bearing, no fallback/error. Reentrant each arm 78 injected real queued functions across the matrix. Both active arms full-budget witness: trigger 2 direct, seen=7; fanout 4 direct incl 3 callbacks, stored outputs 1/2/3, seen=21; replacement 2 direct, seen=19 and recreated objective score=19; drop 2 direct and 1 fallback, objective absent, seen=1, success=0; cascade 2 direct, inner=9 and seen=11. No state mismatches.
+
+Dedicated terminal suite completed 779 native state records (all 28 high-budget witnesses, 751 quota/population records); stopped at the fourth quota in ir063_recreate for zero active sources, gate 1, after objective removal and before recreation. Snapshot assumed fc_aux exists and nullable_score rejected "Unknown scoreboard objective 'fc_aux'". No active arm attempted. Test-only correction 2a249f00 explicitly records aux_exists and conditional score, requires absent objective at quota 4 and existence on full-budget witness. No production changes or weakened gate. Targeted retry workflow committed at 8c83d59a; full 1265-case four-arm matrix required. All three artifacts added to plan (117), preservation pending. IR063 remains unqualified overall; no performance or compatibility claims.
