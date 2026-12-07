@@ -22,7 +22,7 @@ def main(suite):
     elif suite=="044":
         base.FUNCTIONS=mod.ROOTS|mod.EXTRA;base.fixture=mod.fixture
     elif suite=="045":
-        base.FUNCTIONS=mod.ROOTS|mod.EXTRA;base.fixture=mod.ORIGINAL_FIXTURE
+        base.FUNCTIONS=mod.ROOTS|mod.EXTRA|{"ir019_ir064_store_callback":["execute store result score #result fc_ir run data get storage fc_ir:ir045 value 1"]};base.fixture=mod.ORIGINAL_FIXTURE
     elif suite=="047":base.FUNCTIONS=mod.ROOTS
     else:base.FUNCTIONS=mod.ROOTS|mod.CHILDREN
     result={"status":"started","suite":suite,"arms":[],"production_promotion":False}
@@ -38,11 +38,12 @@ def main(suite):
                 "FC_TYPED_IR_STAGE_TERMINALS":str(active).lower(),
                 "FC_TYPED_IR_CONSOLIDATED_BOUNDARIES":str(active).lower(),
                 "FC_TYPED_IR_DIRECT_FUNCTION":str(suite=="047").lower(),
+                "FC_IR064_STORE_HARNESS":str(suite=="045").lower(),
                 **({"FC_TYPED_IR_DIRECT_FUNCTION_HARNESS":"true",
                     "FC_TYPED_IR_DIRECT_FUNCTION_TOGGLE":"true"} if suite=="047" else {}),
             }
             try:
-                row=mod.run(mode) if suite=="047" else mod.run(mode,migration=active)
+                row=mod.run(mode) if suite=="047" else mod.run(mode,migration=active,**({"extra_callback":True} if suite=="045" else {}))
             finally:
                 # Preserve raw logs and partial states before the repeated
                 # bytecode mode uses the same historical filename.
