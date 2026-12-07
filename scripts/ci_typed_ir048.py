@@ -186,6 +186,7 @@ def run(mode, migration=False):
                     r["layouts"][name]=ledger
                 d=metrics()
                 r["counts"]=d
+                r["diagnostics"]=client.command("functioncompiler ir008")
                 if enabled:
                     for k in KEYS:
                         if k!="ir048_errors": assert d[k]>0,(k,d)
