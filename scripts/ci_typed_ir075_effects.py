@@ -85,6 +85,9 @@ def delta(a,b):return {k:b[k]-a[k] for k in a}
 def setup(c):
     previous.setup(c)
     c.command("gamerule minecraft:do_mob_spawning false")
+    # Prevent sunlight damage during the actual 200-tick expiry witness.
+    c.command("setblock 8 68 2 minecraft:stone")
+    assert "stone" in c.command("execute if block 8 68 2 minecraft:stone") or "Test passed" in c.command("execute if block 8 68 2 minecraft:stone")
     # No AI, no gravity and persistence isolate actual native effect state.
     for i,mob,x in ((1,"pig",2),(2,"pig",5),(3,"zombie",8)):
         c.command(f'summon minecraft:{mob} {x} 65 2 {{NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["fc075_fixture","fc075_{i}","fc075_mixed"]}}')
