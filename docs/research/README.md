@@ -70,4 +70,4 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 
 [IR-067 — General return and control-transfer lowering](compiler-typed-ir-067.md) extends the shared compositional execution plan with native-backed return value, failure and return-run continuation boundaries; accepted in scoped native/publisher qualification.
 
-[IR-068 — Standalone typed terminal execution](compiler-typed-ir-068.md) admits validated singleton islands through native deferred typed score terminals without relaxing region or direct scheduler contracts; qualification pending.
+[IR-068 — Standalone typed terminal execution](compiler-typed-ir-068.md) admits validated singleton islands through native deferred typed score terminals without relaxing region or direct scheduler contracts; accepted in scoped native, reentrant and publisher qualification.
