@@ -17,6 +17,7 @@
     "CommandContextAccessor",
     "ContextChainAccessor",
     "ScoreboardCommandAccessor",
+    "TagCommandAccessor",
     "EntityDataAccessorAccessor",
     "FunctionCommandMacroProviderAccessor",
     "FunctionCommandInvoker",
