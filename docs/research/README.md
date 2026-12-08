@@ -84,4 +84,4 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 
 [IR-074 — Typed scheduling terminals](compiler-typed-ir-074.md) binds native scheduling operands, preserves timer queue and callback semantics, and fixes wrapped macro rejection; accepted in scoped native, reentrant, inherited and pinned publisher qualification; no CPU claim.
 
-[IR-075 — Typed effect terminals](compiler-typed-ir-075.md) prebinds effect operands with live native selection and singleton feedback; corrected semantic and unexposed publisher gates passed, exposed publisher qualification pending.
+[IR-075 — Typed effect terminals](compiler-typed-ir-075.md) prebinds effect operands with live native selection and singleton feedback; accepted in scoped native, reentrant, inherited and pinned publisher qualification; no CPU claim.
