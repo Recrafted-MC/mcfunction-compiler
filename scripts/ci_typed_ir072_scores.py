@@ -93,7 +93,9 @@ def reset(c,name,n=3,gate=1):
     c.command("scoreboard players set #temp fc_test 12")
     c.command("scoreboard players set #temp fc_other 41")
     c.command("scoreboard players set $offset fc_test 10")
-    if name=="divide_partial":c.command("scoreboard players set @e[tag=fc061_2] fc_test 0")
+    if name=="divide_partial":
+        c.command("scoreboard players set @e[tag=fc061_1] fc_test 2")
+        c.command("scoreboard players set @e[tag=fc061_2] fc_test 0")
     if name=="enable_again":c.command("scoreboard players enable #temp fc_trigger")
     if name=="enable_mixed":c.command(f"scoreboard players enable {ONE} fc_trigger")
 def snap(c,name):
@@ -139,6 +141,7 @@ def run(arm):
                 "multi_add":{"entity1":6,"entity2":7,"entity3":8,"#result":21},
                 "multi_remove":{"entity1":-1,"entity2":0,"entity3":1,"#result":0},
                 "multi_op":{"#temp":18,"#result":18},
+                "divide_partial":{"#temp":6,"#result":0,"#success":0,"#after":1},
                 "reset":{"#temp":None,"#result":1,"other":41},
                 "reset_missing":{"#absent":None,"#result":1},
                 "reset_all":{"#temp":None,"other":None,"#result":1},
