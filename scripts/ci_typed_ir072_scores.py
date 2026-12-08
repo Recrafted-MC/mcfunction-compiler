@@ -175,14 +175,14 @@ def run(arm):
         scenarios += [(name,n,g,65536,65536,False) for name in ("guard","fanout","nested") for n,g in ((0,1),(1,1),(3,0))]
         scenarios += [(name,3,1,65536,l,False) for name in ("fanout","guard","nested") for l in (1,2,3,4)]
         scenarios += [(name,3,1,q,65536,True) for name in ("dollar_set","reset","enable_mixed") for q in (4,12,65536)]
-        for name,n,g,q,l,callback in scenarios:
+        for name,n,g,q,fork_limit,callback in scenarios:
             reset(c,name,n,g)
             c.command(f"gamerule minecraft:max_command_sequence_length {q}")
-            c.command(f"gamerule minecraft:max_command_forks {l}")
+            c.command(f"gamerule minecraft:max_command_forks {fork_limit}")
             invoke(c,name,callback)
             c.command("gamerule minecraft:max_command_sequence_length 65536")
             c.command("gamerule minecraft:max_command_forks 65536")
-            r["cases"][f"{name}/{n}/{g}/{q}/{l}/{callback}"]=snap(c,name)
+            r["cases"][f"{name}/{n}/{g}/{q}/{fork_limit}/{callback}"]=snap(c,name)
         reset(c,"reset")
         before=metrics(c) if arm!="native" else None
         assert "trace" in c.command("debug function fc_ir:ir072_reset").lower()
