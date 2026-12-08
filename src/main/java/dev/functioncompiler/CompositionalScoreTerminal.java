@@ -23,31 +23,37 @@ final class CompositionalScoreTerminal implements Command<CommandSourceStack> {
     private final TypedIROptimizer.Step step;
     private final TypedIRPreparedSteps.Prepared prepared;
     private final CommandContext<CommandSourceStack> original;
+    private final boolean standalone;
 
     private CompositionalScoreTerminal(TypedScoreIR.Instruction instruction,
-                                       CommandContext<CommandSourceStack> original) {
+                                       CommandContext<CommandSourceStack> original, boolean standalone) {
         if (!(instruction instanceof TypedScoreIR.Mutation || instruction instanceof TypedScoreIR.Binary))
             throw new IllegalArgumentException("not an ordinary score terminal");
         this.step=TypedIROptimizer.classify(instruction);
         this.prepared=TypedIRPreparedSteps.prepare(instruction);
         this.original=original;
+        this.standalone=standalone;
     }
 
     record Lowered(CommandContext<CommandSourceStack> context, TypedScoreIR.Effects effects) {}
-    @SuppressWarnings("unchecked")
     static Lowered lower(ParsedCommandPlan plan, Identifier owner) {
+        return lower(plan,owner,false);
+    }
+    @SuppressWarnings("unchecked")
+    static Lowered lower(ParsedCommandPlan plan, Identifier owner, boolean standalone) {
         if (!ENABLED) return null;
         var instruction=ScoreAddPrototype.lowerCompositionalTerminal(plan,owner);
         if (instruction==null) return null;
         var copy=plan.detachedTerminal();
         ((CommandContextAccessor<CommandSourceStack>) (Object) copy).functionCompiler$setCommand(
-                new CompositionalScoreTerminal(instruction,plan.terminal()));
+                new CompositionalScoreTerminal(instruction,plan.terminal(),standalone));
         if (DIAGNOSTICS) LOWERED.increment();
         return new Lowered(copy,instruction.effects());
     }
 
     private int fallback(CommandSourceStack source) throws CommandSyntaxException {
         if (DIAGNOSTICS) FALLBACK.increment();
+        if (standalone) StandaloneScoreTerminal.leafFallback();
         // Native ExecuteCommand has already charged this terminal. Invoke
         // ONLY its untouched callback with the live transformed source.
         return original.getCommand().run(original.copyFor(source));
@@ -55,6 +61,7 @@ final class CompositionalScoreTerminal implements Command<CommandSourceStack> {
 
     @Override public int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         if (DIAGNOSTICS) ENTERED.increment();
+        if (standalone) StandaloneScoreTerminal.leafEntered();
         var source=context.getSource();
         var board=source.getServer().getScoreboard();
         ScoreHolder target=prepared.targetSelf()?source.getEntity():prepared.targetHolder();
@@ -71,6 +78,7 @@ final class CompositionalScoreTerminal implements Command<CommandSourceStack> {
             if (source.callback()!=net.minecraft.commands.CommandResultCallback.EMPTY) CALLBACK.increment();
             if (binary && prepared.operandSharesTargetObjective()) ALIASES.increment();
         }
+        if (standalone) StandaloneScoreTerminal.leafDirect(binary);
         // No fallback after row creation: writes/listeners and failure effects
         // are observable. Resolve anew for every queued source invocation.
         ScoreAccess score=board.getOrCreatePlayerScore(target,objective);
@@ -87,6 +95,7 @@ final class CompositionalScoreTerminal implements Command<CommandSourceStack> {
             return TypedScoreIRRuntime.sendFeedback(prepared,source,target,objective,updated);
         } catch (CommandSyntaxException error) {
             if (DIAGNOSTICS) ERRORS.increment();
+            if (standalone) StandaloneScoreTerminal.leafError();
             // Native runExecutable/ExecuteCommand owns error/failure callback,
             // including the cumulative fork bit. Never retry the mutation.
             throw error;
