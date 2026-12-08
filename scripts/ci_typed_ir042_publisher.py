@@ -100,7 +100,7 @@ def options(_):
         "FC_TYPED_IR_COST_POLICY":"",
     }
 
-def event(client,thread=None,label="event",census=False,allocation=None):
+def event(client,thread=None,label="event",census=False,allocation=None,recording=None):
     oracle.configure_stable_original_scene(client)
     # All samples must start from the verified full stone scene and no active job.
     prior=oracle.observe(client,label+"-before",include_slices=False)
@@ -108,6 +108,9 @@ def event(client,thread=None,label="event",census=False,allocation=None):
         raise AssertionError("event starting state not clean: "+repr(prior))
     if census and "FC_EXEC started" not in client.command("functioncompiler exec-census-start"):
         raise AssertionError("census start refused")
+    if recording is not None:
+        assert thread and not census and allocation is None
+        recording.start(thread[0])
     env0=snapshot_jvm_environment(thread[0]) if thread else None
     throttle0=cgroup_throttle_count() if thread else None
     tick0=score(client,"#tick_id","erb.cfg")
@@ -128,6 +131,7 @@ def event(client,thread=None,label="event",census=False,allocation=None):
     end=oracle.until(client,tick0+TICKS,time.monotonic()+105)
     after=read_thread_schedstat(*thread) if thread else None
     wall=time.monotonic_ns()-wall0
+    profile_result=recording.finish() if recording is not None else None
     allocation_result=allocation.finish() if allocation is not None else None
     env1=snapshot_jvm_environment(thread[0]) if thread else None
     throttle1=cgroup_throttle_count() if thread else None
@@ -141,6 +145,8 @@ def event(client,thread=None,label="event",census=False,allocation=None):
         raise AssertionError("original event did not complete and restore: "+repr(state))
     result={"ticks":end-tick0,"max_sampled_capture":peak,"capture_polls":polls,
             "state":normalized(state),"wall_ns":wall}
+    if profile_result is not None:
+        result["profile"]=profile_result
     if allocation_result is not None:
         result["allocation"]=allocation_result
     if thread:

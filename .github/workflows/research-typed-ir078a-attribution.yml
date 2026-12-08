@@ -1,0 +1,46 @@
+name: IR-078A publisher execution and resource attribution
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir078a-attribution.yml']
+permissions:
+  contents: read
+jobs:
+  attribution:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        pack: [blastback, veinminer, spawn-animations]
+        metric: [profile-cpu, profile-allocation, census]
+    env:
+      ORG_GRADLE_PROJECT_fcIntegrationFixtures: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Static tests and production build
+        run: |
+          python3 -m py_compile scripts/ci_typed_ir078a*.py scripts/run_veinminer_profile.py scripts/ci_typed_ir042_publisher.py
+          python3 -m unittest discover -s tests -p test_ir078a_profile.py -v
+          python3 -m unittest discover -s tests -p test_typed_ir077.py -v
+          ./gradlew --no-daemon clean build
+          python3 scripts/check_compiler_jar.py production
+      - name: Attribution diagnostic
+        run: python3 -u scripts/ci_typed_ir078a.py ${{ matrix.pack }} ${{ matrix.metric }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078a-${{ matrix.pack }}-${{ matrix.metric }}
+          path: build/reports/
+          retention-days: 30
+          if-no-files-found: warn

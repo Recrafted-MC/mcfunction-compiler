@@ -397,6 +397,7 @@ def main() -> int:
     ir065_output = Path(os.environ["FC_IR065_OUTPUT"]) if ir065_arm else None
     ir077_arm = os.environ.get("FC_IR077_RUN_ARM")
     ir077_probe = None
+    ir078_recording = None
     if ir077_arm:
         assert not ir065_arm and args.stack == "fabric" and args.compiler_mode == "off" and args.no_spark and args.capture_server_thread_cpu
         ir065_output = Path(os.environ["FC_IR077_OUTPUT"])
@@ -799,6 +800,13 @@ def main() -> int:
             ir077_probe.start(event_thread[0])
             event_cpu_before = read_thread_schedstat(*event_thread)
             event_throttle_before = cgroup_throttle_count()
+        if ir077_arm and os.environ["FC_IR077_METRIC"] in ("profile-cpu", "profile-allocation"):
+            from ci_typed_ir078a_profile import Recording
+            assert event_thread is not None
+            ir078_recording = Recording(ir065_output, os.environ["FC_IR077_METRIC"])
+            ir078_recording.start(event_thread[0])
+            event_cpu_before = read_thread_schedstat(*event_thread)
+            event_throttle_before = cgroup_throttle_count()
         # Set the irreversible intervention boundary before attempting the
         # first mining packet. Any failure from here is never retryable.
         mining_started = True
@@ -853,6 +861,7 @@ def main() -> int:
             event_cpu["work_expected"]=expected_work
             event_cpu["cpu_ns_per_affected_block"]=(
                 event_cpu["server_thread_cpu_running_ns"]/expected_work)
+        ir078_profile = ir078_recording.finish() if ir078_recording else None
         ir077_allocation = ir077_probe.finish() if ir077_probe else None
         if jfr_started:
             assert jfr_pid is not None and jfr_path is not None
@@ -1078,6 +1087,7 @@ def main() -> int:
             "benchmark": "PERF-011",
             "ir065_arm": ir065_arm, "ir065_before": ir065_before, "ir065_after": ir065_after,
             "ir077_arm": ir077_arm, "ir077_allocation": ir077_allocation,
+            "ir078_profile": ir078_profile,
             "datapack": "Vein Miner 5.3.0 (26.3)",
             "datapack_sha256": sha256(PACK),
             "minecraft": "26.3 official server" if args.stack == "vanilla" else "26.3 Fabric Loom development server",
@@ -1111,7 +1121,7 @@ def main() -> int:
             "callback_metrics_forced_wrapper": (
                 callback_metrics_enabled and not compiler_enabled
             ),
-            "diagnostic_only": bool(diagnostics) or capture_jfr_cpu,
+            "diagnostic_only": bool(diagnostics) or capture_jfr_cpu or ir078_recording is not None,
             "compiler_status_before": compiler_status_before,
             "compiler_status_after": compiler_status_after,
             "command_callback_metrics": command_callback_metrics,
@@ -1315,6 +1325,8 @@ def main() -> int:
         print(json.dumps({"output": str(output), "results": result}, indent=2))
         return 0
     finally:
+        if ir078_recording is not None:
+            ir078_recording.close()
         if ir077_probe is not None:
             ir077_probe.close()
         if jfr_started and jfr_pid is not None and jfr_path is not None:

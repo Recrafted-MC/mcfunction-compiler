@@ -1,6 +1,6 @@
 # IR-077 — Publisher CPU and allocation qualification
 
-**Status:** completed investigation; performance qualification not established, archive pending. Starting revision `e4281db050a105f5d47755674aeb5fbc92dadaed` after accepted IR076, 254 previously archived artifacts reported. No production runtime changes, default changes, or main merge.
+**Status:** closed investigation; performance qualification not established. All 19 originals archived and verified in run 48135192270 (273/273 cumulative). Starting revision `e4281db050a105f5d47755674aeb5fbc92dadaed` after accepted IR076, 254 previously archived artifacts reported. No production runtime changes, default changes, or main merge.
 
 Three arms: native Fabric with all research and selective-macro flags disabled; cumulative IR075; same plus teleport terminals (IR076). Reuse the exact IR065 consolidated namespace and IR076 publisher pins; turn off census, compiler diagnostics, tracing, callback metrics, Spark, and legacy prototypes during measured events. The previous IR076 instrumented exposure gates are separate evidence, not timings. Production JAR audit; Loom development server as in earlier publisher runs, not a packaged production-server comparison.
 
