@@ -133,7 +133,7 @@ def witness(name,state):
     if name=="seconds":contains(e,"duration: 40");result(1,1)
     if name=="amp":contains(e,"amplifier: 3","duration: 40");result(1,1)
     if name.startswith("infinite"):contains(e,"duration: -1");result(1,1)
-    if name=="max_amp":contains(e,"amplifier: 255");result(1,1)
+    if name=="max_amp":contains(e,"amplifier: -1b");result(1,1) # unsigned 255 serialized as signed NBT byte
     if name=="max_duration":contains(e,"duration: 20000000");result(1,1)
     if name=="instant_default":contains(e,"instant_health","duration: 1");result(1,1)
     if name=="instant_explicit":contains(e,"instant_health","duration: 3");result(1,1)
