@@ -1,6 +1,6 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "d13bc9a450ea6a23c88c88a64162ceaf346cfc5e",
+  "checkpoint": "88e50027f62bd822f321206ca9c3e92f67561303",
   "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts",
   "artifacts": [
     {
@@ -1945,6 +1945,78 @@
       "name": "ir075-publisher-veinminer",
       "size": 272863,
       "digest": "sha256:86a838f1fefb7824e7900549c221ae102714639fd6cb30f1464277d85ac35260",
+      "expired": false
+    },
+    {
+      "run": 48104602106,
+      "id": 16187733101,
+      "name": "ir076-targetive-target-contract",
+      "size": 285444,
+      "digest": "sha256:f0f81e586a72e18603ea7d29e1ea8609576cc83c3d6f979466d13c182b06741c",
+      "expired": false
+    },
+    {
+      "run": 48105138601,
+      "id": 16188186240,
+      "name": "ir076-effective-teleport-contract",
+      "size": 203430,
+      "digest": "sha256:b4e8b89129784c05378455a99d2051d4a18a1821b04b1c4c6cab22d0051183b8",
+      "expired": false
+    },
+    {
+      "run": 48106798487,
+      "id": 16190030707,
+      "name": "ir076-ir075-regression",
+      "size": 144607,
+      "digest": "sha256:c64140eac7d844a30669a1b99381e5ba4bd8d399feb4de9a8102d443f3c6fa64",
+      "expired": false
+    },
+    {
+      "run": 48106798487,
+      "id": 16188601685,
+      "name": "ir076-reentrant",
+      "size": 107163,
+      "digest": "sha256:fefc9be1845529bd89a035be89d563bc2b4f6ccc7a8d96211f51309423a6ca92",
+      "expired": false
+    },
+    {
+      "run": 48106798487,
+      "id": 16188372191,
+      "name": "ir076-native",
+      "size": 86285,
+      "digest": "sha256:0b0fc15ad658babaae8b322a4ab1b1b86b90552f7a7213b638277537c5226815",
+      "expired": false
+    },
+    {
+      "run": 48107271159,
+      "id": 16188484247,
+      "name": "ir076-native",
+      "size": 143316,
+      "digest": "sha256:71bdcd9e0809af8f39fe2cf584fdfe19c3d9373945f90b5a66c78fabac41a29a",
+      "expired": false
+    },
+    {
+      "run": 48107271159,
+      "id": 16188412492,
+      "name": "ir076-publisher-veinminer",
+      "size": 273241,
+      "digest": "sha256:ecc5b0531b299933b66e7a6502e177ca7fbad245103b32861b75482d80d8b3b7",
+      "expired": false
+    },
+    {
+      "run": 48107271159,
+      "id": 16188143108,
+      "name": "ir076-reentrant",
+      "size": 107195,
+      "digest": "sha256:b5b750c5f7e711df5f7960f43bc7ccb653216fb9413040b78949dfb018c99c9b",
+      "expired": false
+    },
+    {
+      "run": 48107271159,
+      "id": 16187729267,
+      "name": "ir076-ir075-regression",
+      "size": 144547,
+      "digest": "sha256:c9eb22e7edc4020042dc6fb08276f193fd322295aff307a1f9002f1d770450cf",
       "expired": false
     }
   ]
