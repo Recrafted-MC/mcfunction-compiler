@@ -231,6 +231,9 @@ def start(mode: str):
         shutil.rmtree(work)
     work.mkdir(parents=True)
     fixture(work)
+    if os.environ.get("FC_IR078C0A_FIXTURE_STACK"):
+        from ci_typed_ir078c0 import install_stack
+        install_stack(work,os.environ["FC_IR078C0A_FIXTURE_STACK"])
     (work / "eula.txt").write_text("eula=true\n", encoding="utf-8")
     port, rcon_port = unused_port(), unused_port()
     password = secrets.token_hex(18)

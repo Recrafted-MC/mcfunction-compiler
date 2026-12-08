@@ -1,7 +1,7 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "1b7e84dd05f9fa2d663090f1603d53b9d90f2713",
-  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join; all thirteen IR078C0 pilot originals; all fourteen IR078C0 targeted follow-up artifacts including failed mechanism and summary",
+  "checkpoint": "524dc1214831a83d67ea95236095e74be15bfb30",
+  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join; all thirteen IR078C0 pilot originals; all fourteen IR078C0 targeted follow-up artifacts including failed mechanism and summary; three initial C0A fixture/summary artifacts",
   "artifacts": [
     {
       "run": 45306171166,
@@ -2609,6 +2609,30 @@
       "name": "ir078c0-followup-veinminer-cpu-2",
       "size": 162031,
       "digest": "sha256:53a7c6374892339f34908748db20339c869e40b530166de22e5fb04f38b71227",
+      "expired": false
+    },
+    {
+      "run": 48187768957,
+      "id": 16229976569,
+      "name": "ir078c0a-summary",
+      "size": 354,
+      "digest": "sha256:0b1f4744528d217ce91485e022dd3d8ad416c8e1faf07b08fdef74cc4c362481",
+      "expired": false
+    },
+    {
+      "run": 48187768957,
+      "id": 16229029718,
+      "name": "ir078c0a-parity-lb113",
+      "size": 86209,
+      "digest": "sha256:34cc514c7921fb909d34c5e041327abb4989cd513df89c3c094d07aa0bb2285f",
+      "expired": false
+    },
+    {
+      "run": 48187768957,
+      "id": 16228574837,
+      "name": "ir078c0a-parity-lithium",
+      "size": 97532,
+      "digest": "sha256:4817cccc1a459adb02a172f28bd9cba3cbd74efb65d5bc3205d0985879bbe72d",
       "expired": false
     }
   ]

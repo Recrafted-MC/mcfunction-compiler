@@ -1,4 +1,4 @@
-name: IR-078C0A Bellows-compatible data lowering
+name: IR-078C0A Bellows-compatible data lowering (corrected fixture)
 on:
   workflow_dispatch:
   push:

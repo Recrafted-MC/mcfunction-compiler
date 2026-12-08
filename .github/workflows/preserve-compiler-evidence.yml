@@ -38,3 +38,5 @@ jobs:
         with:
           name: compiler-durable-archive-manifest
           path: evidence/compiler/manifest.json
+
+# Archive initial C0A qualification attempt, including failed fixture setup.
