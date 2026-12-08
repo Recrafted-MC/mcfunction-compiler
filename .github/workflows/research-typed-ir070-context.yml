@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
 jobs:
+  # Corrected centered-coordinate oracle.
   differential:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
