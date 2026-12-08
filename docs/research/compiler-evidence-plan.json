@@ -1,6 +1,6 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "f068a921e29f1ae7d695d137a985d1df3c5f9f5f",
+  "checkpoint": "36eb1f17803c440b482387a8c8f487f4bf7a1579",
   "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts",
   "artifacts": [
     {
@@ -1817,6 +1817,54 @@
       "name": "ir074-publisher-spawn-animations",
       "size": 488497,
       "digest": "sha256:d9dcd25c28ea37402862db4458a2a3ca0eabf0211b6f9223a8cf6823fd92d865",
+      "expired": false
+    },
+    {
+      "run": 48094637489,
+      "id": 16184190127,
+      "name": "ir075-effective-effect-contract",
+      "size": 203360,
+      "digest": "sha256:4d3ebd887ac1ab8b1bc3398d359fb56a2e1def8094e88bf900d40b8badab1126",
+      "expired": false
+    },
+    {
+      "run": 48095945869,
+      "id": 16184591630,
+      "name": "ir075-ir074-regression",
+      "size": 182715,
+      "digest": "sha256:53900a1d1133ed6fb963d38fd2ccb52004f87f6c871692b94881cedb2f0c9bdc",
+      "expired": false
+    },
+    {
+      "run": 48095945869,
+      "id": 16182803818,
+      "name": "ir075-native",
+      "size": 85864,
+      "digest": "sha256:d3aeffbd26f0e2a4568652bab2167409a0451a257d5529d390404dece41b3251",
+      "expired": false
+    },
+    {
+      "run": 48095945869,
+      "id": 16181988832,
+      "name": "ir075-reentrant",
+      "size": 105477,
+      "digest": "sha256:dcf2f4fe4ad6a7f347167d66ace176c4359f7ca440aa94f4075f6e8c96bf2218",
+      "expired": false
+    },
+    {
+      "run": 48096323749,
+      "id": 16184366228,
+      "name": "ir075-reentrant",
+      "size": 105476,
+      "digest": "sha256:687598bafd7dbb77cc514ce5446abb4e921365a77d59aaa72eb5684709913b17",
+      "expired": false
+    },
+    {
+      "run": 48096323749,
+      "id": 16184360654,
+      "name": "ir075-native",
+      "size": 87679,
+      "digest": "sha256:99a3e6eeef160d505da53e3abea1c5b763fb5f0e5114f1d8d486f9fb8102ad51",
       "expired": false
     }
   ]
