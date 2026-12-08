@@ -64,6 +64,7 @@ final class ContextTransferStages {
         ExecuteCommand<CommandSourceStack> ordinary=null;
         TypedScoreIR.Effects effects=null;
         TagMutationTerminal.Kind tagMutation=null;
+        GeneralScoreTerminal.Kind generalScore=null;
         GeneralFunctionDispatch.Call dispatch=null;
         if(callback instanceof CustomCommandExecutor<?> executor) {
             if(callback.getClass().getNestHost()!=net.minecraft.server.commands.FunctionCommand.class)return null;
@@ -75,6 +76,10 @@ final class ContextTransferStages {
                     || !callback.getClass().getNestHost().getName().startsWith("net.minecraft.server.commands."))return null;
             var leaf=CompositionalScoreTerminal.lower(plan,owner);
             if(leaf!=null){terminal=leaf.context();effects=leaf.effects();}
+            if(leaf==null){
+                var generalLeaf=GeneralScoreTerminal.lower(plan,owner);
+                if(generalLeaf!=null){terminal=generalLeaf.context();generalScore=generalLeaf.kind();}
+            }
             var tag=TagMutationTerminal.lower(plan,owner);
             if(tag!=null){terminal=tag.context();tagMutation=tag.kind();}
             ordinary=new ExecuteCommand<>(plan.input(),mods,terminal);
@@ -85,7 +90,7 @@ final class ContextTransferStages {
         // invocations in IR069 as well when its descriptor is present.
         return new CompositionalCommandPlan.Plan(plan,prepared,chain,mods,ordinary,custom,
                 (int)prepared.stream().filter(s->s.typed()!=null).count(),effects,null,false,null,false,
-                dispatch,new Shape(summons,nested),tagMutation);
+                dispatch,new Shape(summons,nested),tagMutation,generalScore);
     }
     static void entered(){if(DIAGNOSTICS)ENTERED.increment();}
     static void fallback(){if(DIAGNOSTICS)FALLBACKS.increment();}
