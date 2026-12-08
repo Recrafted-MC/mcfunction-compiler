@@ -34,7 +34,7 @@ def run(pack,arm,ns,out,flags):
     port,rcon_port=unused_port(),unused_port()
     pw=secrets.token_hex(16)
     (work/"server.properties").write_text("\n".join([
-        "online-mode=false","enable-rcon=true","broadcast-rcon-to-ops=false",
+        "online-mode=false","white-list=false","enable-rcon=true","broadcast-rcon-to-ops=false",
         "level-name=world","level-seed=264010","pause-when-empty-seconds=-1",
         "view-distance=4","simulation-distance=4","max-tick-time=-1","max-players=6",
         f"server-port={port}",f"rcon.port={rcon_port}",f"rcon.password={pw}"])+"\n")
