@@ -1,6 +1,6 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "87c70f86916607f2f06f66dcaab2a515b69b2718",
+  "checkpoint": "35efa5a40335627c7e463a97bb5aa0453767c884",
   "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts",
   "artifacts": [
     {
@@ -1481,6 +1481,54 @@
       "name": "ir071-reentrant",
       "size": 104554,
       "digest": "sha256:29bc77726269c54b31fa434c004171e9aa0fe74d902ae5e9068d71e679a2946b",
+      "expired": false
+    },
+    {
+      "run": 48001494165,
+      "id": 16142020435,
+      "name": "ir071-ir070-regression",
+      "size": 132989,
+      "digest": "sha256:8feacfd006756a321c7e9658a0af6276d6c9f8bd62b964a335b2d5cec4e06a5b",
+      "expired": false
+    },
+    {
+      "run": 48001494165,
+      "id": 16141701369,
+      "name": "ir071-reentrant",
+      "size": 104549,
+      "digest": "sha256:843583970b8ea015b639318b437eeac3e0cb14a1c606484384fb545907a92a1e",
+      "expired": false
+    },
+    {
+      "run": 48001494165,
+      "id": 16141434057,
+      "name": "ir071-publisher-spawn-animations",
+      "size": 115058,
+      "digest": "sha256:98dbbc580fbb1317b4e47d00b659a87e8cce9c57b20417e8f3126374c9ea433a",
+      "expired": false
+    },
+    {
+      "run": 48001494165,
+      "id": 16141092485,
+      "name": "ir071-publisher-veinminer",
+      "size": 268380,
+      "digest": "sha256:96ba0c5e9bfafe88a5cb16ad39f7c66e496bf7f87cba77244ee53ca183646d63",
+      "expired": false
+    },
+    {
+      "run": 48001494165,
+      "id": 16140908425,
+      "name": "ir071-native",
+      "size": 131858,
+      "digest": "sha256:2697f0c2ebd67078171a58e2476e0a544849658b7a3c29e7c0ebb69bb98779c3",
+      "expired": false
+    },
+    {
+      "run": 48001494165,
+      "id": 16140763476,
+      "name": "ir071-publisher-blastback",
+      "size": 6964485,
+      "digest": "sha256:8a5da5c764f91fe4d3653960e9e065653ce7919a5e01276f94380464c406a21e",
       "expired": false
     }
   ]
