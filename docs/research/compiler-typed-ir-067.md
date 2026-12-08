@@ -43,3 +43,16 @@ Blastback paired control/transfer passed the identical frozen restoration state,
 Initial Spawn Animations pair retained all 24 actors for 240 ticks, four connected players and exactly 60 active ticks per actor in both arms; 23/24 full records equal. Actor fc066_a18 shifted first/last/completion from 4/63/64 to 5/64/65. Original exact-record gate failed. Artifact 16125533789 SHA256 e1205cbc6fce5c942d9b46325db1093ffb110992749ba4dc7ac76f96953c8a20 verified and retained. Not established as a compiler defect or noise. The original IR065 census did not report executed return terminals in Spawn Animations; that does not prove non-exposure in this new fixed fixture.
 
 Targeted repeat diagnostic preregistered at b1ec38f/26a2a7e: 6 fresh JVM arms (native/control/transfer/transfer/control/native). Capture actual IR067 cumulative admission/entry/transfer counters immediately before/after actor observation, preserving original fixture and publisher bytes. Require exact actor identity, retention, active duration and completion relationship, first activation inside pooled native/control timing envelope, and zero actual IR067 admission and execution in both enabled arms to disposition as unexposed lifecycle qualification. Report full exact-record parity and control repeatability separately; do not retroactively mark original pair successful. Any observed new transfer exposure or timing outside control envelope invalidates this diagnostic. No production change; additional diagnostic snapshot is optional and does not alter historical harness defaults.
+
+### Residual exposure after return extension
+
+Independent resummation of the accepted per-site rows:
+
+| Publisher | Native residual | Typed singleton (S) | Other native (V) |
+|---|---:|---:|---:|
+| Blastback | 108547 | 47282 | 61265 |
+| Vein Miner | 7029 | 1817 | 5212 |
+
+Singletons are 43.56% and 25.85% of the residuals. Blastback only 650 non-singleton scoreboard native entries remain, while Vein Miner has 86. This supports the IR066 second priority as a subsequent standalone score terminal study (do not weaken direct scheduler or region length contracts). Remaining native function entries are 19115 and 3465, including unsupported argument and context forms. New lowering opportunities require separate effect/CPU/semantic validation; no performance promise.
+
+The original main campaign 47967281070 concluded failure solely on the exact-record Spawn Animations comparison; 9/10 jobs passed. Ten original artifacts registered in evidence plan (149 total including 139 already archived). [Repeatability/exposure campaign 47968252514](https://github.com/Recrafted-MC/mcfunction-compiler/actions/runs/47968252514) running at this observation; manual-only trigger restored. No optimizer modifications after the tested source revision. Scope: native ReturnCommand nest-host name and parsed shape in the supported Minecraft/Fabric loader configuration; no general mod-transformed callback attestation.
