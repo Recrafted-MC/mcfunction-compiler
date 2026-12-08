@@ -149,11 +149,11 @@ def run(arm):
         assert "fixture_build=false" in c.command("functioncompiler status")
         setup(c)
         for name in ROOTS:
+            if name=="reload":continue # run after isolated pre-reload census
             start=reset(c)
             before=metrics(c) if arm!="native" else None
             invoke(c,name)
             immediate=snap(c,start)
-            if name=="reload":reload_case(c,start)
             frames=[]
             for _ in range(4):
                 step(c);frames.append(snap(c,start))
@@ -228,6 +228,29 @@ def run(arm):
             else:assert not any(m.values()),m
             assert stat(c.command("functioncompiler ir008"),"direct_function_executed")==0
         step(c,4);assert prior.score(c,"#fires")==1
+        # The existing census parser has one source-generation semantics.
+        # Preserve the complete pre-reload log, then run a real reload test.
+        l.flush()
+        census_log=OUT/(arm+".pre-reload.log")
+        census_log.write_text((OUT/"native.server.log").read_text(errors="replace"))
+        start=reset(c)
+        before=metrics(c) if arm!="native" else None
+        invoke(c,"reload")
+        immediate=snap(c,start)
+        if arm!="native":
+            r["layouts"]["reload"]=c.command("functioncompiler coverage fc_ir:ir074_reload 0")
+            m=delta(before,metrics(c));r["witnesses"]["reload"]=m
+            if active(arm):
+                assert "outcome=COMPOSITIONAL_PLAN" in r["layouts"]["reload"] and "schedule_terminal=-" not in r["layouts"]["reload"],r["layouts"]["reload"]
+                assert m["submitted"]==2 and m["ids"]==m["tags"]==1,m
+                conservation(m)
+            else:assert not any(m.values()),m
+        reload_case(c,start)
+        frames=[]
+        for _ in range(4):step(c);frames.append(snap(c,start))
+        assert immediate["fires"]==0 and frames[-1]["#order"]==2003 and frames[-1]["fires"]==1,(immediate,frames)
+        r["cases"]["reload/full"]={"immediate":immediate,"frames":frames}
+        if arm!="native":r["metrics"]=metrics(c);conservation(r["metrics"])
         r["status"]="accepted"
     except BaseException as e:
         r.update(status="invalid",error=repr(e));raise
@@ -236,7 +259,7 @@ def run(arm):
         dest=OUT/(arm+".server.log" if arm!="native" else "reference-native.server.log")
         (OUT/"native.server.log").replace(dest)
         (OUT/(arm+".json")).write_text(json.dumps(r,indent=2)+"\n")
-    census=parse(dest.read_text(errors="replace"),"fc_ir");d=census["summary"]["dynamic"]
+    census=parse(census_log.read_text(errors="replace"),"fc_ir");d=census["summary"]["dynamic"]
     assert d["visits"]==2 and d["native_ambiguous"]==0,(arm,d)
     if active(arm):
         assert d["boundary"]==2 and d["native"]==0 and census["runtime_deltas"]["ir074_submitted"]==1,(d,census["runtime_deltas"])
