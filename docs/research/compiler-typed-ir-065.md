@@ -1,6 +1,6 @@
 # IR-065 — Pinned publisher coverage census
 
-**Status:** Implemented; qualification pending. Research branch work/compiler-ir048. No optimizer changes intended, no default change, no performance or production promotion. All 130 preceding evidence artifacts confirmed permanently archived.
+**Status:** Accepted within the preregistered coverage and completion-oracle scope; not CPU or full publisher-state equivalence qualification. Research branch work/compiler-ir048. No optimizer changes intended, no default change, no performance or production promotion. All 135 artifacts through IR-065 permanently archived (verified manifest from IR-066 campaign).
 
 ## Question and controls
 
@@ -19,3 +19,17 @@ Existing diagnostic counters measure executed work, not necessarily disjoint sit
 Production JAR audit and inherited static checks, exact real-server synthetic source-attempt witness first: six root entries + two expanded macro entries, x=8 in all three modes; expected active consolidated 4 region attempts, 2 compositional entries, 2 native entries, proven predicate and typed terminal/fallback. Only if witness passes, run three parallel publisher jobs, each three fresh JVM arms. Exact workload gates required, no fallback percentage reported as speedup. Compare static joined plain admission, macro position observations, dynamic logical attempt bounds, actual typed work and hot native family distribution. Separate later uninstrumented paired CPU and broader workload completion qualification. Preserve failed artifacts as well.
 
 Campaign [47948258713](https://github.com/qwasdf-1/mcfunction-compiler/actions/runs/47948258713), head 0f9ae210. Manual-only trigger restored. Qualification pending.
+
+## Qualified results (2026-12-07)
+
+Original campaign 47948258713 passed static/build and conservation witness, Blastback and Vein Miner. Spawn Animations failed before workload execution in the native arm because the test fixture omitted white-list=false. Fixture-only correction a50a9e8 and targeted retry 47952352024 (93d5af0) passed. No production change.
+
+| Publisher | Validated lowered attempts / visits | Consolidated lowered attempts / visits | Consolidated share |
+|---|---:|---:|---:|
+| Blastback | 203003 / 709590 | 455610 / 709726 | 64.1952% |
+| Vein Miner | 2179 / 28413 | 18203 / 27686 | 65.7480% |
+| Spawn Animations | 5841 / 70395 | 45202 / 51933 | 87.0391% |
+
+All three consolidated denominators exact; every loaded plain site joined to the original pinned archive. Nine arms passed the specified workload gates. Spawn Animations sampled active peaks native/validated/consolidated 18/18/12; all retained 24 actors with four connected players and four consecutive zero-active samples. Login positions differed across arms; this pilot does not establish per-actor activation, identical behavior, or fixed-tick equivalence. IR-066 strengthens the oracle and analyzes residual entries. No interpretation of raw entry differences as eliminated work or CPU reduction.
+
+IR-065 evidence IDs: 16118580167 (conservation witness), 16117432862 (Blastback), 16117632144 (Vein Miner), 16116598691 (invalid native pilot), 16120386174 (corrected Spawn Animations). All five digest/ZIP-verified and preserved on archive/compiler-evidence-ir047; campaign 47962918686 manifest 16124516498 confirms 135 archived artifacts. Original failed artifact preserved as harness-failure evidence.
