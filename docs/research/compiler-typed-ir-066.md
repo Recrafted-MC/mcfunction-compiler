@@ -1,6 +1,6 @@
 # IR-066 — Residual coverage, control flow and per-actor oracle
 
-**Status:** Offline structural/source-join qualification accepted; source-detail refinement and fixed-window actor pilot pending. No production optimizer changes. All IR-065 archives permanently preserved.
+**Status:** Accepted within residual structural/source-shape and fixed-window per-actor oracle scope. No production optimizer changes. All IR-065 archives permanently preserved.
 
 ## Inputs and controls
 
@@ -48,3 +48,21 @@ Retain IR065 per-site counts as fixed evidence; ranking is by exposure plus infe
 Original IR065 Spawn Animations reference/validated/consolidated login locations differed, and sampled peak active was 18/18/12 with total entries 70053/70395/51933. These counts do not establish correctness or speedup. IR066 new fixture uses identical terrain, four deterministic player positions, 24 distinct actor identities and 240 observed game ticks. A fixture-only tick observer tracks each actor's exact presence, duplicate observations, first/last sampled active tick and a subsequent completion tick, active tick count, final state. Publisher ZIP unchanged; census disabled; observer excluded from compiler namespace. The gate requires each actor to remain unique and present, activate and finish during the window, with all players connected. All arms recorded even if one fails; native failure means invalid baseline, not optimizer defect. Per-tick observation cannot prove sub-tick transitions, visual equivalence or deterministic animation RNG. New arena differs from IR065; no direct coverage comparison. No CPU claims.
 
 Campaign [47962918686](https://github.com/Recrafted-MC/mcfunction-compiler/actions/runs/47962918686), head 2774367: residual and preserve-ir065 passed; actor-oracle running at last observation. All 135 previous artifacts archived (manifest 16124516498 independently verified). Source-detail analyzer revision 5227ff2 and offline-only workflow a1ea4fd committed; results pending. No defaults or main changes.
+
+## Qualification closure
+
+Both campaigns 47962918686 and 47963231682 completed successfully. Source detail artifact 16124002595 and per-actor artifact 16123673854 independently SHA256/ZIP-verified.
+
+| Opaque source shape | Blastback | Vein Miner | Spawn Animations |
+|---|---:|---:|---:|
+| return run | 109583 | 624 | 0 |
+| execute summon | 5769 | 0 | 0 |
+| nested execute + execute summon | 5769 | 0 | 0 |
+| other | 0 | 468 | 25 |
+| macro input unavailable | 1 | 530 | 0 |
+
+Return-related control flow (opaque return-run + distinct custom return terminals) totals 145557 Blastback entries, 57.28% of residual and 20.51% of total consolidated attempts. Vein Miner bare custom calls break down into 3130 entity-provider calls, 105 storage-provider calls and 190 function tags. Blastback 1627 plain storage-provider calls. Spawn Animations bare scoreboard operation 732 fake += literal and 492 self -= literal; 732 literal-holder set, 524 fake reset, 174 self reset, 17 selector enable. Literal-holder identity is a source classification, not an authorization to substitute fake holders. Source classifier uses top-level token screening; it does not record callback provenance or guarantee runtime lowering.
+
+Actor oracle passed 24/24 in every arm, four connected players, exactly 240 observer ticks, all actors present uniquely for the entire window. Independent record-by-record comparison confirms **all 24 complete actor records equal across the three arms** (48 non-native comparisons, zero mismatches). Ten actors first active tick 3 / last 62 / completion 63; ten first 4 / last 63 / completion 64; four first 5 / last 64 / completion 65. All active 60 observed ticks. This strengthens completion evidence for the new fixed fixture; it does not replace the original IR065 census or establish uninstrumented CPU improvements.
+
+**Proposed IR067:** typed representation of native return/control-transfer boundaries, beginning with literal return, return fail and return-run preserving the native frame/custom executor semantics. Distinguish representable control transfer from actually optimized work; run adversarial result callback, nested frame, fanout, quota, macro, trace, error and reentrant cases before enabling any specialization. Do not flatten control transfer or change direct scheduler admission. Singleton deferred terminals and function argument-provider expansion follow separately. Source exposure is strong; performance and broader mod compatibility remain unqualified.
