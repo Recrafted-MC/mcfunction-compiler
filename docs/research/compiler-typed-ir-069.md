@@ -1,6 +1,6 @@
 # IR-069 — General function dispatch and argument-provider lowering
 
-**Status:** Implementation and corrected native/reentrant/inherited semantic qualification accepted; publisher closure pending. No performance claim, default change or merge.
+**Status:** Accepted within native differential, reentrant, inherited and pinned publisher coverage/lifecycle scope. Default off, no CPU or promotion claim. No performance claim, default change or merge.
 
 ## Scope and motivation
 
@@ -39,3 +39,22 @@ All three corrected prerequisite jobs passed, independently verified SHA256/CRC 
 Vein Miner passed both 63/63 mining oracles. Control native/region/boundary/visits=5362/1913/23625/30900; dispatch=1895/2045/28094/32034. Coverage 82.6472% -> 94.0844% (+11.4372 pp). Native function terminal 3524 -> 29. Actual IR069 3643 entries, 3580 native executor invocations (253 tag/no args, 193 storage-path, 3134 entity-path), 63 skips, zero fallback. Artifact 16132000751 (412d23ace5727c174b480e58b07481bd6bd69c944b963b5405bcb4bf4db2948c) digest, CRC, case count and source conservation independently verified. This represents native-backed dispatch, not optimized provider access.
 
 Spawn Animations 48/48 lifecycles, 20/24 exact per-actor matches, four actors shifted one tick within established 3..5 envelope; all active 60 ticks. Exact timing not claimed. Zero IR069 entries/invocations in observed event; scope is feature-unexposed regression, no attribution of measured coverage differences to IR069. Control 90.2269%, enabled 90.8520%. Artifact 16131892496 (8d9e684e015d0c15ed637cd9a3111a7a85d7feb1934ed0600a08afa240c41417) verified. All publisher source denominators exact, plain sources joined, zero ambiguous or native replay entries. Remaining Blastback and repeat publisher jobs pending at this observation.
+
+## Final qualification closure
+
+Both original and corrected campaigns completed 6/6 jobs successfully. All twelve artifacts independently downloaded, verified against SHA256 and ZIP CRC, exact case dictionaries for differential suites and per-site conservation for publisher censuses. Same production code in both campaigns; corrected fixture changes missing target only. 1329 corrected non-native comparisons; original 1329 comparisons are a repeat with an accidental bounded-recursion case, not 2658 unique scenarios. All publisher pairs passed their scoped gameplay oracle.
+
+| Campaign | Publisher | Control native/region/boundary/visits | Enabled native/region/boundary/visits | Coverage control -> enabled | IR069 entries/invocations |
+|---|---|---|---|---|---|
+| Original | Blastback | 61262/66878/581403/709543 | 53684/66875/588938/709497 | 91.3660% -> 92.4335% | 7577/7396 |
+| Corrected | Blastback | 61264/66881/581452/709597 | 53686/66878/588987/709551 | 91.3664% -> 92.4338% | 7577/7396 |
+| Original | Vein Miner | 5362/1913/23625/30900 | 1895/2045/28094/32034 | 82.6472% -> 94.0844% | 3643/3580 |
+| Corrected | Vein Miner | 5422/2045/24727/32194 | 1760/1781/24225/27766 | 83.1584% -> 93.6613% | 3553/3490 |
+| Original | Spawn Animations | 10975/7705/93618/112298 | 9593/6408/88863/104864 | 90.2269% -> 90.8520% | 0/0 |
+| Corrected | Spawn Animations | 9809/6483/90838/107130 | 10636/7311/90697/108644 | 90.8438% -> 90.2102% | 0/0 |
+
+Both Blastback pairs reproduce 7577 entries (all shape-screen candidates), 7396 storage-path calls, 181 skips, zero fallback, zero ambiguity/replay, identical frozen restoration. Additional IR062 typed predicate evaluations 5767 and 5772 respectively. Native function residual 19115 -> 11538 in both pairs; two opaque execute-summon/nested-execute shapes 5769 each. Vein Miner both 63/63 affected blocks. Corrected active arm 3130 entity-path, 107 storage-path, 253 tags/no args, 63 skips, zero fallback; function native residual 3550->25. Original 3524->29. Spawn Animations both pairs pass all 96 lifecycles; exact record counts 20/24 and 21/24. All 60 active ticks, first tick in 3..5 envelope, no IR069 exposure in either measured enabled event. No attribution of coverage differences to new feature.
+
+Corrected enabled remaining native terminal families: Blastback tag 36291, function 11538, schedule 3022, data 2177, scoreboard 649, kill 5, summon 4; Vein Miner data 964, targets 493, scoreboard 82, loot/setblock 63 each, tag 58, function 25, kill 12; Spawn Animations scoreboard 5977, effect 2086, data 1627, tag 820, if/schedule 48 each, targets 25, attribute 5. These are terminal families not exact blocker causes. Next candidate IR070: general native-backed custom context transfer for execute summon and nested execute; inspect native custom modifier authority and continuation semantics first, do not flatten/replay. Alternatively prioritize typed tag operations by actual dynamic exposure; separate gameplay effects and actual CPU work from representation. Future optimization remains unqualified.
+
+Evidence IDs: original 16131891994/16130404467/16131087918/16131611647/16132000751/16131892496; corrected 16130404742/16130124455/16131037614/16131758154/16131003435/16131392175. All digest/CRC verified, registered for permanent preservation. No production default change, no main merge. 
