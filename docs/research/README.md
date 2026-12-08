@@ -74,4 +74,4 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 
 [IR-069 — General function dispatch and argument-provider lowering](compiler-typed-ir-069.md) extends native-backed function calls to tags and inline/whole/path argument providers, with live native resolution and macro/frame semantics retained; accepted in scoped native, reentrant and publisher qualification.
 
-[IR-070 — General context transfer and nested execute lowering](compiler-typed-ir-070.md) admits native summon redirects and explicit nested execute/run transitions through the existing ordered stage engine; qualification pending.
+[IR-070 — General context transfer and nested execute lowering](compiler-typed-ir-070.md) admits native summon redirects and explicit nested execute/run transitions through the existing ordered stage engine; accepted in scoped native, reentrant and publisher qualification.
