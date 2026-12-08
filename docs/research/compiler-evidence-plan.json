@@ -1,7 +1,7 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "ebe7ca8730785e21b69bc75c66c52342bfab759a",
-  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join",
+  "checkpoint": "8d738efd872081df507569c2f024b8b1d6c147f5",
+  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join; all thirteen IR078C0 pilot originals",
   "artifacts": [
     {
       "run": 45306171166,
@@ -2393,6 +2393,110 @@
       "name": "ir078c1-native-custom-data-contract",
       "size": 273037,
       "digest": "sha256:daf3672ae17e4fb6cc94f4e03b1303b270d7e4a641922a5080aef1a3f103cf7a",
+      "expired": false
+    },
+    {
+      "run": 48150723224,
+      "id": 16212930047,
+      "name": "ir078c0-blastback-cpu-0",
+      "size": 121478,
+      "digest": "sha256:115d9412e800b85135d09c4f0393269c3573a2563868c4372f15edd5242df3a9",
+      "expired": false
+    },
+    {
+      "run": 48150723224,
+      "id": 16212720820,
+      "name": "ir078c0-spawn-animations-allocation-0",
+      "size": 121185,
+      "digest": "sha256:e835d578f33103e0b6ca2d169a03e1b45e2bde771a6131855d67adbca6d68804",
+      "expired": false
+    },
+    {
+      "run": 48150723224,
+      "id": 16212660224,
+      "name": "ir078c0-blastback-cpu-1",
+      "size": 121127,
+      "digest": "sha256:a6aaf7a524572f141af18cf88a4d7d95b532a4292bc1102bad59d5b4ffc10881",
+      "expired": false
+    },
+    {
+      "run": 48150723224,
+      "id": 16212590999,
+      "name": "ir078c0-summary",
+      "size": 2031,
+      "digest": "sha256:edbbc633dae8c153095dc5faf0b47fa66a0176c5156b990d5e75851affc769f2",
+      "expired": false
+    },
+    {
+      "run": 48150723224,
+      "id": 16212341370,
+      "name": "ir078c0-spawn-animations-allocation-1",
+      "size": 121106,
+      "digest": "sha256:1ce6457f80db2d61b65360084969b24dbab680adb108a62ca92be70243183210",
+      "expired": false
+    },
+    {
+      "run": 48150723224,
+      "id": 16212306020,
+      "name": "ir078c0-veinminer-allocation-0",
+      "size": 174195,
+      "digest": "sha256:b4f7b650a1bae3a6ea776a0e5d3c479f971683acec43cc227c33fc2e6468e836",
+      "expired": false
+    },
+    {
+      "run": 48150723224,
+      "id": 16212127433,
+      "name": "ir078c0-spawn-animations-cpu-1",
+      "size": 109690,
+      "digest": "sha256:b26810ac5c3dc527daeb39ece24175a92f0f9ec2ca4044d0d0eb130c324e4a6e",
+      "expired": false
+    },
+    {
+      "run": 48150723224,
+      "id": 16210832823,
+      "name": "ir078c0-veinminer-allocation-1",
+      "size": 173784,
+      "digest": "sha256:8e2a77a4a4843fc8a9bacaa52e382219ef51261bffe6e77bedb8c7f71874aa31",
+      "expired": false
+    },
+    {
+      "run": 48150723224,
+      "id": 16210832156,
+      "name": "ir078c0-veinminer-cpu-1",
+      "size": 161361,
+      "digest": "sha256:c36f216060bfc8f98bf3ae0ffe9c71fa9268477f4bcba80cb56e652af52254ac",
+      "expired": false
+    },
+    {
+      "run": 48150723224,
+      "id": 16210699494,
+      "name": "ir078c0-blastback-allocation-1",
+      "size": 131802,
+      "digest": "sha256:faa1b6ec6a5c831de6f11a64c2ff3955adae4bf448ed852a89c60809ef174074",
+      "expired": false
+    },
+    {
+      "run": 48150723224,
+      "id": 16210634017,
+      "name": "ir078c0-blastback-allocation-0",
+      "size": 133361,
+      "digest": "sha256:4964e4f7e079675523f9be481e3415ef2d054d96dd609bc388f62aee02612967",
+      "expired": false
+    },
+    {
+      "run": 48150723224,
+      "id": 16210422997,
+      "name": "ir078c0-veinminer-cpu-0",
+      "size": 161323,
+      "digest": "sha256:f56819d4929d9453f7932aafca5d699a1c6b044b7812f338b3958fdd74f875e8",
+      "expired": false
+    },
+    {
+      "run": 48150723224,
+      "id": 16209289804,
+      "name": "ir078c0-spawn-animations-cpu-0",
+      "size": 109656,
+      "digest": "sha256:d6376c46c3d55260e2d1c1a54fec2e9522526614e7b241f5a6f748cc4a23ea88",
       "expired": false
     }
   ]

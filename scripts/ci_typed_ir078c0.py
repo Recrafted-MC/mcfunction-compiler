@@ -57,8 +57,12 @@ def verify_stack(c,stack,dest):
     if stack=="lb113":
         assert "1.1.3" in version,version
         for name in ("nbt-optimizations","selector-optimizations","debug-mode","fix-block-access-forceload"):
+            setting={"nbt-optimizations":"FC_IR078C0_NBT","selector-optimizations":"FC_IR078C0_SELECTOR"}.get(name)
+            if setting and setting in os.environ:
+                assert os.environ[setting] in ("true","false")
+                c.command("bellows "+name+" "+os.environ[setting])
             raw=c.command("bellows "+name)
-            expected="disabled" if name=="debug-mode" else "enabled"
+            expected="disabled" if name=="debug-mode" or (setting and os.environ.get(setting)=="false") else "enabled"
             assert expected in raw.lower(),(name,raw)
             result[name]=raw
     else:

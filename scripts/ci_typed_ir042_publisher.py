@@ -111,12 +111,12 @@ def event(client,thread=None,label="event",census=False,allocation=None,recordin
     if recording is not None:
         assert thread and not census and allocation is None
         recording.start(thread[0])
-    env0=snapshot_jvm_environment(thread[0]) if thread else None
-    throttle0=cgroup_throttle_count() if thread else None
-    tick0=score(client,"#tick_id","erb.cfg")
     if allocation is not None:
         assert thread and not census
         allocation.start(thread[0])
+    env0=snapshot_jvm_environment(thread[0]) if thread else None
+    throttle0=cgroup_throttle_count() if thread else None
+    tick0=score(client,"#tick_id","erb.cfg")
     before=read_thread_schedstat(*thread) if thread else None
     wall0=time.monotonic_ns()
     spawn,actor=base.verify_started_actor(client)

@@ -595,6 +595,12 @@ def main() -> int:
             if ir078b_arm:
                 from ci_typed_ir078b import arm_flags
                 environment.update(arm_flags(ir078b_arm, ir078b_metrics))
+                if os.environ.get("FC_IR078C0_DATA_ABLATION")=="true":
+                    assert ir078b_arm=="D" and args.stack=="lb113"
+                    environment["FC_TYPED_IR_DATA_TERMINALS"]="false"
+                if os.environ.get("FC_IR078C0_MECHANISM")=="true":
+                    assert ir078b_metrics and args.stack=="lb113"
+                    environment["FC_TYPED_IR_DIAGNOSTICS"]="true"
             gradle = [
                 "--no-daemon",
                 "-Dorg.gradle.jvmargs=-Xmx1G -Dfile.encoding=UTF-8",
@@ -748,6 +754,7 @@ def main() -> int:
         head_before = read_score_or_zero(rcon, "#head", "vmr.runtime")
         queue_stats_before = function_stats(rcon, "vm:queue/drain", compiler_enabled)
         ray_stats_before = function_stats(rcon, "vm:detection/ray_step", compiler_enabled)
+        ir078c0_before = rcon.command("functioncompiler ir008") if os.environ.get("FC_IR078C0_MECHANISM")=="true" else None
         compiler_status_before = (
             rcon.command("function_compiler_probe status") if compiler_probe_active else None
         )
@@ -892,6 +899,7 @@ def main() -> int:
         if ir065_arm:
             assert "overflow=0" in rcon.command("fc_ir065 stop")
             if ir065_arm!="native":ir065_after=rcon.command("functioncompiler ir008")
+        ir078c0_after = rcon.command("functioncompiler ir008") if os.environ.get("FC_IR078C0_MECHANISM")=="true" else None
         compiler_status_after = (
             rcon.command("function_compiler_probe status") if compiler_probe_active else None
         )
@@ -1104,6 +1112,8 @@ def main() -> int:
             "ir065_arm": ir065_arm, "ir065_before": ir065_before, "ir065_after": ir065_after,
             "ir077_arm": ir077_arm, "ir077_allocation": ir077_allocation,
             "ir078b_arm": ir078b_arm, "ir078b_metrics": ir078b_metrics,
+            "ir078c0_data_ablation":os.environ.get("FC_IR078C0_DATA_ABLATION")=="true",
+            "ir078c0_before":ir078c0_before,"ir078c0_after":ir078c0_after,
             "ir078_profile": ir078_profile,
             "datapack": "Vein Miner 5.3.0 (26.3)",
             "datapack_sha256": sha256(PACK),
