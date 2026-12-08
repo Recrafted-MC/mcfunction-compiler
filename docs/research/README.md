@@ -79,3 +79,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-071 — Typed entity tag mutation terminals](compiler-typed-ir-071.md) prebinds native tag add/remove operands with live native selection and tracker-eliding singleton feedback; accepted in scoped native, reentrant, inherited and pinned publisher qualification; bounded exposed actor timing, no CPU claim.
 
 [IR-072 — Generalized scoreboard operand and operation lowering](compiler-typed-ir-072.md) prebinds native score holder resolvers and typed mutation/reset/enable operations; accepted in scoped native, reentrant, inherited and pinned publisher qualification; no CPU claim.
+
+[IR-073 — Typed data and NBT terminals](compiler-typed-ir-073.md) prebinds parsed paths and native providers with typed NBT mutation methods; native/reentrant/inherited qualification accepted, publisher and strengthened copy qualification pending.
