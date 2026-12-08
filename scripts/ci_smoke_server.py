@@ -79,7 +79,24 @@ class Rcon:
         packet_id, _, response = read_packet(self.sock)
         if packet_id != 2:
             raise RuntimeError(f"Unexpected RCON packet id {packet_id} for {command}")
-        return response
+        # Minecraft splits command responses at 4096 characters. A full
+        # chunk cannot establish the response boundary (including exact
+        # multiples). A distinct request ID with an unsupported request type
+        # elicits an RCON-level reply, without executing another game command.
+        if len(response.encode("utf-8")) < 4096:
+            return response
+        send_packet(self.sock, 3, 0, "")
+        parts = [response]
+        for _ in range(1024):
+            packet_id, _, chunk = read_packet(self.sock)
+            if packet_id == 3:
+                if not chunk.startswith("Unknown request"):
+                    raise RuntimeError(f"Unexpected RCON delimiter reply: {chunk!r}")
+                return "".join(parts)
+            if packet_id != 2:
+                raise RuntimeError(f"Unexpected RCON continuation id {packet_id}")
+            parts.append(chunk)
+        raise RuntimeError("RCON response exceeds bounded continuation limit")
 
     def close(self) -> None:
         self.sock.close()
