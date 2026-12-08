@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.LongAdder;
 
 /** One ordered native-backed execution plan, with independently admitted typed
  * score predicate stages. Native callbacks, selector order and terminal scheduling remain native.
- * Custom modifiers and non-function custom terminals remain opaque. */
+ * Unknown custom modifiers and terminals remain opaque; IR067 admits only native return transfer. */
 final class CompositionalCommandPlan {
     private static final boolean ENABLED = TypedCompilerConfiguration.flag("FC_TYPED_IR_COMPOSITIONAL");
     private static final boolean CONSOLIDATED = TypedCompilerConfiguration.flag("FC_TYPED_IR_CONSOLIDATED_BOUNDARIES");
@@ -47,19 +47,32 @@ final class CompositionalCommandPlan {
                 ChainModifiers modifiers, ExecuteCommand<CommandSourceStack> ordinary,
                 CustomCommandExecutor<CommandSourceStack> custom, int typedStageCount,
                 TypedScoreIR.Effects terminalEffects, CompoundScoreIR.Plan scalarCall,
-                boolean allowInitialCallback)
+                boolean allowInitialCallback, ReturnControlTransfer.Transfer transfer)
             implements UnboundEntryAction<CommandSourceStack> {
         Plan { stages=List.copyOf(stages); }
+        Plan(ParsedCommandPlan original,List<Stage> stages,ContextChain<CommandSourceStack> terminalChain,
+             ChainModifiers modifiers,ExecuteCommand<CommandSourceStack> ordinary,
+             CustomCommandExecutor<CommandSourceStack> custom,int typedStageCount,
+             TypedScoreIR.Effects terminalEffects,CompoundScoreIR.Plan scalarCall,boolean allowInitialCallback) {
+            this(original,stages,terminalChain,modifiers,ordinary,custom,typedStageCount,terminalEffects,scalarCall,allowInitialCallback,null);
+        }
         @Override public void execute(CommandSourceStack source, ExecutionContext<CommandSourceStack> context, Frame frame) {
             if (PublisherCoverage.ENABLED) PublisherCoverage.boundaryEntry(original.original());
             if (DIAGNOSTICS) ENTERED.increment();
+            if (transfer!=null) ReturnControlTransfer.entered();
             // Pre-effect fallback only. Store stages may create callbacks;
             // these must flow into subsequent stages and native terminals.
             if (scalarCall!=null && DIAGNOSTICS) CALL_ENTERED.increment();
             if (context.tracer()!=null || (!allowInitialCallback && source.callback()!=CommandResultCallback.EMPTY)
-                    || (context.forkLimit()<=1 && (scalarCall==null || !scalarCall.stages().isEmpty()))) {
+                    || (context.forkLimit()<=1 && (transfer!=null ? !stages.isEmpty() : scalarCall==null || !scalarCall.stages().isEmpty()))) {
                 if (DIAGNOSTICS) { FALLBACK.increment(); if (scalarCall!=null) CALL_FALLBACK.increment(); }
+                if (transfer!=null) ReturnControlTransfer.fallback();
                 original.original().execute(source,context,frame);
+                return;
+            }
+            if (transfer!=null && transfer.kind()!=ReturnControlTransfer.Kind.RUN && stages.isEmpty()) {
+                // Native BuildContexts does not push a profiler section for a bare terminal.
+                transfer.runTerminal(source,null,modifiers,context,frame);
                 return;
             }
             if (scalarCall!=null) {
@@ -134,13 +147,21 @@ final class CompositionalCommandPlan {
                         many=next.size()>1?next:null;
                     }
                 }
+                if (transfer!=null && transfer.kind()==ReturnControlTransfer.Kind.RUN) {
+                    // Native custom redirect executes inside the profiler section, even with zero sources.
+                    // Retain its entire untouched suffix and its own return-mode/frame logic.
+                    transfer.runModifier(source,many!=null?many:single!=null?List.of(single):List.of(),modifiers,context,frame);
+                    return;
+                }
             } finally { context.profiler().pop(); }
             if (single==null && many==null) {
                 if (DIAGNOSTICS) EMPTY.increment();
                 return;
             }
             if (DIAGNOSTICS) { SOURCES.add(many==null?1:many.size()); if (many==null) SINGLE.increment(); else MULTI.increment(); }
-            if (custom!=null) {
+            if (transfer!=null) {
+                transfer.runTerminal(single,many,modifiers,context,frame);
+            } else if (custom!=null) {
                 if (DIAGNOSTICS) CUSTOM.increment();
                 var control=ExecutionControl.create(context,frame);
                 if (many==null) custom.run(single,terminalChain,modifiers,control);
@@ -171,10 +192,26 @@ final class CompositionalCommandPlan {
         if (DIAGNOSTICS) LIMIT_ERRORS.increment();
         source.handleError(BuildContexts.ERROR_FORK_LIMIT_REACHED.create(limit),forked,context.tracer());
     }
+    static boolean nativeRedirect(CommandContext<CommandSourceStack> c) {
+        var redirect=c.getRedirectModifier();
+        if (redirect==null || redirect instanceof CustomModifierExecutor<?>
+                || !redirect.getClass().isSynthetic()) return false;
+        var host=redirect.getClass().getNestHost();
+        return host==net.minecraft.server.commands.ExecuteCommand.class
+                || (!c.isForked() && host==com.mojang.brigadier.builder.ArgumentBuilder.class);
+    }
     @SuppressWarnings("unchecked")
     static Plan lower(ParsedCommandPlan plan,Identifier owner) {
         if (!ENABLED || !TypedCompilerConfiguration.unifiedFor(owner) || plan==null
                 || plan.stages().size()>65) return null;
+        var control=ReturnControlTransfer.lower(plan,owner);
+        if (control!=null) {
+            if (DIAGNOSTICS) LOWERED.increment();
+            var prepared=CompositionalPredicateStages.prepare(control.prefix(),owner);
+            return new Plan(plan,prepared,control.transfer().chain(),control.modifiers(),
+                    null,null,(int)prepared.stream().filter(stage->stage.typed()!=null).count(),
+                    null,null,false,control.transfer());
+        }
         if (consolidatedFor(owner)) {
             var call=TypedFunctionDispatch.lower(plan.original(),owner,plan,false);
             if (call!=null && call.executor().getClass().getNestHost()==net.minecraft.server.commands.FunctionCommand.class) {
@@ -189,19 +226,7 @@ final class CompositionalCommandPlan {
         boolean forked=false;
         for (var stage:plan.stages().subList(0,plan.stages().size()-1)) {
             var c=stage.parsed();
-            var redirect=c.getRedirectModifier();
-            // Structural classification is not authorization. Require the
-            // vanilla ExecuteCommand callback family; never replace its body.
-            if (redirect==null || redirect instanceof CustomModifierExecutor<?>
-                    || !redirect.getClass().isSynthetic()) return null;
-            var host=redirect.getClass().getNestHost();
-            // Brigadier ArgumentBuilder.redirect(SingleRedirectModifier)
-            // wraps the native scalar callback in a singleton collection.
-            // The wrapper is invoked unchanged, not unwrapped or assumed pure.
-            boolean scalarAdapter=!c.isForked()
-                    && host==com.mojang.brigadier.builder.ArgumentBuilder.class;
-            if (host!=net.minecraft.server.commands.ExecuteCommand.class && !scalarAdapter)
-                return null;
+            if (!nativeRedirect(c)) return null;
             forked|=c.isForked();
             stages.add(new Stage(c,forked));
         }
@@ -248,6 +273,7 @@ final class CompositionalCommandPlan {
                 +" ir064_call_pass="+CALL_PASS.sum()+" ir064_call_skip="+CALL_SKIP.sum()
                 +" ir064_call_fallbacks="+CALL_FALLBACK.sum()+" ir064_call_reused="+CALL_REUSED.sum()
                 +" ir064_call_empty_debits="+CALL_EMPTY_DEBITS.sum()+" ir064_call_proofs="+CALL_PROOFS.sum()
-                +" ir064_store_callbacks="+STORE_CALLBACK.sum()+" ir064_single="+SINGLE.sum()+" ir064_multi="+MULTI.sum();
+                +" ir064_store_callbacks="+STORE_CALLBACK.sum()+" ir064_single="+SINGLE.sum()+" ir064_multi="+MULTI.sum()
+                +ReturnControlTransfer.diagnostics();
     }
 }
