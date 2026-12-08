@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture effective scoreboard contracts in the pinned production runtime."""
+"""Capture effective data and NBT contracts in the pinned production runtime."""
 import json
 import hashlib
 import os
@@ -13,12 +13,12 @@ import ci_typed_ir065_coverage as coverage
 base=prior.base
 OUT=base.ROOT/"build/reports/COMPILER-IR-073-NATIVE-AUDIT"
 CLASSES=("net/minecraft/server/commands/data/DataCommands",
-         "net/minecraft/server/commands/data/DataCommands$DataProvider",
+         "net/minecraft/server/commands/ArgProvider",
          "net/minecraft/server/commands/data/StorageDataAccessor",
          "net/minecraft/server/commands/data/EntityDataAccessor",
          "net/minecraft/server/commands/data/BlockDataAccessor",
          "net/minecraft/commands/arguments/NbtPathArgument$NbtPath",
-         "net/minecraft/commands/arguments/NbtTagArgument")
+         "net/minecraft/server/commands/data/DataAccessor")
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     for k in list(os.environ):
