@@ -47,8 +47,7 @@ final class GeneralFunctionDispatch {
         }
     }
     @SuppressWarnings("unchecked")
-    static CompositionalCommandPlan.Plan lower(ParsedCommandPlan plan, Identifier owner) {
-        if(!ENABLED || !CompositionalCommandPlan.consolidatedFor(owner))return null;
+    static Call recognize(ParsedCommandPlan plan, boolean allowContextId) {
         var terminal=plan.terminal();
         var callback=terminal.getCommand();
         if(terminal.isForked() || !(callback instanceof CustomCommandExecutor<?> custom)
@@ -67,7 +66,7 @@ final class GeneralFunctionDispatch {
             provider=Provider.NONE;
             // Preserve the already admitted canonical ID context paths.
             // Bare implicit-namespace IDs and tags are new.
-            if(!tag && !plan.stages().isEmpty())return null;
+            if(!allowContextId && !tag && !plan.stages().isEmpty())return null;
         } else if(names.equals(List.of("function","name","arguments")) && family.equals(host+"$4")) {
             provider=Provider.INLINE;
         } else if((names.size()==5 || names.size()==6) && names.get(2).equals("with")
@@ -82,6 +81,15 @@ final class GeneralFunctionDispatch {
             if(provider==null || (path && !names.get(5).equals("path"))
                     || !family.equals(host+(path?"$2":"$1")))return null;
         } else return null;
+        return new Call(provider,tag,path,plan.terminalChain(),(CustomCommandExecutor<CommandSourceStack>)custom);
+    }
+    static boolean enabledFor(Identifier owner) {
+        return ENABLED && CompositionalCommandPlan.consolidatedFor(owner);
+    }
+    static CompositionalCommandPlan.Plan lower(ParsedCommandPlan plan, Identifier owner) {
+        if(!enabledFor(owner))return null;
+        var call=recognize(plan,false);
+        if(call==null)return null;
         var stages=new ArrayList<CompositionalCommandPlan.Stage>();
         boolean forked=false;
         if(!plan.stages().isEmpty()) {
@@ -93,7 +101,6 @@ final class GeneralFunctionDispatch {
             }
         }
         var prepared=CompositionalPredicateStages.prepare(stages,owner);
-        var call=new Call(provider,tag,path,plan.terminalChain(),(CustomCommandExecutor<CommandSourceStack>)custom);
         if(DIAGNOSTICS)LOWERED.increment();
         return new CompositionalCommandPlan.Plan(plan,prepared,call.chain(),
                 forked?ChainModifiers.DEFAULT.setForked():ChainModifiers.DEFAULT,
