@@ -25,15 +25,15 @@ ROOTS={
  "replace":[S+"a 1t append",S+"a 3t append",DUE+S+"a 2t replace"],
  "append":[S+"a 1t append",DUE+S+"a 3t append"],
  "dedup":[S+"a 2t append",DUE+S+"a 2t append"],
- "order":[S+"b 2t append",S+"a 2t append",S+"c 2t append"],
+ "order_same_tick":[S+"b 2t append",S+"a 2t append",S+"c 2t append"],
  "replace_order":[S+"a 2t append",S+"b 2t append",S+"a 2t replace"],
  "clear":[S+"a 1t append",S+"a 3t append",STORE+C+"a"],
  "clear_missing":[STORE+C+"a",AFTER],
  "clear_after_fire":[S+"a 1t",AFTER],
  "zero":[DUE+S+"a 0t",AFTER],
  "macro_reject":[DUE+S+"macro_body 1t",AFTER],
- "missing":[DUE+S+"missing 1t",AFTER],
- "missing_zero":[DUE+S+"missing 0t",AFTER],
+ "missing":[DUE+S+"absent_target 1t",AFTER],
+ "missing_zero":[DUE+S+"absent_target 0t",AFTER],
  "tag":[DUE+T+"order 2t"],
  "tag_append":[T+"order 1t append",T+"order 3t append"],
  "id_tag":[S+"order 2t append",T+"order 2t append"],
@@ -162,7 +162,7 @@ def run(arm):
                 assert prior.score(c,"#success")==0,reply
             state=frames[-1];r["cases"][name+"/full"]={"immediate":immediate,"frames":frames}
             expected={"default":(1,1),"replace":(1,1),"append":(11,2),"dedup":(1,1),
-                "order":(213,3),"replace_order":(21,2),"clear":(0,0),"clear_missing":(0,0),
+                "order_same_tick":(213,3),"replace_order":(21,2),"clear":(0,0),"clear_missing":(0,0),
                 "zero":(0,0),"macro_reject":(0,0),"missing":(0,0),"missing_zero":(0,0),
                 "tag":(21,2),"tag_append":(2121,4),"id_tag":(421,3),"clear_id_only":(21,2),
                 "seconds":(1,1),"rounded":(1,1),"day":(0,0),"large":(0,0),
@@ -196,7 +196,7 @@ def run(arm):
                     assert "schedule_terminal=-" in layout,(name,layout)
                     assert not any(m.values()),(name,m)
         scenarios=[(name,3,1,q,65536,False) for name in
-            ("replace","append","dedup","order","clear","guard","fanout","nested","reschedule")
+            ("replace","append","dedup","order_same_tick","clear","guard","fanout","nested","reschedule")
             for q in (1,2,3,4,5,6,8,12,32,65536)]
         scenarios += [(name,n,g,65536,65536,False) for name in ("guard","fanout","nested") for n,g in ((0,1),(1,1),(3,0))]
         scenarios += [(name,3,1,65536,limit,False) for name in ("fanout","guard","nested") for limit in (1,2,3,4)]
