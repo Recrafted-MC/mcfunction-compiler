@@ -1,9 +1,6 @@
 name: IR-078C0B Bellows selector route and candidate investigation
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir078c0b-selector.yml']
 permissions:
   contents: read
 jobs:
