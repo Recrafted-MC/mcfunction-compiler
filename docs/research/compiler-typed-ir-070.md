@@ -1,6 +1,6 @@
 # IR-070 — General context transfer and nested execute lowering
 
-**Status:** Implemented; corrected native, reentrant and inherited qualification accepted; publisher pairs pending. Default off, no production promotion or CPU claim.
+**Status:** Accepted within native differential, actual reentrant and pinned publisher coverage/lifecycle scope. Default off, no CPU or promotion claim. Default off, no production promotion or CPU claim.
 
 ## Motivation and native contract
 
@@ -44,3 +44,19 @@ Independent fixture-state review: double summon produces two entities, one marke
 Vein Miner (artifact 16137238676, SHA256 e98f42f2b4bec94f49081222cebd3e3bdf09f0355f6c6467021c794400af301b): control native/region/boundary/visits=1763/1781/24302/27846, enabled=1834/1781/26791/30406. Coverage 93.6687% -> 93.9683%; function-native residual 25 -> 0. Both mining oracles 63/63. New 25 context entries all empty-source summon skips, zero summon callback attempts and terminal calls, zero fallbacks. Different denominators preclude attributing aggregate coverage change to IR070.
 
 Spawn Animations (artifact 16136379383, SHA256 c49fe5e42e37070e3a62879ee425a6a0aefeed0515e114821a87f03b48b6ecd2): control=9685/6100/86788/102573, enabled=9466/6064/85271/100801. Coverage 90.5579% -> 90.6092%. 48/48 actor lifecycles and 24/24 exact paired actor records matched in this run; not general exact-timing qualification. Zero IR070 entries or invocation exposure, so no coverage delta attributed to IR070. Both artifacts independently verified SHA256/CRC and event oracles. Exact denominators, zero ambiguity/replay. Blastback pair still pending at this observation. Qualification workflow restored manual-only trigger at 68bfced.
+
+## Final qualification closure
+
+Corrected campaign 47991588972 completed 6/6 jobs successfully. Both earlier invalid native fixture runs retained (coordinate oracle and macro ID collision); their reentrant and inherited dispatch jobs passed, publisher gates skipped. All twelve artifacts across three campaigns independently downloaded and SHA256/CRC verified. Exact state dictionary parity for accepted differential suites. Corrected publisher data:
+
+| Publisher | Control native/region/boundary/visits | Enabled native/region/boundary/visits | Coverage control -> enabled | IR070 entries/returned summon sources |
+|---|---|---|---|---|
+| Blastback | 53683/66872/588894/709449 | 42146/66875/600474/709495 | 92.4331% -> 94.0597% | 11538/5769 |
+| Vein Miner | 1763/1781/24302/27846 | 1834/1781/26791/30406 | 93.6687% -> 93.9683% | 25/0 |
+| Spawn Animations | 9685/6100/86788/102573 | 9466/6064/85271/100801 | 90.5579% -> 90.6092% | 0/0 |
+
+Blastback accepted artifact 16137657743 SHA256 5513f1e8dae9a9945bac4109396f0439025637ed0da8cf9e63a45678caffddcc; independently verified ZIP CRC, exact restoration dictionaries, all 55904 plain source sites joined in both arms, exact denominators and resummed native residual, zero ambiguous/replay attempts. IR070 11538 entries, 5769 nested transition exposure, 5769 actual summon attempts and returned sources, 5769 empty-source summon-stage skips, 5769 empty-terminal skips, 5769 native custom-terminal source invocations, zero fallback/errors. Native function terminal residual 11538 -> 0. Additional typed predicate evaluations 2333. Remaining native tag 36291, schedule 3021, data 2177, scoreboard 648, kill 5, summon 4. All expected shape-screen candidates admitted; native spawning remains native work.
+
+Vein Miner native function-terminal residual 25 -> 0, 25 new entries all skipped summon due to empty sources. Spawn Animations 24/24 paired exact records in this run, 48/48 lifecycle completions; feature-unexposed, no general timing-equivalence claim. All three publishers now have zero observed native function-terminal attempts. Residual families: Vein Miner data 964, targets 493, scoreboard 148, tag 91, loot/setblock 63 each, kill 12. Spawn Animations scoreboard 5142, effect 1969, data 1444, tag 787, if/schedule 49 each, targets 24, attribute 2. Different source denominators prevent interpreting aggregate coverage as removed CPU work.
+
+Suggested IR071: typed entity tag mutation terminals, scoped to native singleton/self selectors first and native callback/feedback semantics; inspect exact native TagCommand contract and residual source shapes, do not prefetch entity sets or cache across mutation. Blastback tag residual alone is 36291/42146 (86.1%); prioritize actual operation savings and native differential instead of just representation. Separate future broad operand and gameplay effect studies. No default change, no main merge. 
