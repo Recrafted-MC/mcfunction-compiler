@@ -81,3 +81,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-072 — Generalized scoreboard operand and operation lowering](compiler-typed-ir-072.md) prebinds native score holder resolvers and typed mutation/reset/enable operations; accepted in scoped native, reentrant, inherited and pinned publisher qualification; no CPU claim.
 
 [IR-073 — Typed data and NBT terminals](compiler-typed-ir-073.md) prebinds parsed paths and native providers with typed NBT mutation methods; accepted in scoped native, reentrant, inherited and pinned publisher qualification; strengthened literal isolation passed, no CPU claim.
+
+[IR-074 — Typed scheduling terminals](compiler-typed-ir-074.md) binds native scheduling operands, preserves timer queue and callback semantics, and fixes wrapped macro rejection; corrected semantic qualification accepted, publishers pending.
