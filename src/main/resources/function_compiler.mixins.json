@@ -19,6 +19,7 @@
     "ScoreboardCommandAccessor",
     "TagCommandAccessor",
     "DataCommandAccessor",
+    "ScheduleCommandAccessor",
     "EntityDataAccessorAccessor",
     "FunctionCommandMacroProviderAccessor",
     "FunctionCommandInvoker",
