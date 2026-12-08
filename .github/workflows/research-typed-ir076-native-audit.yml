@@ -1,0 +1,32 @@
+name: IR-076 native target contract audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir076-native-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          ./gradlew --no-daemon clean build
+          python3 scripts/check_compiler_jar.py production
+      - run: python3 -u scripts/ci_typed_ir076_native_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir076-targetive-target-contract
+          path: build/reports/
+          retention-days: 30
