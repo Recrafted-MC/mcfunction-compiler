@@ -70,7 +70,7 @@ final class CompositionalCommandPlan {
                 original.original().execute(source,context,frame);
                 return;
             }
-            if (transfer!=null && transfer.kind()!=ReturnControlTransfer.Kind.RUN && stages.isEmpty()) {
+            if (transfer!=null && transfer.kind()!=ReturnControlTransfer.Kind.RUN && original.stages().isEmpty()) {
                 // Native BuildContexts does not push a profiler section for a bare terminal.
                 transfer.runTerminal(source,null,modifiers,context,frame);
                 return;
