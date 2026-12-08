@@ -299,7 +299,7 @@ final class MixedFunctionIR {
             boolean consolidated = detached && CompositionalCommandPlan.consolidatedFor(owner);
             TypedFunctionDispatch.Plan call = consolidated ? null : TypedFunctionDispatch.lower(entry, owner, shared);
             if (call != null) {
-                flush(nodes, pending, first, owner);
+                flush(nodes, pending, first, owner, detached);
                 nodes.add(new TypedCallBoundary(index, call, call));
                 continue;
             }
@@ -313,7 +313,7 @@ final class MixedFunctionIR {
                 if (instruction == null) {
                     var compositional = CompositionalCommandPlan.lower(shared, owner);
                     if (compositional != null) {
-                        flush(nodes, pending, first, owner);
+                        flush(nodes, pending, first, owner, detached);
                         nodes.add(new CompositionalBoundary(index, compositional));
                         continue;
                     }
@@ -321,19 +321,19 @@ final class MixedFunctionIR {
             }
             TypedContextDispatch.Plan contextCall = consolidated ? null : TypedContextDispatch.lower(entry, owner, shared);
             if (contextCall != null) {
-                flush(nodes, pending, first, owner);
+                flush(nodes, pending, first, owner, detached);
                 nodes.add(new TypedContextCallBoundary(index, contextCall));
                 continue;
             }
             TypedConditionalTerminal.Plan guard = consolidated ? null : TypedConditionalTerminal.lower(entry, owner, shared);
             if (guard != null) {
-                flush(nodes, pending, first, owner);
+                flush(nodes, pending, first, owner, detached);
                 nodes.add(new TypedGuardBoundary(index, guard));
                 continue;
             }
             TypedNativeStore.Plan store = consolidated ? null : TypedNativeStore.lower(entry, owner, shared);
             if (store != null) {
-                flush(nodes, pending, first, owner);
+                flush(nodes, pending, first, owner, detached);
                 nodes.add(new TypedStoreBoundary(index, store));
                 continue;
             }
@@ -342,20 +342,20 @@ final class MixedFunctionIR {
                     ? ScoreAddPrototype.lowerDetached(shared, owner)
                     : TypedScoreIR.lower(entry);
             if (instruction == null) {
-                flush(nodes, pending, first, owner);
+                flush(nodes, pending, first, owner, detached);
                 nodes.add(new OpaqueBarrier(index, entry,
                         isFunctionDispatch(entry) ? BarrierKind.FUNCTION_DISPATCH
                                 : BarrierKind.UNSUPPORTED_OR_CONTROL));
             } else {
                 if (pending.isEmpty()) first = index;
                 if (pending.size() == TypedScoreIR.MAX_REGION_LENGTH) {
-                    flush(nodes, pending, first, owner);
+                    flush(nodes, pending, first, owner, detached);
                     first = index;
                 }
                 pending.add(instruction);
             }
         }
-        flush(nodes, pending, first, owner);
+        flush(nodes, pending, first, owner, detached);
         Program program = new Program(original.id(), entries.size(), nodes);
         if (represented != null) CompilerCoverageLedger.record(owner, program, represented);
         if (PublisherCoverage.ENABLED) PublisherCoverage.lowered(owner,original,program);
@@ -391,13 +391,15 @@ final class MixedFunctionIR {
     private static void flush(
             List<Node> nodes,
             List<TypedScoreIR.Instruction> pending,
-            int first, Identifier functionId
+            int first, Identifier functionId, boolean detached
     ) {
         if (pending.isEmpty()) return;
         if (pending.size() == 1) {
-            // Even a successfully validated isolated typed command remains
-            // its exact original queue action. The singleton is not a region.
-            nodes.add(new OpaqueBarrier(first,
+            // A singleton remains a separate native-queued source slot,
+            // never a region or an all-bytecode direct-scheduler candidate.
+            var terminal=detached?StandaloneScoreTerminal.lower(pending.getFirst(),functionId):null;
+            if (terminal!=null) nodes.add(new CompositionalBoundary(first,terminal));
+            else nodes.add(new OpaqueBarrier(first,
                     pending.getFirst().vanilla().original(), BarrierKind.TYPED_SINGLETON));
         } else {
             TypedScoreIR.Program typed = new TypedScoreIR.Program(pending);
