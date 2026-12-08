@@ -1,6 +1,6 @@
 # IR-068 — Standalone typed terminal execution
 
-**Status:** Implemented, qualification in progress. Default off, no merge or CPU claim.
+**Status:** Implemented; production, reentrant and inherited native differential qualification accepted; publisher pair qualification in progress. Default off, no merge or CPU claim.
 
 ## Motivation and scope
 
@@ -19,3 +19,12 @@ Four arms: fresh native, IR067 consolidated control with singleton flag off, int
 Publisher pairs keep IR067 enabled and change only IR068 flag. Blastback pinned frozen restoration; Vein Miner original real mining with 63 affected blocks; Spawn Animations 24 identified actors, fixed 240-tick observer window, four players, each active 60 consecutive ticks and completed on next tick, first activation in previously established 3..5 tick control envelope. Record exact per-actor timing match separately; no claim of identical timing. Optional event census bracketed by RCON around observer window (may include extra ticks). Require positive IR068 entries and actual typed direct leaves, exact source attribution denominator, joined plain sources and runtime conservation. No inference of work eliminated or CPU speedup from unequal denominators.
 
 Campaign [47970541406](https://github.com/Recrafted-MC/mcfunction-compiler/actions/runs/47970541406), tested head f9182acc. Both new semantic suites and inherited return regression gate publisher jobs. All 149 original evidence archives through IR067 preserved; final IR067 repeatability diagnostic separately registered. Qualification pending; no production defaults changed.
+
+## Initial qualification results
+
+All three prerequisite jobs in campaign 47970541406 passed. Independently downloaded and checked SHA-256, ZIP integrity and exact state dictionaries in each artifact:
+- 16128032769, production singleton suite: 222 cases per arm, 666 non-native comparisons.
+- 16127093535, actual listener suite: 65 cases per arm, 195 non-native comparisons.
+- 16127697022, IR067 regression (singleton flag off): 184 cases per arm, 552 non-native comparisons.
+
+All 1413 comparisons match native. Both active production arms have 36 admission observations (31 bare, 5 guarded), 263 entries, 3 whole-boundary fallbacks, 247 queued, 242 leaf attempts, 235 direct (204 mutations, 31 binaries), 7 leaf-local fallbacks, 20 native-propagated arithmetic errors. Reentrant arms each 116 entries/leaves, 108 direct, 8 leaf-local fallbacks. Exact source conservation: native/control three native entries, active one native and two standalone compositional boundaries, no ambiguous or replay entries. 65th tail and expanded macro ledger change S to standalone C with typed terminal; preceding region length unchanged. No direct scheduling. Qualification campaign still running publisher pairs at this observation. Workflow restored manual-only at 44e08a2. Final IR067 diagnostic independently checked SHA256 and CRC and registered (150 planned archives, 149 previously confirmed).
