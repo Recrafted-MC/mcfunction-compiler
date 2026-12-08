@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 jobs:
-  # Corrected centered-coordinate oracle.
+  # Corrected centered-coordinate oracle and macro fixture ID collision.
   differential:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
