@@ -47,7 +47,7 @@ final class CompositionalCommandPlan {
                 ChainModifiers modifiers, ExecuteCommand<CommandSourceStack> ordinary,
                 CustomCommandExecutor<CommandSourceStack> custom, int typedStageCount,
                 TypedScoreIR.Effects terminalEffects, CompoundScoreIR.Plan scalarCall,
-                boolean allowInitialCallback, ReturnControlTransfer.Transfer transfer, boolean standalone)
+                boolean allowInitialCallback, ReturnControlTransfer.Transfer transfer, boolean standalone, GeneralFunctionDispatch.Call dispatch)
             implements UnboundEntryAction<CommandSourceStack> {
         Plan { stages=List.copyOf(stages); }
         Plan(ParsedCommandPlan original,List<Stage> stages,ContextChain<CommandSourceStack> terminalChain,
@@ -63,20 +63,35 @@ final class CompositionalCommandPlan {
              ReturnControlTransfer.Transfer transfer) {
             this(original,stages,terminalChain,modifiers,ordinary,custom,typedStageCount,terminalEffects,scalarCall,allowInitialCallback,transfer,false);
         }
+        Plan(ParsedCommandPlan original,List<Stage> stages,ContextChain<CommandSourceStack> terminalChain,
+             ChainModifiers modifiers,ExecuteCommand<CommandSourceStack> ordinary,
+             CustomCommandExecutor<CommandSourceStack> custom,int typedStageCount,
+             TypedScoreIR.Effects terminalEffects,CompoundScoreIR.Plan scalarCall,boolean allowInitialCallback,
+             ReturnControlTransfer.Transfer transfer,boolean standalone) {
+            this(original,stages,terminalChain,modifiers,ordinary,custom,typedStageCount,terminalEffects,scalarCall,allowInitialCallback,transfer,standalone,null);
+        }
         @Override public void execute(CommandSourceStack source, ExecutionContext<CommandSourceStack> context, Frame frame) {
             if (PublisherCoverage.ENABLED) PublisherCoverage.boundaryEntry(original.original());
             if (DIAGNOSTICS) ENTERED.increment();
             if (transfer!=null) ReturnControlTransfer.entered();
             if (standalone) StandaloneScoreTerminal.entered();
+            if (dispatch!=null) GeneralFunctionDispatch.entered();
             // Pre-effect fallback only. Store stages may create callbacks;
             // these must flow into subsequent stages and native terminals.
             if (scalarCall!=null && DIAGNOSTICS) CALL_ENTERED.increment();
             if (context.tracer()!=null || (!allowInitialCallback && source.callback()!=CommandResultCallback.EMPTY)
-                    || (context.forkLimit()<=1 && ((transfer!=null || standalone) ? !stages.isEmpty() : scalarCall==null || !scalarCall.stages().isEmpty()))) {
+                    || (context.forkLimit()<=1 && ((transfer!=null || standalone || dispatch!=null) ? !stages.isEmpty() : scalarCall==null || !scalarCall.stages().isEmpty()))) {
                 if (DIAGNOSTICS) { FALLBACK.increment(); if (scalarCall!=null) CALL_FALLBACK.increment(); }
                 if (transfer!=null) ReturnControlTransfer.fallback();
                 if (standalone) StandaloneScoreTerminal.fallback();
+                if (dispatch!=null) GeneralFunctionDispatch.fallback();
                 original.original().execute(source,context,frame);
+                return;
+            }
+            if (dispatch!=null && original.stages().isEmpty()) {
+                // Native bare custom terminal does not enter the modifier loop.
+                if (DIAGNOSTICS) { CUSTOM.increment(); SOURCES.increment(); SINGLE.increment(); }
+                dispatch.invoke(source,modifiers,ExecutionControl.create(context,frame));
                 return;
             }
             if (standalone && original.stages().isEmpty()) {
@@ -173,11 +188,17 @@ final class CompositionalCommandPlan {
             } finally { context.profiler().pop(); }
             if (single==null && many==null) {
                 if (DIAGNOSTICS) EMPTY.increment();
+                if (dispatch!=null) GeneralFunctionDispatch.skipped();
                 return;
             }
             if (DIAGNOSTICS) { SOURCES.add(many==null?1:many.size()); if (many==null) SINGLE.increment(); else MULTI.increment(); }
             if (transfer!=null) {
                 transfer.runTerminal(single,many,modifiers,context,frame);
+            } else if (dispatch!=null) {
+                if (DIAGNOSTICS) CUSTOM.increment();
+                var control=ExecutionControl.create(context,frame);
+                if (many==null) dispatch.invoke(single,modifiers,control);
+                else for(var transformed:many) dispatch.invoke(transformed,modifiers,control);
             } else if (custom!=null) {
                 if (DIAGNOSTICS) CUSTOM.increment();
                 var control=ExecutionControl.create(context,frame);
@@ -239,6 +260,8 @@ final class CompositionalCommandPlan {
                         null,call.executor(),call.predicates().stages().size(),null,call.predicates(),false);
             }
         }
+        var general=GeneralFunctionDispatch.lower(plan,owner);
+        if(general!=null) { if(DIAGNOSTICS) LOWERED.increment(); return general; }
         if (!plan.nativeRedirectsThenRun()) return null;
         var stages=new ArrayList<Stage>();
         boolean forked=false;
@@ -292,6 +315,6 @@ final class CompositionalCommandPlan {
                 +" ir064_call_fallbacks="+CALL_FALLBACK.sum()+" ir064_call_reused="+CALL_REUSED.sum()
                 +" ir064_call_empty_debits="+CALL_EMPTY_DEBITS.sum()+" ir064_call_proofs="+CALL_PROOFS.sum()
                 +" ir064_store_callbacks="+STORE_CALLBACK.sum()+" ir064_single="+SINGLE.sum()+" ir064_multi="+MULTI.sum()
-                +ReturnControlTransfer.diagnostics()+StandaloneScoreTerminal.diagnostics();
+                +ReturnControlTransfer.diagnostics()+StandaloneScoreTerminal.diagnostics()+GeneralFunctionDispatch.diagnostics();
     }
 }
