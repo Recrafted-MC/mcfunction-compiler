@@ -1,9 +1,6 @@
 name: IR-074 native scheduling contract audit
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir074-native-audit.yml']
 permissions:
   contents: read
 jobs:
