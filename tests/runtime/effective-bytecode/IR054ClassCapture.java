@@ -13,7 +13,7 @@ public final class IR054ClassCapture {
     private static final String[] PREFIXES = {
         "net/minecraft/commands/", "net/minecraft/server/commands/",
         "net/minecraft/world/scores/", "net/minecraft/world/level/storage/",
-        "net/minecraft/world/level/entity/", "net/minecraft/server/level/",
+        "net/minecraft/world/level/timers/", "net/minecraft/world/level/entity/", "net/minecraft/server/level/",
         "net/minecraft/world/entity/", "net/minecraft/nbt/",
         "net/minecraft/server/ServerFunction", "net/minecraft/server/MinecraftServer",
         "net/minecraft/server/ServerScoreboard", "net/minecraft/server/permissions/",
