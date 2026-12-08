@@ -47,7 +47,7 @@ final class CompositionalCommandPlan {
                 ChainModifiers modifiers, ExecuteCommand<CommandSourceStack> ordinary,
                 CustomCommandExecutor<CommandSourceStack> custom, int typedStageCount,
                 TypedScoreIR.Effects terminalEffects, CompoundScoreIR.Plan scalarCall,
-                boolean allowInitialCallback, ReturnControlTransfer.Transfer transfer)
+                boolean allowInitialCallback, ReturnControlTransfer.Transfer transfer, boolean standalone)
             implements UnboundEntryAction<CommandSourceStack> {
         Plan { stages=List.copyOf(stages); }
         Plan(ParsedCommandPlan original,List<Stage> stages,ContextChain<CommandSourceStack> terminalChain,
@@ -56,18 +56,35 @@ final class CompositionalCommandPlan {
              TypedScoreIR.Effects terminalEffects,CompoundScoreIR.Plan scalarCall,boolean allowInitialCallback) {
             this(original,stages,terminalChain,modifiers,ordinary,custom,typedStageCount,terminalEffects,scalarCall,allowInitialCallback,null);
         }
+        Plan(ParsedCommandPlan original,List<Stage> stages,ContextChain<CommandSourceStack> terminalChain,
+             ChainModifiers modifiers,ExecuteCommand<CommandSourceStack> ordinary,
+             CustomCommandExecutor<CommandSourceStack> custom,int typedStageCount,
+             TypedScoreIR.Effects terminalEffects,CompoundScoreIR.Plan scalarCall,boolean allowInitialCallback,
+             ReturnControlTransfer.Transfer transfer) {
+            this(original,stages,terminalChain,modifiers,ordinary,custom,typedStageCount,terminalEffects,scalarCall,allowInitialCallback,transfer,false);
+        }
         @Override public void execute(CommandSourceStack source, ExecutionContext<CommandSourceStack> context, Frame frame) {
             if (PublisherCoverage.ENABLED) PublisherCoverage.boundaryEntry(original.original());
             if (DIAGNOSTICS) ENTERED.increment();
             if (transfer!=null) ReturnControlTransfer.entered();
+            if (standalone) StandaloneScoreTerminal.entered();
             // Pre-effect fallback only. Store stages may create callbacks;
             // these must flow into subsequent stages and native terminals.
             if (scalarCall!=null && DIAGNOSTICS) CALL_ENTERED.increment();
             if (context.tracer()!=null || (!allowInitialCallback && source.callback()!=CommandResultCallback.EMPTY)
-                    || (context.forkLimit()<=1 && (transfer!=null ? !stages.isEmpty() : scalarCall==null || !scalarCall.stages().isEmpty()))) {
+                    || (context.forkLimit()<=1 && ((transfer!=null || standalone) ? !stages.isEmpty() : scalarCall==null || !scalarCall.stages().isEmpty()))) {
                 if (DIAGNOSTICS) { FALLBACK.increment(); if (scalarCall!=null) CALL_FALLBACK.increment(); }
                 if (transfer!=null) ReturnControlTransfer.fallback();
+                if (standalone) StandaloneScoreTerminal.fallback();
                 original.original().execute(source,context,frame);
+                return;
+            }
+            if (standalone && original.stages().isEmpty()) {
+                // Native BuildContexts + ContinuationTask's one-source path:
+                // no modifier profiler section, no fork check or extra debit.
+                if (DIAGNOSTICS) { ORDINARY.increment(); SOURCES.increment(); SINGLE.increment(); }
+                StandaloneScoreTerminal.queued(1);
+                context.queueNext(new CommandQueueEntry<>(frame,ordinary.bind(source)));
                 return;
             }
             if (transfer!=null && transfer.kind()!=ReturnControlTransfer.Kind.RUN && original.stages().isEmpty()) {
@@ -168,6 +185,7 @@ final class CompositionalCommandPlan {
                 else for (var transformed:many) custom.run(transformed,terminalChain,modifiers,control);
             } else {
                 if (DIAGNOSTICS) ORDINARY.increment();
+                if (standalone) StandaloneScoreTerminal.queued(many==null?1:many.size());
                 // Keep native deferred terminal quota, callbacks and errors.
                 if (many==null) context.queueNext(new CommandQueueEntry<>(frame,ordinary.bind(single)));
                 else ContinuationTask.schedule(context,frame,many,
@@ -274,6 +292,6 @@ final class CompositionalCommandPlan {
                 +" ir064_call_fallbacks="+CALL_FALLBACK.sum()+" ir064_call_reused="+CALL_REUSED.sum()
                 +" ir064_call_empty_debits="+CALL_EMPTY_DEBITS.sum()+" ir064_call_proofs="+CALL_PROOFS.sum()
                 +" ir064_store_callbacks="+STORE_CALLBACK.sum()+" ir064_single="+SINGLE.sum()+" ir064_multi="+MULTI.sum()
-                +ReturnControlTransfer.diagnostics();
+                +ReturnControlTransfer.diagnostics()+StandaloneScoreTerminal.diagnostics();
     }
 }
