@@ -97,8 +97,12 @@ def reset(c,name,n=3,gate=1):
     if name.startswith("capacity"):
         c.command("function fc_ir:ir071_full_setup")
         assert count(c,"@e[tag=fc071_full]")==1
-        c.command("execute store result score #cap fc_ir run data get entity @e[tag=fc071_full,limit=1] Tags")
-        assert prior.score(c,"#cap")==1024
+        # Check the last valid and first invalid list index without emitting
+        # the full NBT list (large RCON replies can span packets).
+        c.command("execute store success score #cap fc_ir run execute if data entity @e[tag=fc071_full,limit=1] Tags[1023]")
+        assert prior.score(c,"#cap")==1
+        c.command("execute store success score #cap fc_ir run execute if data entity @e[tag=fc071_full,limit=1] Tags[1024]")
+        assert prior.score(c,"#cap")==0
 def tag_snapshot(c):
     r={}
     for i in range(1,4):
