@@ -21,7 +21,7 @@ ROOTS={
     "tag":[f"function {TAG}"],
     "tag_empty":["function #fc_ir:ir069_empty"],
     "tag_missing":["function #fc_ir:ir069_missing",AFTER],
-    "missing":["function fc_ir:ir069_missing {value:3}",AFTER],
+    "missing":["function fc_ir:ir069_nonexistent {value:3}",AFTER],
     "inline":[f"function {M} {{value:3}}"],
     "storage_whole":[f"function {M} with storage fc_ir:args"],
     "storage_path":[f"function {M} with storage fc_ir:args nested"],
