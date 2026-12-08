@@ -61,7 +61,7 @@ def fixture(path):
     (fn / "spawn_actors.mcfunction").write_text("\n".join(spawn) + "\n")
     (fn / "observe.mcfunction").write_text("\n".join(observe) + "\n")
 
-def run(pack, arm):
+def run(pack, arm, *, diagnostics=False):
     work = sa.ROOT / "build/runtime-runs" / ("ir066-spawn-" + arm)
     if work.exists():
         shutil.rmtree(work)
@@ -118,6 +118,7 @@ def run(pack, arm):
         c.command(f"scoreboard players set #armed {OBJECTIVE} 0")
         c.command(f"scoreboard players set #ticks {OBJECTIVE} 0")
         c.command("gamerule sendCommandFeedback false")
+        before = c.command("functioncompiler ir008") if diagnostics else None
         c.command(f"function {NS}:spawn_actors")
         deadline = time.monotonic() + 120
         ticks = 0
@@ -139,8 +140,10 @@ def run(pack, arm):
             actors.append(record)
         for bot in bots:
             bot.assert_connected()
+        after = c.command("functioncompiler ir008") if diagnostics else None
         return {"arm": arm, "ticks": ticks, "connected_players": len(bots), "actors": actors,
-                "passed": all(a["passed"] for a in actors)}
+                "passed": all(a["passed"] for a in actors),
+                **({"diagnostics_before":before,"diagnostics_after":after} if diagnostics else {})}
     finally:
         for bot in bots:
             bot.close()
