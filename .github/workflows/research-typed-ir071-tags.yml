@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
 jobs:
+  # Corrected bounded tag-capacity oracle.
   differential:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
