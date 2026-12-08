@@ -86,4 +86,4 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 
 [IR-075 — Typed effect terminals](compiler-typed-ir-075.md) prebinds effect operands with live native selection and singleton feedback; accepted in scoped native, reentrant, inherited and pinned publisher qualification; no CPU claim.
 
-[IR-076 — Generalized target-selection terminals (typed teleport)](compiler-typed-ir-076.md) resolves the residual targets label to native tp alias and teleport forms; exact semantic, Vein Miner and Blastback qualification accepted, Spawn Animations gate pending.
+[IR-076 — Generalized target-selection terminals (typed teleport)](compiler-typed-ir-076.md) resolves the residual targets label to native tp alias and teleport forms; accepted in scoped native, reentrant, inherited and all pinned publisher qualification; no CPU claim.
