@@ -1,0 +1,65 @@
+name: IR-078B selective macro factorial
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  factorial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        metric: [cpu, allocation]
+        block: [0, 1, 2, 3]
+        include:
+          - metric: mechanism
+            block: 0
+    env:
+      ORG_GRADLE_PROJECT_fcIntegrationFixtures: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Static contracts and production build
+        run: |
+          python3 -m py_compile scripts/ci_typed_ir078b.py scripts/run_veinminer_profile.py
+          python3 -m unittest discover -s tests -p test_ir078b.py -v
+          javac --add-modules jdk.attach -d /tmp/ir078b scripts/Ir077AllocationProbe.java
+          ./gradlew --no-daemon clean build
+          python3 scripts/check_compiler_jar.py production
+      - name: Factorial publisher campaign
+        run: python3 -u scripts/ci_typed_ir078b.py ${{ matrix.metric }} ${{ matrix.block }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078b-${{ matrix.metric }}-${{ matrix.block }}
+          path: build/reports/
+          retention-days: 30
+  summary:
+    if: always()
+    needs: factorial
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ir078b-*
+          path: raw
+      - run: python3 scripts/ci_typed_ir078b.py summary raw
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078b-summary
+          path: build/reports/
+          retention-days: 30

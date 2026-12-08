@@ -396,6 +396,11 @@ def main() -> int:
     ir065_arm = os.environ.get("FC_IR065_RUN_ARM")
     ir065_output = Path(os.environ["FC_IR065_OUTPUT"]) if ir065_arm else None
     ir077_arm = os.environ.get("FC_IR077_RUN_ARM")
+    ir078b_arm = os.environ.get("FC_IR078B_ARM")
+    ir078b_metrics = os.environ.get("FC_IR078B_METRICS") == "true"
+    if ir078b_arm:
+        assert ir078b_arm in ("A","B","C","D") and ir077_arm == ("ir076" if ir078b_arm in ("B","D") else "native")
+        assert not ir078b_metrics or ir078b_arm in ("C","D")
     ir077_probe = None
     ir078_recording = None
     if ir077_arm:
@@ -405,14 +410,14 @@ def main() -> int:
         assert args.stack=="fabric" and args.compiler_mode=="off" and args.no_spark
     compiler_enabled = args.compiler_mode != "off"
     callback_metrics_enabled = args.count_command_callbacks
-    selective_macro_metrics_enabled = args.count_selective_macro_arguments
+    selective_macro_metrics_enabled = args.count_selective_macro_arguments or ir078b_metrics
     score_add_metrics_enabled = args.compiler_mode in {
         "score-add-instrumented",
         "fused",
     }
     capture_spark = not args.no_spark
     capture_jfr_cpu = args.capture_jfr_cpu
-    compiler_probe_active = compiler_enabled or callback_metrics_enabled or ir065_arm in ('validated','consolidated') or ir077_arm in ('ir075','ir076')
+    compiler_probe_active = compiler_enabled or callback_metrics_enabled or ir065_arm in ('validated','consolidated') or ir077_arm in ('ir075','ir076') or bool(ir078b_arm)
     diagnostics = []
     if callback_metrics_enabled:
         diagnostics.append("command callback counters")
@@ -587,6 +592,9 @@ def main() -> int:
             if ir077_arm:
                 from ci_typed_ir077_measurement import flags as ir077_flags
                 environment.update(ir077_flags(ir077_arm, "vm"))
+            if ir078b_arm:
+                from ci_typed_ir078b import arm_flags
+                environment.update(arm_flags(ir078b_arm, ir078b_metrics))
             gradle = [
                 "--no-daemon",
                 "-Dorg.gradle.jvmargs=-Xmx1G -Dfile.encoding=UTF-8",
@@ -634,13 +642,18 @@ def main() -> int:
             substitutes_compilation = args.compiler_mode in SUBSTITUTES_COMPILATION
             for invariant in (
                 "FC_PROBE present=true",
-                f"wrapped={str(compiler_probe_active).lower()}",
+                f"wrapped={str(compiler_probe_active if not ir078b_arm else ir078b_arm in ('B','C','D')).lower()}",
                 "tag_same_instance=true",
                 f"delegates_original={str(not substitutes_compilation).lower()}",
                 "original_fallback_retained=true",
             ):
                 if invariant not in compiler_status:
                     raise RuntimeError(f"Compiler probe failed {invariant}: {compiler_status!r}")
+            if ir078b_arm:
+                assert f"selective_macro_arguments_enabled={str(ir078b_arm in ('C','D')).lower()}" in compiler_status,compiler_status
+                assert f"selective_macro_arguments_metrics_enabled={str(ir078b_metrics).lower()}" in compiler_status,compiler_status
+                typed_status=rcon.command("functioncompiler status")
+                assert ("typed_profile=validated" in typed_status)==(ir078b_arm in ("B","D")),typed_status
             if args.compiler_mode == "selective-macro":
                 for invariant in (
                     "selective_macro_arguments_enabled=true",
@@ -1087,6 +1100,7 @@ def main() -> int:
             "benchmark": "PERF-011",
             "ir065_arm": ir065_arm, "ir065_before": ir065_before, "ir065_after": ir065_after,
             "ir077_arm": ir077_arm, "ir077_allocation": ir077_allocation,
+            "ir078b_arm": ir078b_arm, "ir078b_metrics": ir078b_metrics,
             "ir078_profile": ir078_profile,
             "datapack": "Vein Miner 5.3.0 (26.3)",
             "datapack_sha256": sha256(PACK),
