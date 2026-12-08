@@ -1,9 +1,6 @@
 name: IR-075 typed effect qualification
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir075-effects.yml']
 permissions:
   contents: read
 jobs:
