@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
 jobs:
+  # Corrected missing-target fixture (nonexistent ID, not recursion).
   differential:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
