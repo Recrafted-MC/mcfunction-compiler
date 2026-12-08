@@ -1,6 +1,6 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "84a557747f84a30f78f3c341de684939553eda3a",
+  "checkpoint": "10dcf9d6e973e713e59a2b771274bba59219e204",
   "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts",
   "artifacts": [
     {
@@ -1633,6 +1633,78 @@
       "name": "ir072-partial-write-repeat",
       "size": 139770,
       "digest": "sha256:e12b36f6483cb5745b7bf6bf427b8e1df9e171dde8d45de8482a4020240af377",
+      "expired": false
+    },
+    {
+      "run": 48009267357,
+      "id": 16144936274,
+      "name": "ir073-effective-data-contract",
+      "size": 96679,
+      "digest": "sha256:683135dea3b7dfaa3f6d7a44a8d451e574fd831be0b42cea205e8cf86ea564a9",
+      "expired": false
+    },
+    {
+      "run": 48009411818,
+      "id": 16145072289,
+      "name": "ir073-effective-data-contract",
+      "size": 118514,
+      "digest": "sha256:59e6e3f40ebe11fd7d2abd69e011ec0b1f97a4f15c3051452a9b1736f7ec289b",
+      "expired": false
+    },
+    {
+      "run": 48010373266,
+      "id": 16146250459,
+      "name": "ir073-publisher-blastback",
+      "size": 9316253,
+      "digest": "sha256:a3c31b5e402c3a0be155c968cc8446a1811fe49dbd40e9edcc7018e54e7b2c58",
+      "expired": false
+    },
+    {
+      "run": 48010373266,
+      "id": 16145995513,
+      "name": "ir073-reentrant",
+      "size": 105517,
+      "digest": "sha256:13e2dab0cbb66b88d181cab4d847359ae8be3a9390a4a74141086bcbfbe09b25",
+      "expired": false
+    },
+    {
+      "run": 48010373266,
+      "id": 16144982097,
+      "name": "ir073-ir072-regression",
+      "size": 140123,
+      "digest": "sha256:4111247736ffe31f5a3d52b496bedc396f65a3843fc87c00609761a09225e07a",
+      "expired": false
+    },
+    {
+      "run": 48010373266,
+      "id": 16144294970,
+      "name": "ir073-publisher-veinminer",
+      "size": 271331,
+      "digest": "sha256:1c4dd6d738655d5249187e2993ac4bbbdc06ee06cdb23ea03e2a85c88b042a92",
+      "expired": false
+    },
+    {
+      "run": 48010373266,
+      "id": 16144099214,
+      "name": "ir073-native",
+      "size": 144742,
+      "digest": "sha256:28e5b94ebd480d84e15a970b95f6e56cd3df7765a31f42f1e023da57d1cf712d",
+      "expired": false
+    },
+    {
+      "run": 48010373266,
+      "id": 16145905682,
+      "name": "ir073-publisher-spawn-animations",
+      "size": 488116,
+      "digest": "sha256:3f926578dc1bd016cac32d409f7c215c5e464a2d2353fb9a7a29dc25f5203f0a",
+      "expired": false
+    },
+    {
+      "run": 48010906472,
+      "id": 16145097362,
+      "name": "ir073-copy-repeat",
+      "size": 146190,
+      "digest": "sha256:b4540a1e2a67ab6c24eeb258cfdf50475c9b271033d9912152ed16ad0acbcfb9",
       "expired": false
     }
   ]
