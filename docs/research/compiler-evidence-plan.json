@@ -1,6 +1,6 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "91ea5ca65fa77ae0f9b676c48b849c75a45c065f",
+  "checkpoint": "87fc443aed0a23c186ed6f4f16fcd9f3b1b7c724",
   "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts",
   "artifacts": [
     {
@@ -1193,6 +1193,14 @@
       "name": "ir067-inherited-043",
       "size": 145134,
       "digest": "sha256:002ab05a746fec874b685c92c38100d69d704034678b9f59d7c28107d0f3b3f7",
+      "expired": false
+    },
+    {
+      "run": 47968252514,
+      "id": 16127416827,
+      "name": "ir067-spawn-repeat",
+      "size": 102302,
+      "digest": "sha256:6488653faa7ec1f12ff8b9b9eed8b3affb60d7088c174d92347976447c4df4c8",
       "expired": false
     }
   ]
