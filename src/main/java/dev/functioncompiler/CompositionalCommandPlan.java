@@ -38,7 +38,14 @@ final class CompositionalCommandPlan {
     static boolean enabled() { return ENABLED; }
     record Stage(CommandContext<CommandSourceStack> parsed, boolean forked,
                  CompositionalPredicateStages.Effects effects,
-                 CompositionalPredicateStages.Typed typed) {
+                 CompositionalPredicateStages.Typed typed, boolean summon) {
+        Stage(CommandContext<CommandSourceStack> parsed,boolean forked,
+              CompositionalPredicateStages.Effects effects,CompositionalPredicateStages.Typed typed) {
+            this(parsed,forked,effects,typed,false);
+        }
+        Stage(CommandContext<CommandSourceStack> parsed,boolean forked,boolean summon) {
+            this(parsed,forked,CompositionalPredicateStages.Effects.nativeStage(),null,summon);
+        }
         Stage(CommandContext<CommandSourceStack> parsed, boolean forked) {
             this(parsed,forked,CompositionalPredicateStages.Effects.nativeStage(),null);
         }
@@ -47,7 +54,7 @@ final class CompositionalCommandPlan {
                 ChainModifiers modifiers, ExecuteCommand<CommandSourceStack> ordinary,
                 CustomCommandExecutor<CommandSourceStack> custom, int typedStageCount,
                 TypedScoreIR.Effects terminalEffects, CompoundScoreIR.Plan scalarCall,
-                boolean allowInitialCallback, ReturnControlTransfer.Transfer transfer, boolean standalone, GeneralFunctionDispatch.Call dispatch)
+                boolean allowInitialCallback, ReturnControlTransfer.Transfer transfer, boolean standalone, GeneralFunctionDispatch.Call dispatch, ContextTransferStages.Shape contextTransfer)
             implements UnboundEntryAction<CommandSourceStack> {
         Plan { stages=List.copyOf(stages); }
         Plan(ParsedCommandPlan original,List<Stage> stages,ContextChain<CommandSourceStack> terminalChain,
@@ -70,21 +77,30 @@ final class CompositionalCommandPlan {
              ReturnControlTransfer.Transfer transfer,boolean standalone) {
             this(original,stages,terminalChain,modifiers,ordinary,custom,typedStageCount,terminalEffects,scalarCall,allowInitialCallback,transfer,standalone,null);
         }
+        Plan(ParsedCommandPlan original,List<Stage> stages,ContextChain<CommandSourceStack> terminalChain,
+             ChainModifiers modifiers,ExecuteCommand<CommandSourceStack> ordinary,
+             CustomCommandExecutor<CommandSourceStack> custom,int typedStageCount,
+             TypedScoreIR.Effects terminalEffects,CompoundScoreIR.Plan scalarCall,boolean allowInitialCallback,
+             ReturnControlTransfer.Transfer transfer,boolean standalone,GeneralFunctionDispatch.Call dispatch) {
+            this(original,stages,terminalChain,modifiers,ordinary,custom,typedStageCount,terminalEffects,scalarCall,allowInitialCallback,transfer,standalone,dispatch,null);
+        }
         @Override public void execute(CommandSourceStack source, ExecutionContext<CommandSourceStack> context, Frame frame) {
             if (PublisherCoverage.ENABLED) PublisherCoverage.boundaryEntry(original.original());
             if (DIAGNOSTICS) ENTERED.increment();
             if (transfer!=null) ReturnControlTransfer.entered();
             if (standalone) StandaloneScoreTerminal.entered();
             if (dispatch!=null) GeneralFunctionDispatch.entered();
+            if (contextTransfer!=null) ContextTransferStages.entered();
             // Pre-effect fallback only. Store stages may create callbacks;
             // these must flow into subsequent stages and native terminals.
             if (scalarCall!=null && DIAGNOSTICS) CALL_ENTERED.increment();
             if (context.tracer()!=null || (!allowInitialCallback && source.callback()!=CommandResultCallback.EMPTY)
-                    || (context.forkLimit()<=1 && ((transfer!=null || standalone || dispatch!=null) ? !stages.isEmpty() : scalarCall==null || !scalarCall.stages().isEmpty()))) {
+                    || (context.forkLimit()<=1 && ((transfer!=null || standalone || dispatch!=null || contextTransfer!=null) ? !stages.isEmpty() : scalarCall==null || !scalarCall.stages().isEmpty()))) {
                 if (DIAGNOSTICS) { FALLBACK.increment(); if (scalarCall!=null) CALL_FALLBACK.increment(); }
                 if (transfer!=null) ReturnControlTransfer.fallback();
                 if (standalone) StandaloneScoreTerminal.fallback();
                 if (dispatch!=null) GeneralFunctionDispatch.fallback();
+                if (contextTransfer!=null) ContextTransferStages.fallback();
                 original.original().execute(source,context,frame);
                 return;
             }
@@ -124,6 +140,7 @@ final class CompositionalCommandPlan {
             }
             if (DIAGNOSTICS && allowInitialCallback && source.callback()!=CommandResultCallback.EMPTY)
                 STORE_CALLBACK.increment();
+            if (contextTransfer!=null) ContextTransferStages.nested(contextTransfer.nestedRuns());
             CommandSourceStack single=source;
             List<CommandSourceStack> many=null;
             int limit=context.forkLimit();
@@ -135,6 +152,7 @@ final class CompositionalCommandPlan {
                     if (DIAGNOSTICS) DEBITS.increment();
                     if (single==null && many==null) {
                         if (DIAGNOSTICS) EMPTY_DEBITS.increment();
+                        if (stage.summon()) ContextTransferStages.summonEmpty();
                         continue;
                     }
                     if (predicates!=null) predicates.begin(stage);
@@ -189,9 +207,14 @@ final class CompositionalCommandPlan {
             if (single==null && many==null) {
                 if (DIAGNOSTICS) EMPTY.increment();
                 if (dispatch!=null) GeneralFunctionDispatch.skipped();
+                if (contextTransfer!=null) ContextTransferStages.skipped();
                 return;
             }
             if (DIAGNOSTICS) { SOURCES.add(many==null?1:many.size()); if (many==null) SINGLE.increment(); else MULTI.increment(); }
+            if (contextTransfer!=null) {
+                if(custom!=null) ContextTransferStages.custom(many==null?1:many.size());
+                else ContextTransferStages.ordinary(many==null?1:many.size());
+            }
             if (transfer!=null) {
                 transfer.runTerminal(single,many,modifiers,context,frame);
             } else if (dispatch!=null) {
@@ -224,7 +247,16 @@ final class CompositionalCommandPlan {
             // The session has already invalidated the prefix; no replay.
         }
         if (DIAGNOSTICS) MODIFIERS.increment();
-        return ContextChain.runModifier(stage.parsed(),source,(c,s,r)->{},stage.forked());
+        if (!stage.summon()) return ContextChain.runModifier(stage.parsed(),source,(c,s,r)->{},stage.forked());
+        ContextTransferStages.summonAttempt();
+        try {
+            var result=ContextChain.runModifier(stage.parsed(),source,(c,s,r)->{},stage.forked());
+            ContextTransferStages.summonResult(result.size());
+            return result;
+        } catch(CommandSyntaxException error) {
+            ContextTransferStages.summonError();
+            throw error;
+        }
     }
     private static void limitError(CommandSourceStack source,ExecutionContext<CommandSourceStack> context,
                                    boolean forked,int limit) {
@@ -262,6 +294,8 @@ final class CompositionalCommandPlan {
         }
         var general=GeneralFunctionDispatch.lower(plan,owner);
         if(general!=null) { if(DIAGNOSTICS) LOWERED.increment(); return general; }
+        var contextTransfer=ContextTransferStages.lower(plan,owner);
+        if(contextTransfer!=null) { if(DIAGNOSTICS) LOWERED.increment(); return contextTransfer; }
         if (!plan.nativeRedirectsThenRun()) return null;
         var stages=new ArrayList<Stage>();
         boolean forked=false;
@@ -315,6 +349,6 @@ final class CompositionalCommandPlan {
                 +" ir064_call_fallbacks="+CALL_FALLBACK.sum()+" ir064_call_reused="+CALL_REUSED.sum()
                 +" ir064_call_empty_debits="+CALL_EMPTY_DEBITS.sum()+" ir064_call_proofs="+CALL_PROOFS.sum()
                 +" ir064_store_callbacks="+STORE_CALLBACK.sum()+" ir064_single="+SINGLE.sum()+" ir064_multi="+MULTI.sum()
-                +ReturnControlTransfer.diagnostics()+StandaloneScoreTerminal.diagnostics()+GeneralFunctionDispatch.diagnostics();
+                +ReturnControlTransfer.diagnostics()+StandaloneScoreTerminal.diagnostics()+GeneralFunctionDispatch.diagnostics()+ContextTransferStages.diagnostics();
     }
 }
