@@ -1,7 +1,7 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "bb9ed7ea2e19011cf432c1e238cf61e73bcd7c04",
-  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary",
+  "checkpoint": "ebe7ca8730785e21b69bc75c66c52342bfab759a",
+  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join",
   "artifacts": [
     {
       "run": 45306171166,
@@ -2385,6 +2385,14 @@
       "name": "ir078b-allocation-0",
       "size": 196593,
       "digest": "sha256:270a6af5bde3d3219d6e105f51db50adbbc2782acc2323e41931475750945dad",
+      "expired": false
+    },
+    {
+      "run": 48148913957,
+      "id": 16211010256,
+      "name": "ir078c1-native-custom-data-contract",
+      "size": 273037,
+      "digest": "sha256:daf3672ae17e4fb6cc94f4e03b1303b270d7e4a641922a5080aef1a3f103cf7a",
       "expired": false
     }
   ]

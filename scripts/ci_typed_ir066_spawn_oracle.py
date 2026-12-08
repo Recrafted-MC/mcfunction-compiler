@@ -67,6 +67,9 @@ def run(pack, arm, *, diagnostics=False, census=False, measurement=None):
         shutil.rmtree(work)
     packs = work / "world/datapacks"
     packs.mkdir(parents=True)
+    if os.environ.get("FC_IR078C0_STACK"):
+        from ci_typed_ir078c0 import install_stack
+        install_stack(work,os.environ["FC_IR078C0_STACK"])
     shutil.copy2(pack.path, packs / "spawnanimations.zip")
     assert sa.sha256(packs / "spawnanimations.zip") == sa.SPAWN_PACK_SHA256
     fixture(packs / NS)
@@ -94,6 +97,9 @@ def run(pack, arm, *, diagnostics=False, census=False, measurement=None):
     bots = []
     try:
         c = wait_for_rcon(p, rcon_port, pw, timeout_seconds=300)
+        if os.environ.get("FC_IR078C0_STACK"):
+            from ci_typed_ir078c0 import verify_stack
+            verify_stack(c,os.environ["FC_IR078C0_STACK"],OUT)
         enabled = c.command("datapack list enabled").lower()
         assert "spawnanimations" in enabled and NS in enabled, enabled
         for name in NAMES:

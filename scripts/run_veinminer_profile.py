@@ -404,7 +404,7 @@ def main() -> int:
     ir077_probe = None
     ir078_recording = None
     if ir077_arm:
-        assert not ir065_arm and args.stack == "fabric" and args.compiler_mode == "off" and args.no_spark and args.capture_server_thread_cpu
+        assert not ir065_arm and (args.stack == "fabric" or (os.environ.get("FC_IR078C0_STACK")==args.stack and args.stack in ("lithium","lb113"))) and args.compiler_mode == "off" and args.no_spark and args.capture_server_thread_cpu
         ir065_output = Path(os.environ["FC_IR077_OUTPUT"])
     if ir065_arm:
         assert args.stack=="fabric" and args.compiler_mode=="off" and args.no_spark
@@ -633,6 +633,9 @@ def main() -> int:
             if objective not in objectives:
                 raise RuntimeError(f"Vein Miner did not initialize {objective}: {objectives!r}")
 
+        if os.environ.get("FC_IR078C0_STACK"):
+            from ci_typed_ir078c0 import verify_stack
+            verify_stack(rcon, args.stack, ir065_output)
         compiler_status = None
         if args.stack != "vanilla":
             compiler_status = rcon.command("function_compiler_probe status")

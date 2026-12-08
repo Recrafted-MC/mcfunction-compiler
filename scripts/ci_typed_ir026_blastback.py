@@ -118,6 +118,9 @@ def launch(mode:str):
     work=RUNS/("ci-ir026-blastback-"+mode)
     if work.exists():shutil.rmtree(work)
     work.mkdir(parents=True)
+    if os.environ.get("FC_IR078C0_STACK"):
+        from ci_typed_ir078c0 import install_stack
+        install_stack(work,os.environ["FC_IR078C0_STACK"])
     packs=work/"world/datapacks"
     packs.mkdir(parents=True)
     dest=packs/"blastback.zip"
@@ -148,6 +151,9 @@ def launch(mode:str):
                           stdin=subprocess.PIPE)
     try:
         client=wait_for_rcon(proc,rcon_port,password,timeout_seconds=300)
+        if os.environ.get("FC_IR078C0_STACK"):
+            from ci_typed_ir078c0 import verify_stack
+            verify_stack(client,os.environ["FC_IR078C0_STACK"],OUT)
         listed=client.command("datapack list enabled")
         if "blastback" not in listed.lower():
             raise AssertionError(f"Original publisher unavailable in {mode}: {listed}")

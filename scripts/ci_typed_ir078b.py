@@ -21,15 +21,18 @@ def arm_flags(arm,metrics=False):
 def write(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(json.dumps(obj,indent=2)+"\n")
-def boot(arm,metric,dest):
+def boot(arm,metric,dest,stack="fabric"):
     dest.mkdir(parents=True,exist_ok=True)
     env={k:v for k,v in os.environ.items() if not k.startswith("FC_")}
     env.update(FC_IR077_RUN_ARM="ir076" if arm in ("B","D") else "native",
         FC_IR077_METRIC="allocation" if metric=="allocation" else "cpu",
         FC_IR077_OUTPUT=str(dest),FC_IR078B_ARM=arm,
         FC_IR078B_METRICS=str(metric=="mechanism").lower())
+    if stack!="fabric":
+        assert stack in ("lithium","lb113")
+        env["FC_IR078C0_STACK"]=stack
     cmd=[sys.executable,str(ROOT/"scripts/run_veinminer_profile.py"),
-        "--stack","fabric","--compiler-mode","off","--side","4","--capture-timeout","150",
+        "--stack",stack,"--compiler-mode","off","--side","4","--capture-timeout","150",
         "--no-spark","--capture-server-thread-cpu","--tick-stability-diagnostics",
         "--setup-rcon-timeout-seconds","30","--startup-readiness-record",str(dest/"startup.json")]
     with (dest/"runner.log").open("w") as log:
