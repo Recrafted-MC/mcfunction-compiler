@@ -66,6 +66,7 @@ final class ContextTransferStages {
         TagMutationTerminal.Kind tagMutation=null;
         GeneralScoreTerminal.Kind generalScore=null;
         DataTerminal.Kind dataTerminal=null;
+        ScheduleTerminal.Kind scheduleTerminal=null;
         GeneralFunctionDispatch.Call dispatch=null;
         if(callback instanceof CustomCommandExecutor<?> executor) {
             if(callback.getClass().getNestHost()!=net.minecraft.server.commands.FunctionCommand.class)return null;
@@ -85,6 +86,8 @@ final class ContextTransferStages {
             if(tag!=null){terminal=tag.context();tagMutation=tag.kind();}
             var data=DataTerminal.lower(plan,owner);
             if(data!=null){terminal=data.context();dataTerminal=data.kind();}
+            var schedule=ScheduleTerminal.lower(plan,owner);
+            if(schedule!=null){terminal=schedule.context();scheduleTerminal=schedule.kind();}
             ordinary=new ExecuteCommand<>(plan.input(),mods,terminal);
         }
         var prepared=CompositionalPredicateStages.prepare(prefix,owner);
@@ -93,7 +96,7 @@ final class ContextTransferStages {
         // invocations in IR069 as well when its descriptor is present.
         return new CompositionalCommandPlan.Plan(plan,prepared,chain,mods,ordinary,custom,
                 (int)prepared.stream().filter(s->s.typed()!=null).count(),effects,null,false,null,false,
-                dispatch,new Shape(summons,nested),tagMutation,generalScore,dataTerminal);
+                dispatch,new Shape(summons,nested),tagMutation,generalScore,dataTerminal,scheduleTerminal);
     }
     static void entered(){if(DIAGNOSTICS)ENTERED.increment();}
     static void fallback(){if(DIAGNOSTICS)FALLBACKS.increment();}
