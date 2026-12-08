@@ -87,7 +87,7 @@ def entity_snapshot(c):
     c.command(f"execute as {NEW} run scoreboard players operation #sum fc_ir += @s fc_ir")
     result["sum"]=prior.score(c,"#sum")
     for x in (1,4,7):
-        result[f"at{x}"]=count(c,f"@e[type=minecraft:marker,tag=!fc061_marker,x={x},y=64,z=1,distance=..0.2]")
+        result[f"at{x}"]=count(c,f"@e[type=minecraft:marker,tag=!fc061_marker,x={x+0.5},y=64,z=1.5,distance=..0.2]")
     return result
 def snap(c):return prior.snapshot(c)|entity_snapshot(c)
 def invoke(c,name,callback=False):
