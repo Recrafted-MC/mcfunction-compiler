@@ -20,6 +20,7 @@
     "TagCommandAccessor",
     "DataCommandAccessor",
     "ScheduleCommandAccessor",
+    "ScheduleCommandMixin",
     "EntityDataAccessorAccessor",
     "FunctionCommandMacroProviderAccessor",
     "FunctionCommandInvoker",
