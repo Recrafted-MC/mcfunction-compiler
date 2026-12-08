@@ -30,6 +30,8 @@ def fixture(path):
     tag = path / "data/minecraft/tags/function/tick.json"
     tag.parent.mkdir(parents=True)
     tag.write_text(json.dumps({"values": [NS + ":tick"]}))
+    (tag.parent / "load.json").write_text(json.dumps({"values": [NS + ":init"]}))
+    (fn / "init.mcfunction").write_text(f"scoreboard objectives add {OBJECTIVE} dummy\nscoreboard players set #armed {OBJECTIVE} 0\nscoreboard players set #ticks {OBJECTIVE} 0\n")
     (fn / "tick.mcfunction").write_text(f"execute if score #armed {OBJECTIVE} matches 1 if score #ticks {OBJECTIVE} matches ..{WINDOW-1} run function {NS}:observe\n")
     spawn = [f"scoreboard players set #ticks {OBJECTIVE} 0"]
     observe = [f"scoreboard players add #ticks {OBJECTIVE} 1"]
@@ -112,7 +114,7 @@ def run(pack, arm):
         for i, name in enumerate(NAMES):
             c.command(f"tp {name} 20.5 65 {-30.5 + 6*i} 0 0")
         c.command("kill @e[type=!minecraft:player]")
-        c.command(f"scoreboard objectives add {OBJECTIVE} dummy")
+        assert sa.count_score(c, "#armed", OBJECTIVE) == 0
         c.command(f"scoreboard players set #armed {OBJECTIVE} 0")
         c.command(f"scoreboard players set #ticks {OBJECTIVE} 0")
         c.command("gamerule sendCommandFeedback false")
