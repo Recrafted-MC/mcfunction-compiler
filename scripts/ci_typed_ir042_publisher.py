@@ -100,7 +100,7 @@ def options(_):
         "FC_TYPED_IR_COST_POLICY":"",
     }
 
-def event(client,thread=None,label="event",census=False):
+def event(client,thread=None,label="event",census=False,allocation=None):
     oracle.configure_stable_original_scene(client)
     # All samples must start from the verified full stone scene and no active job.
     prior=oracle.observe(client,label+"-before",include_slices=False)
@@ -111,6 +111,9 @@ def event(client,thread=None,label="event",census=False):
     env0=snapshot_jvm_environment(thread[0]) if thread else None
     throttle0=cgroup_throttle_count() if thread else None
     tick0=score(client,"#tick_id","erb.cfg")
+    if allocation is not None:
+        assert thread and not census
+        allocation.start(thread[0])
     before=read_thread_schedstat(*thread) if thread else None
     wall0=time.monotonic_ns()
     spawn,actor=base.verify_started_actor(client)
@@ -125,6 +128,7 @@ def event(client,thread=None,label="event",census=False):
     end=oracle.until(client,tick0+TICKS,time.monotonic()+105)
     after=read_thread_schedstat(*thread) if thread else None
     wall=time.monotonic_ns()-wall0
+    allocation_result=allocation.finish() if allocation is not None else None
     env1=snapshot_jvm_environment(thread[0]) if thread else None
     throttle1=cgroup_throttle_count() if thread else None
     if census:
@@ -137,6 +141,8 @@ def event(client,thread=None,label="event",census=False):
         raise AssertionError("original event did not complete and restore: "+repr(state))
     result={"ticks":end-tick0,"max_sampled_capture":peak,"capture_polls":polls,
             "state":normalized(state),"wall_ns":wall}
+    if allocation_result is not None:
+        result["allocation"]=allocation_result
     if thread:
         cpu=event_cpu_delta(before,after,throttle0,throttle1)
         result.update(cpu=cpu,cpu_ns_per_tick=cpu["server_thread_cpu_running_ns"]/(end-tick0),

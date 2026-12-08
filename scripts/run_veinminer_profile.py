@@ -395,6 +395,11 @@ def main() -> int:
     maximum_work = expected_work + 1
     ir065_arm = os.environ.get("FC_IR065_RUN_ARM")
     ir065_output = Path(os.environ["FC_IR065_OUTPUT"]) if ir065_arm else None
+    ir077_arm = os.environ.get("FC_IR077_RUN_ARM")
+    ir077_probe = None
+    if ir077_arm:
+        assert not ir065_arm and args.stack == "fabric" and args.compiler_mode == "off" and args.no_spark and args.capture_server_thread_cpu
+        ir065_output = Path(os.environ["FC_IR077_OUTPUT"])
     if ir065_arm:
         assert args.stack=="fabric" and args.compiler_mode=="off" and args.no_spark
     compiler_enabled = args.compiler_mode != "off"
@@ -406,7 +411,7 @@ def main() -> int:
     }
     capture_spark = not args.no_spark
     capture_jfr_cpu = args.capture_jfr_cpu
-    compiler_probe_active = compiler_enabled or callback_metrics_enabled or ir065_arm in ('validated','consolidated')
+    compiler_probe_active = compiler_enabled or callback_metrics_enabled or ir065_arm in ('validated','consolidated') or ir077_arm in ('ir075','ir076')
     diagnostics = []
     if callback_metrics_enabled:
         diagnostics.append("command callback counters")
@@ -578,6 +583,9 @@ def main() -> int:
             if ir065_arm:
                 from ci_typed_ir065_coverage import flags
                 environment.update(flags(ir065_arm,"vm"))
+            if ir077_arm:
+                from ci_typed_ir077_measurement import flags as ir077_flags
+                environment.update(ir077_flags(ir077_arm, "vm"))
             gradle = [
                 "--no-daemon",
                 "-Dorg.gradle.jvmargs=-Xmx1G -Dfile.encoding=UTF-8",
@@ -784,6 +792,13 @@ def main() -> int:
             pid, tid = event_thread
             event_cpu_before = read_thread_schedstat(pid, tid)
             event_throttle_before = cgroup_throttle_count()
+        if ir077_arm and os.environ["FC_IR077_METRIC"] == "allocation":
+            from ci_typed_ir077_measurement import AllocationProbe
+            assert event_thread is not None
+            ir077_probe = AllocationProbe(ir065_output / "allocation")
+            ir077_probe.start(event_thread[0])
+            event_cpu_before = read_thread_schedstat(*event_thread)
+            event_throttle_before = cgroup_throttle_count()
         # Set the irreversible intervention boundary before attempting the
         # first mining packet. Any failure from here is never retryable.
         mining_started = True
@@ -838,6 +853,7 @@ def main() -> int:
             event_cpu["work_expected"]=expected_work
             event_cpu["cpu_ns_per_affected_block"]=(
                 event_cpu["server_thread_cpu_running_ns"]/expected_work)
+        ir077_allocation = ir077_probe.finish() if ir077_probe else None
         if jfr_started:
             assert jfr_pid is not None and jfr_path is not None
             jfr_stop = subprocess.run(
@@ -1061,6 +1077,7 @@ def main() -> int:
         result = {
             "benchmark": "PERF-011",
             "ir065_arm": ir065_arm, "ir065_before": ir065_before, "ir065_after": ir065_after,
+            "ir077_arm": ir077_arm, "ir077_allocation": ir077_allocation,
             "datapack": "Vein Miner 5.3.0 (26.3)",
             "datapack_sha256": sha256(PACK),
             "minecraft": "26.3 official server" if args.stack == "vanilla" else "26.3 Fabric Loom development server",
@@ -1298,6 +1315,8 @@ def main() -> int:
         print(json.dumps({"output": str(output), "results": result}, indent=2))
         return 0
     finally:
+        if ir077_probe is not None:
+            ir077_probe.close()
         if jfr_started and jfr_pid is not None and jfr_path is not None:
             # An interrupted/failed gameplay event must not be retried; save
             # best-effort raw samples for forensic review without reclassification.

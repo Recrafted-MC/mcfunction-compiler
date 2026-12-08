@@ -61,7 +61,7 @@ def fixture(path):
     (fn / "spawn_actors.mcfunction").write_text("\n".join(spawn) + "\n")
     (fn / "observe.mcfunction").write_text("\n".join(observe) + "\n")
 
-def run(pack, arm, *, diagnostics=False, census=False):
+def run(pack, arm, *, diagnostics=False, census=False, measurement=None):
     work = sa.ROOT / "build/runtime-runs" / ("ir066-spawn-" + arm)
     if work.exists():
         shutil.rmtree(work)
@@ -83,6 +83,9 @@ def run(pack, arm, *, diagnostics=False, census=False):
     packets = generate_packet_ids(server_jar)
     log = (OUT / ("spawn-" + arm + ".server.log")).open("w")
     env = os.environ | flags(arm, "spawnanimations") | {"FC_IR065_CENSUS": str(census).lower()}
+    if measurement is not None:
+        assert not diagnostics and not census
+        env.update(measurement.flags("spawnanimations"))
     p = subprocess.Popen([str(sa.ROOT / "gradlew"), "--no-daemon",
         "-Dorg.gradle.jvmargs=-Xmx1G -Dfile.encoding=UTF-8", "-PfcJvmArgs=-Xms512M,-Xmx3G",
         f"-PfcRunDirectory={work.relative_to(sa.ROOT)}", "runServer"],
@@ -120,6 +123,8 @@ def run(pack, arm, *, diagnostics=False, census=False):
         c.command("gamerule sendCommandFeedback false")
         before = c.command("functioncompiler ir008") if diagnostics else None
         if census:assert "FC_EXEC started" in c.command("fc_ir065 start")
+        if measurement is not None:
+            measurement.start(p.pid, c)
         c.command(f"function {NS}:spawn_actors")
         deadline = time.monotonic() + 120
         ticks = 0
@@ -128,6 +133,7 @@ def run(pack, arm, *, diagnostics=False, census=False):
             if ticks >= WINDOW:
                 break
             time.sleep(.2)
+        measured = measurement.finish() if measurement is not None else None
         assert ticks == WINDOW, ("fixed observer window failed", ticks)
         if census:assert "overflow=0" in c.command("fc_ir065 stop")
         # Scores cannot change after the fixed observer window ends.
@@ -145,6 +151,7 @@ def run(pack, arm, *, diagnostics=False, census=False):
         after = c.command("functioncompiler ir008") if diagnostics else None
         return {"arm": arm, "ticks": ticks, "connected_players": len(bots), "actors": actors,
                 "passed": all(a["passed"] for a in actors),
+                **({"measurement": measured} if measurement is not None else {}),
                 **({"diagnostics_before":before,"diagnostics_after":after} if diagnostics else {})}
     finally:
         for bot in bots:
