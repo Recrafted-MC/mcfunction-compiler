@@ -1,5 +1,5 @@
 {
-  "source_plan": "2265b37e466ffa2c90a3d6d116ca3638c78e751d",
+  "source_plan": "91ea5ca65fa77ae0f9b676c48b849c75a45c065f",
   "repository": "Recrafted-MC/mcfunction-compiler",
   "artifacts": [
     {
@@ -1677,6 +1677,126 @@
       "sha256": "37f12fd7a6038c01f2a490d0ddfbfbd8baf68ce29dc11c2031481152b7158ad1",
       "path": "evidence/compiler/16124002595-ir066-residual-detail.zip",
       "bytes": 368632
+    },
+    {
+      "run": 47967281070,
+      "id": 16127130503,
+      "name": "ir067-native-differential",
+      "size": 123885,
+      "digest": "sha256:03bbe1eecb2e6d2649a92197afddc6cb5c3eac41e3f3c8065bceb72b6a6071d9",
+      "expired": false,
+      "status": "archived",
+      "sha256": "03bbe1eecb2e6d2649a92197afddc6cb5c3eac41e3f3c8065bceb72b6a6071d9",
+      "path": "evidence/compiler/16127130503-ir067-native-differential.zip",
+      "bytes": 123885
+    },
+    {
+      "run": 47967281070,
+      "id": 16127096089,
+      "name": "ir067-inherited-047",
+      "size": 140173,
+      "digest": "sha256:f2085975b52a8f3033066c999608e853e944fd274faab2e003ea5b5d41ac322c",
+      "expired": false,
+      "status": "archived",
+      "sha256": "f2085975b52a8f3033066c999608e853e944fd274faab2e003ea5b5d41ac322c",
+      "path": "evidence/compiler/16127096089-ir067-inherited-047.zip",
+      "bytes": 140173
+    },
+    {
+      "run": 47967281070,
+      "id": 16126926297,
+      "name": "ir067-inherited-045",
+      "size": 117973,
+      "digest": "sha256:fecc06593c39a0a68956995da25f22fdcc81b3c128c663d48c59a66dcfae32ad",
+      "expired": false,
+      "status": "archived",
+      "sha256": "fecc06593c39a0a68956995da25f22fdcc81b3c128c663d48c59a66dcfae32ad",
+      "path": "evidence/compiler/16126926297-ir067-inherited-045.zip",
+      "bytes": 117973
+    },
+    {
+      "run": 47967281070,
+      "id": 16126611243,
+      "name": "ir067-inherited-048",
+      "size": 111822,
+      "digest": "sha256:bb6e4686d99a5e858bc560901e390743299c3a2e77469fdfc68f79a666b750e6",
+      "expired": false,
+      "status": "archived",
+      "sha256": "bb6e4686d99a5e858bc560901e390743299c3a2e77469fdfc68f79a666b750e6",
+      "path": "evidence/compiler/16126611243-ir067-inherited-048.zip",
+      "bytes": 111822
+    },
+    {
+      "run": 47967281070,
+      "id": 16126356696,
+      "name": "ir067-publisher-veinminer",
+      "size": 265119,
+      "digest": "sha256:2193b66ce37cd7866138c70200bde846939add65bcf8b99d896bf5c217470ffc",
+      "expired": false,
+      "status": "archived",
+      "sha256": "2193b66ce37cd7866138c70200bde846939add65bcf8b99d896bf5c217470ffc",
+      "path": "evidence/compiler/16126356696-ir067-publisher-veinminer.zip",
+      "bytes": 265119
+    },
+    {
+      "run": 47967281070,
+      "id": 16126203527,
+      "name": "ir067-reentrant",
+      "size": 103215,
+      "digest": "sha256:d416f8edde6162f480a4f5f45304ec648ea997ee3b8d85c8ba9eb00921413281",
+      "expired": false,
+      "status": "archived",
+      "sha256": "d416f8edde6162f480a4f5f45304ec648ea997ee3b8d85c8ba9eb00921413281",
+      "path": "evidence/compiler/16126203527-ir067-reentrant.zip",
+      "bytes": 103215
+    },
+    {
+      "run": 47967281070,
+      "id": 16125918166,
+      "name": "ir067-inherited-044",
+      "size": 113607,
+      "digest": "sha256:abe89dc07319b3b38458ee22677c3c8f10150050120a36c28b0c8adda243389b",
+      "expired": false,
+      "status": "archived",
+      "sha256": "abe89dc07319b3b38458ee22677c3c8f10150050120a36c28b0c8adda243389b",
+      "path": "evidence/compiler/16125918166-ir067-inherited-044.zip",
+      "bytes": 113607
+    },
+    {
+      "run": 47967281070,
+      "id": 16125533789,
+      "name": "ir067-publisher-spawn-animations",
+      "size": 88129,
+      "digest": "sha256:e1205cbc6fce5c942d9b46325db1093ffb110992749ba4dc7ac76f96953c8a20",
+      "expired": false,
+      "status": "archived",
+      "sha256": "e1205cbc6fce5c942d9b46325db1093ffb110992749ba4dc7ac76f96953c8a20",
+      "path": "evidence/compiler/16125533789-ir067-publisher-spawn-animations.zip",
+      "bytes": 88129
+    },
+    {
+      "run": 47967281070,
+      "id": 16125528720,
+      "name": "ir067-publisher-blastback",
+      "size": 9288073,
+      "digest": "sha256:8027832e8e7cd06bb47dd5b605dc17f4d84167401ac749edef14c3d43ea4fe46",
+      "expired": false,
+      "status": "archived",
+      "sha256": "8027832e8e7cd06bb47dd5b605dc17f4d84167401ac749edef14c3d43ea4fe46",
+      "path": "evidence/compiler/16125528720-ir067-publisher-blastback.zip",
+      "bytes": 9288073
+    },
+    {
+      "run": 47967281070,
+      "id": 16124789980,
+      "name": "ir067-inherited-043",
+      "size": 145134,
+      "digest": "sha256:002ab05a746fec874b685c92c38100d69d704034678b9f59d7c28107d0f3b3f7",
+      "expired": false,
+      "status": "archived",
+      "sha256": "002ab05a746fec874b685c92c38100d69d704034678b9f59d7c28107d0f3b3f7",
+      "path": "evidence/compiler/16124789980-ir067-inherited-043.zip",
+      "bytes": 145134
     }
   ]
 }
