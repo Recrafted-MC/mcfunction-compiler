@@ -1,5 +1,5 @@
 {
-  "source_plan": "5b6153bf9d6cb297a9c35fb8ae6b5315a2ddeba1",
+  "source_plan": "37123ab7239df11e6eeecb038c97bf07034a0b64",
   "repository": "Recrafted-MC/mcfunction-compiler",
   "artifacts": [
     {
@@ -1881,6 +1881,150 @@
       "sha256": "6685ef3a7a279d2d863502f0a27c2651d35675be6b456da7e093644bbaf0bcca",
       "path": "evidence/compiler/16127669270-ir068-publisher-veinminer.zip",
       "bytes": 266485
+    },
+    {
+      "run": 47978623423,
+      "id": 16132000751,
+      "name": "ir069-publisher-veinminer",
+      "size": 265830,
+      "digest": "sha256:412d23ace5727c174b480e58b07481bd6bd69c944b963b5405bcb4bf4db2948c",
+      "expired": false,
+      "status": "archived",
+      "sha256": "412d23ace5727c174b480e58b07481bd6bd69c944b963b5405bcb4bf4db2948c",
+      "path": "evidence/compiler/16132000751-ir069-publisher-veinminer.zip",
+      "bytes": 265830
+    },
+    {
+      "run": 47978623423,
+      "id": 16131892496,
+      "name": "ir069-publisher-spawn-animations",
+      "size": 219015,
+      "digest": "sha256:8d9e684e015d0c15ed637cd9a3111a7a85d7feb1934ed0600a08afa240c41417",
+      "expired": false,
+      "status": "archived",
+      "sha256": "8d9e684e015d0c15ed637cd9a3111a7a85d7feb1934ed0600a08afa240c41417",
+      "path": "evidence/compiler/16131892496-ir069-publisher-spawn-animations.zip",
+      "bytes": 219015
+    },
+    {
+      "run": 47978623423,
+      "id": 16131891994,
+      "name": "ir069-native",
+      "size": 131383,
+      "digest": "sha256:bfc99f6b4b40a2520ddca613a3140dcc71ddaaac5006ed5b87ae54e939ff42ed",
+      "expired": false,
+      "status": "archived",
+      "sha256": "bfc99f6b4b40a2520ddca613a3140dcc71ddaaac5006ed5b87ae54e939ff42ed",
+      "path": "evidence/compiler/16131891994-ir069-native.zip",
+      "bytes": 131383
+    },
+    {
+      "run": 47978623423,
+      "id": 16131611647,
+      "name": "ir069-publisher-blastback",
+      "size": 9312917,
+      "digest": "sha256:a38f5d865db656ca5eb8e47de562d2918a4c3fbd28aa26407d5691d13c463492",
+      "expired": false,
+      "status": "archived",
+      "sha256": "a38f5d865db656ca5eb8e47de562d2918a4c3fbd28aa26407d5691d13c463492",
+      "path": "evidence/compiler/16131611647-ir069-publisher-blastback.zip",
+      "bytes": 9312917
+    },
+    {
+      "run": 47978623423,
+      "id": 16131087918,
+      "name": "ir069-ir068-regression",
+      "size": 133867,
+      "digest": "sha256:ad8da86175f330ad8eab6526032508abd22b8f589facd9c6d11894af46322548",
+      "expired": false,
+      "status": "archived",
+      "sha256": "ad8da86175f330ad8eab6526032508abd22b8f589facd9c6d11894af46322548",
+      "path": "evidence/compiler/16131087918-ir069-ir068-regression.zip",
+      "bytes": 133867
+    },
+    {
+      "run": 47978623423,
+      "id": 16130404467,
+      "name": "ir069-reentrant",
+      "size": 102116,
+      "digest": "sha256:6a3b1e3e9e4d60bc2cfc42639bfc1a9e8952f32d81f1e701ee1192ff5a405ab5",
+      "expired": false,
+      "status": "archived",
+      "sha256": "6a3b1e3e9e4d60bc2cfc42639bfc1a9e8952f32d81f1e701ee1192ff5a405ab5",
+      "path": "evidence/compiler/16130404467-ir069-reentrant.zip",
+      "bytes": 102116
+    },
+    {
+      "run": 47978850131,
+      "id": 16131758154,
+      "name": "ir069-publisher-blastback",
+      "size": 9313141,
+      "digest": "sha256:03787d76b796af363d754e52c95f4f13c43cde4783949115515a79fc44fc7eaa",
+      "expired": false,
+      "status": "archived",
+      "sha256": "03787d76b796af363d754e52c95f4f13c43cde4783949115515a79fc44fc7eaa",
+      "path": "evidence/compiler/16131758154-ir069-publisher-blastback.zip",
+      "bytes": 9313141
+    },
+    {
+      "run": 47978850131,
+      "id": 16131392175,
+      "name": "ir069-publisher-spawn-animations",
+      "size": 218977,
+      "digest": "sha256:d0c018e1864e8809b96cedb2c7cd97f8674eaad384b37e877d8f60f721abc6c6",
+      "expired": false,
+      "status": "archived",
+      "sha256": "d0c018e1864e8809b96cedb2c7cd97f8674eaad384b37e877d8f60f721abc6c6",
+      "path": "evidence/compiler/16131392175-ir069-publisher-spawn-animations.zip",
+      "bytes": 218977
+    },
+    {
+      "run": 47978850131,
+      "id": 16131037614,
+      "name": "ir069-ir068-regression",
+      "size": 133821,
+      "digest": "sha256:bebc50bf36f8ca84997e2935b2bff9e9f41a8cec28a5fb438f132f235ea21b08",
+      "expired": false,
+      "status": "archived",
+      "sha256": "bebc50bf36f8ca84997e2935b2bff9e9f41a8cec28a5fb438f132f235ea21b08",
+      "path": "evidence/compiler/16131037614-ir069-ir068-regression.zip",
+      "bytes": 133821
+    },
+    {
+      "run": 47978850131,
+      "id": 16131003435,
+      "name": "ir069-publisher-veinminer",
+      "size": 266692,
+      "digest": "sha256:7f6764ed8e81f7c41e137b3002e172e92ee1372d53a9b5ce9a9b42b06a23bc7e",
+      "expired": false,
+      "status": "archived",
+      "sha256": "7f6764ed8e81f7c41e137b3002e172e92ee1372d53a9b5ce9a9b42b06a23bc7e",
+      "path": "evidence/compiler/16131003435-ir069-publisher-veinminer.zip",
+      "bytes": 266692
+    },
+    {
+      "run": 47978850131,
+      "id": 16130404742,
+      "name": "ir069-native",
+      "size": 131262,
+      "digest": "sha256:20747a9419a6389e81e891db96b065c5ad10c1d299ff677f065f114c136ea8bf",
+      "expired": false,
+      "status": "archived",
+      "sha256": "20747a9419a6389e81e891db96b065c5ad10c1d299ff677f065f114c136ea8bf",
+      "path": "evidence/compiler/16130404742-ir069-native.zip",
+      "bytes": 131262
+    },
+    {
+      "run": 47978850131,
+      "id": 16130124455,
+      "name": "ir069-reentrant",
+      "size": 102181,
+      "digest": "sha256:7f355fbda8c91053034c80d1f6cb2a9fbb40f7e78970f0954c1f252ba4e3f775",
+      "expired": false,
+      "status": "archived",
+      "sha256": "7f355fbda8c91053034c80d1f6cb2a9fbb40f7e78970f0954c1f252ba4e3f775",
+      "path": "evidence/compiler/16130124455-ir069-reentrant.zip",
+      "bytes": 102181
     }
   ]
 }
