@@ -1,7 +1,7 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "0c97a693e87101a19fdbd840ea7691c9e21197e2",
-  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics",
+  "checkpoint": "bb9ed7ea2e19011cf432c1e238cf61e73bcd7c04",
+  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary",
   "artifacts": [
     {
       "run": 45306171166,
@@ -2305,6 +2305,86 @@
       "name": "ir078a-corrected-veinminer-profile-cpu",
       "size": 1037598,
       "digest": "sha256:40869591d5584b87ef8c513be55892d76af027600913cb34d2b0953dee994114",
+      "expired": false
+    },
+    {
+      "run": 48145833795,
+      "id": 16209780609,
+      "name": "ir078b-cpu-3",
+      "size": 181603,
+      "digest": "sha256:be5254999dc8ac9ba6897574f92a570e93df4a41a4018b7e22c7af428c03c766",
+      "expired": false
+    },
+    {
+      "run": 48145833795,
+      "id": 16209726671,
+      "name": "ir078b-summary",
+      "size": 3079,
+      "digest": "sha256:81fb6c7f6fb20dfed2a04eb6813bd110c34679c4ef3197e6b5a6dbad6bc69008",
+      "expired": false
+    },
+    {
+      "run": 48145833795,
+      "id": 16209575746,
+      "name": "ir078b-cpu-0",
+      "size": 181415,
+      "digest": "sha256:974381c41cb5407f527f31be5e43c7d810f08ad9835ff6d327dd9af99c5bdb41",
+      "expired": false
+    },
+    {
+      "run": 48145833795,
+      "id": 16209530394,
+      "name": "ir078b-allocation-1",
+      "size": 196760,
+      "digest": "sha256:7a689ef36607410de00a5b9bebe5918204fb592e8578fd04d4c8e0f4c44736c3",
+      "expired": false
+    },
+    {
+      "run": 48145833795,
+      "id": 16208886369,
+      "name": "ir078b-allocation-3",
+      "size": 196726,
+      "digest": "sha256:2cf63a625953f347998620630e8499433ee9a44292e68f8f17f7c8224d94831e",
+      "expired": false
+    },
+    {
+      "run": 48145833795,
+      "id": 16208783904,
+      "name": "ir078b-mechanism-0",
+      "size": 134353,
+      "digest": "sha256:f2738ca79746b89fd3bb52c8ac585bfd90a5a11ba1a41b413fd566c3bfecaef0",
+      "expired": false
+    },
+    {
+      "run": 48145833795,
+      "id": 16208508741,
+      "name": "ir078b-cpu-1",
+      "size": 180929,
+      "digest": "sha256:7d212a2401b0464c9dd59d2f3714b914bf96d96e8e34fd950d39767b444ebf6f",
+      "expired": false
+    },
+    {
+      "run": 48145833795,
+      "id": 16208229997,
+      "name": "ir078b-cpu-2",
+      "size": 180804,
+      "digest": "sha256:fd99b05e612659b13cab981e5a3ab066e00f45e2978f70c677a6234c7afe8735",
+      "expired": false
+    },
+    {
+      "run": 48145833795,
+      "id": 16207234596,
+      "name": "ir078b-allocation-2",
+      "size": 196666,
+      "digest": "sha256:644665a06d6d931732cab425d09258000144b7e28add4318ed67a42f75249338",
+      "expired": false
+    },
+    {
+      "run": 48145833795,
+      "id": 16206354792,
+      "name": "ir078b-allocation-0",
+      "size": 196593,
+      "digest": "sha256:270a6af5bde3d3219d6e105f51db50adbbc2782acc2323e41931475750945dad",
       "expired": false
     }
   ]
