@@ -1,6 +1,6 @@
 # IR-075 — Typed effect terminals
 
-**Status:** corrected effect and reentrant differential accepted; inherited and publisher qualification pending. Independent opt-in, no CPU claim.
+**Status:** corrected effect, reentrant and inherited differential accepted; publisher qualification pending. Independent opt-in, no CPU claim.
 
 ## Residual and native contract
 
@@ -33,3 +33,5 @@ Third campaign 48096773078: sheltered native reference and flag-off control comp
 ## Corrected effect qualification
 
 Campaign 48097376325 native and reentrant jobs passed. Independently verified SHA256, CRC, and all canonical case dictionaries: native 16185375966 SHA256 601a07799f30791c7b8dfbb21414a9543f79c40e8b5eee372b631bff252fe7d6 (173 cases/arm,519 comparisons); reentrant 16183233421 SHA256 ebbcadab2bc381edbdc323fb3d673a85e933dd3e1f3291617fd9110b8bfb9a80 (44/132). Three interpreter raw-order differences, all other raw case dictionaries equal; canonical equality across all four. Identical active counters as third campaign above, including 194 successes and 19 errors, 184 singleton tracker-free attempts and 24 native trackers. Changed counts native Boolean true, not all state mutations: weaker longer effect extends hidden chain while result/success zero; preserve mutation and error, no replay. Actual tick witness 0 strong amp1 duration20 with hidden duration200; tick20 restored amp0 duration180; tick200 no effect. Instant health explicit3 ticks increases health5->10 and expires. Mixed poison result2 among 4 targets (two pigs successful, zombie immune, marker nonliving). Exact two-entry census native=2 native, control=1 native+1 boundary, active=2 boundary, zero ambiguity/replay. Direct scheduler zero. No production code change throughout all fixture/comparator corrections. Earlier regression artifacts 16184591630,16182398803,16185505249 each 153 cases/arm exact and independently verified. Earlier repeated listener artifacts 16181988832,16184366228,16182049187 44 cases each arm, independently verified. Retain all invalid artifacts.
+
+Corrected inherited IR074 artifact 16182859102 SHA256 c6f7f0f5d7c919808f6eeb776040204b820b8b2ea2290c004da0871039fb16ba verified CRC/digest and all 153 cases across four arms (459 comparisons). All three corrected prerequisites passed: 1110 non-native comparisons total. Publisher jobs launched.
