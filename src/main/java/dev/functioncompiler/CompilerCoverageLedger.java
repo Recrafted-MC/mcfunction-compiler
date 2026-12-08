@@ -23,7 +23,7 @@ final class CompilerCoverageLedger {
         NATIVE_CALL_PLAN, NATIVE_GUARD_PLAN, NATIVE_STORE_PLAN, NATIVE_CONTEXT_PLAN, COMPOSITIONAL_PLAN
     }
     record Site(int index, String stages, String terminal, String terminalKind, Outcome outcome,
-                boolean parsed, boolean opaqueStage, int typedPredicateStages, boolean typedTerminal, String transfer) {}
+                boolean parsed, boolean opaqueStage, int typedPredicateStages, boolean typedTerminal, String transfer, boolean standalone) {}
     record Snapshot(long observation, String owner, String instance, int sourceCount,
                     int parsed, int opaqueStage, Map<Outcome,Integer> outcomes, List<Site> sites) {}
     private static final Map<String,Snapshot> LATEST = new LinkedHashMap<>();
@@ -80,7 +80,8 @@ final class CompilerCoverageLedger {
                             && c.plan().terminalEffects()!=null;
                     String transfer=node instanceof MixedFunctionIR.CompositionalBoundary c && c.plan().transfer()!=null
                             ? c.plan().transfer().kind().name():"-";
-                    sites.add(new Site(i, stages, terminal, kind, out, plan != null, unknown, typedPredicates, typedTerminal,transfer));
+                    boolean standalone=node instanceof MixedFunctionIR.CompositionalBoundary c && c.plan().standalone();
+                    sites.add(new Site(i, stages, terminal, kind, out, plan != null, unknown, typedPredicates, typedTerminal,transfer,standalone));
                 }
             }
         }
@@ -133,7 +134,7 @@ final class CompilerCoverageLedger {
                     " terminal_kind="+site.terminalKind()+" outcome="+site.outcome()+
                     " parsed="+site.parsed()+" opaque_stage="+site.opaqueStage()
                     +" typed_predicate_stages="+site.typedPredicateStages()
-                    +" typed_terminal="+site.typedTerminal()+" control_transfer="+site.transfer();
+                    +" typed_terminal="+site.typedTerminal()+" control_transfer="+site.transfer()+" standalone="+site.standalone();
         } catch (NumberFormatException invalid) { return "IR060 invalid index"; }
     }
     static int report(CommandSourceStack source, String query) {
