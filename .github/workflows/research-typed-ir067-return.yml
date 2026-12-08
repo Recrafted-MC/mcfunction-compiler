@@ -1,10 +1,6 @@
 name: IR-067 return and control-transfer qualification
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths:
-      - '.github/workflows/research-typed-ir067-return.yml'
 permissions:
   contents: read
 jobs:
