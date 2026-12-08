@@ -1,6 +1,6 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "36eb1f17803c440b482387a8c8f487f4bf7a1579",
+  "checkpoint": "26d304bfcdd5bc91204e898666552729b00cb169",
   "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts",
   "artifacts": [
     {
@@ -1865,6 +1865,62 @@
       "name": "ir075-native",
       "size": 87679,
       "digest": "sha256:99a3e6eeef160d505da53e3abea1c5b763fb5f0e5114f1d8d486f9fb8102ad51",
+      "expired": false
+    },
+    {
+      "run": 48096323749,
+      "id": 16182398803,
+      "name": "ir075-ir074-regression",
+      "size": 182559,
+      "digest": "sha256:49e8d16fea1a5eaef0b81b9d028defd267e322ef909aa7b51b152d9a589024d7",
+      "expired": false
+    },
+    {
+      "run": 48096773078,
+      "id": 16185505249,
+      "name": "ir075-ir074-regression",
+      "size": 182647,
+      "digest": "sha256:6864f4e6d8655dbd387c2c1aa30a0e256ebe24faa68d9a8eb8b38b0856e26408",
+      "expired": false
+    },
+    {
+      "run": 48096773078,
+      "id": 16183734964,
+      "name": "ir075-native",
+      "size": 127088,
+      "digest": "sha256:2e2358c287e0f071fe1e25969c3508f74c27e999825ca40c9ab1b95b6bf0b669",
+      "expired": false
+    },
+    {
+      "run": 48096773078,
+      "id": 16182049187,
+      "name": "ir075-reentrant",
+      "size": 105449,
+      "digest": "sha256:2531d3929ae6cecbeeb47ebbded9e9407421e1ac0a54396db9ded034c946cc06",
+      "expired": false
+    },
+    {
+      "run": 48097376325,
+      "id": 16185375966,
+      "name": "ir075-native",
+      "size": 144237,
+      "digest": "sha256:601a07799f30791c7b8dfbb21414a9543f79c40e8b5eee372b631bff252fe7d6",
+      "expired": false
+    },
+    {
+      "run": 48097376325,
+      "id": 16183233421,
+      "name": "ir075-reentrant",
+      "size": 105487,
+      "digest": "sha256:ebbcadab2bc381edbdc323fb3d673a85e933dd3e1f3291617fd9110b8bfb9a80",
+      "expired": false
+    },
+    {
+      "run": 48097376325,
+      "id": 16182859102,
+      "name": "ir075-ir074-regression",
+      "size": 182581,
+      "digest": "sha256:c6f7f0f5d7c919808f6eeb776040204b820b8b2ea2290c004da0871039fb16ba",
       "expired": false
     }
   ]
