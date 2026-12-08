@@ -1,6 +1,6 @@
 # IR-070 — General context transfer and nested execute lowering
 
-**Status:** Implemented behind independent startup opt-in; qualification pending. Default off, no production promotion or CPU claim.
+**Status:** Implemented; corrected native, reentrant and inherited qualification accepted; publisher pairs pending. Default off, no production promotion or CPU claim.
 
 ## Motivation and native contract
 
@@ -27,3 +27,14 @@ Campaign [47991157458](https://github.com/Recrafted-MC/mcfunction-compiler/actio
 Production and fixture builds/audits succeeded. Initial native reference stopped at fanout full witness: 3 spawned, 3 marked, score sum 21, calls 3; all three position probes returned zero. This occurred before enabling the compiler. Native integer summon coordinates are centered horizontally, unlike explicit selector coordinate origins. Correct the probe centers to x+0.5/z=1.5 (2f80838); retain the original failure. Artifact 16136973262 independently SHA256 a16d833384b941b4b1143430592260df8387ee27ef1e73ccda31c5a161c4ab5c and ZIP CRC verified. No production change. Corrected campaign [47991381867](https://github.com/Recrafted-MC/mcfunction-compiler/actions/runs/47991381867), head 67331ad, retains all gates. Original inherited IR069 regression job passed. Corrected fixture must pass native before compiler comparisons; no relaxation of per-position expected counts.
 
 Second native-reference correction: centered-coordinate fixture now passes through the fanout, self-barrier, error and provider witnesses. Native macro-expanded root then failed because the child provider macro and expanded root shared ir070_macro, silently overwritten by dictionary union. Renamed child to ir070_provider_macro, added explicit root/child collision assertion (1567d5d). Native failure artifact 16137332364 retained; no production change. Third campaign [47991588972](https://github.com/Recrafted-MC/mcfunction-compiler/actions/runs/47991588972), head c199ab4, retains same gates. Initial reentrant and inherited dispatch suites passed (44 and 177 cases/arm respectively). Both fixture issues occurred on native reference before optimized comparison.
+
+## Corrected semantic qualification
+
+Third campaign passed all three prerequisite jobs. Independently downloaded and verified SHA256, ZIP CRC and exact state dictionaries:
+- 16136764999 (9af63d29cb56df2324e52c148e289679002f9591250d8689c0ed072a2639923d): 220 cases per arm, 660 non-native comparisons.
+- 16137416282 (29284f5de7f16631385fe47ab8c5e777cf18bfc9e17a804d4277565c6ce7b1ba): 44 cases per arm, 132 comparisons.
+- 16137641105 (cf26464f927c181a9c90fcb414ccffc0153d631c0288c9ba2e8a1eb070b0f283): 177 cases per arm, 531 comparisons.
+
+All 1323 corrected comparisons equal. Both active production arms 24 admission observations, 204 entries, 5 fallbacks, 57 nested transition exposure, 270 summon callback attempts, 254 returned sources, 13 propagated native syntax errors, 5 empty-source summon-stage skips, 8 empty-terminal skips, 222 custom and 16 ordinary terminal source counts. Forked native runModifier can consume syntax failures and return an empty collection; therefore sources+propagated errors need not equal attempts (three such empty-result invocations in full fork_error witness). Reentrant arms 40 returned sources and native custom terminal invocations each, actual listener injection and state parity. Exact two-visit source census (native 2 native, control 1 native + 1 boundary, active 2 boundaries), no ambiguity/replay. Direct scheduler zero.
+
+Independent fixture-state review: double summon produces two entities, one marked, score sum 7; fanout and self-source barrier produce 3 entities with one at each expected centered position, 3 marked, sum 21. Self barrier ledger has 2 typed predicate stages separated by native context/summon; macro-expanded root creates 1 marked entity score 7; nested provider child reads live storage and writes entity score 9. Unknown custom prefix remains represented native. The original and second failed native artifacts plus their successful prerequisite artifacts independently SHA/CRC checked and registered (174 planned archives, 168 previously verified). New production code unchanged across all three campaigns; only fixtures corrected. Publisher jobs launched after corrected semantic acceptance.
