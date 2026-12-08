@@ -39,8 +39,8 @@ ROOTS={
     "store":[f"execute store result score #result fc_ir {POS} {S} run function fc_ir:ir070_return",AFTER],
     "store_after":[f"execute {POS} {S} store result score #result fc_ir run function fc_ir:ir070_return",AFTER],
     "store_ordinary":[f"execute {POS} {S} store result score #result fc_ir run scoreboard players set @s fc_ir 7",AFTER],
-    "provider":[f"execute {POS} {S} run function fc_ir:ir070_macro with storage fc_ir:args",AFTER],
-    "provider_nested":[f"execute if score #gate fc_ir matches 1 run execute {POS} {S} run function fc_ir:ir070_macro with storage fc_ir:args",AFTER],
+    "provider":[f"execute {POS} {S} run function fc_ir:ir070_provider_macro with storage fc_ir:args",AFTER],
+    "provider_nested":[f"execute if score #gate fc_ir matches 1 run execute {POS} {S} run function fc_ir:ir070_provider_macro with storage fc_ir:args",AFTER],
     "macro":[f"$execute positioned $(x) 64 1 summon minecraft:marker run {CH}"],
     "return_suffix":[f"return run execute {POS} {S} run function fc_ir:ir070_return",AFTER],
     "unknown_prefix":[f"execute if function fc_ir:ir070_yes run execute {POS} {S} run {CH}",AFTER],
@@ -50,7 +50,7 @@ ROOTS={
 CHILDREN={
     "ir070_child":["tag @s add fc070_hit","scoreboard players set @s fc_ir 7","scoreboard players add #calls fc_ir 1"],
     "ir070_return":["tag @s add fc070_hit","return 7"],
-    "ir070_macro":["tag @s add fc070_hit","$scoreboard players set @s fc_ir $(value)","$return $(value)"],
+    "ir070_provider_macro":["tag @s add fc070_hit","$scoreboard players set @s fc_ir $(value)","$return $(value)"],
     "ir070_yes":["return 1"],
     "ir070_witness":["scoreboard players set #calls fc_ir 1"],
 }
@@ -223,7 +223,9 @@ def main():
     listener=len(sys.argv)>1 and sys.argv[1]=="reentrant"
     if listener:OUT=OUT.with_name(OUT.name+"-REENTRANT")
     OUT.mkdir(parents=True,exist_ok=True);base.OUT=OUT
-    base.FUNCTIONS={"ir070_"+k:v for k,v in ROOTS.items()}|CHILDREN
+    roots={"ir070_"+k:v for k,v in ROOTS.items()}
+    assert not (roots.keys() & CHILDREN.keys()),"root/child fixture collision"
+    base.FUNCTIONS=roots|CHILDREN
     for k in list(os.environ):
         if k.startswith("FC_"):del os.environ[k]
     result={"status":"started","arms":[],"performance_claim":False}
