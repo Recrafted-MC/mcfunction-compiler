@@ -23,7 +23,7 @@ final class CompilerCoverageLedger {
         NATIVE_CALL_PLAN, NATIVE_GUARD_PLAN, NATIVE_STORE_PLAN, NATIVE_CONTEXT_PLAN, COMPOSITIONAL_PLAN
     }
     record Site(int index, String stages, String terminal, String terminalKind, Outcome outcome,
-                boolean parsed, boolean opaqueStage, int typedPredicateStages, boolean typedTerminal, String transfer, boolean standalone, String dispatch, int summonStages, int nestedRuns, String tagMutation, String generalScore, String dataTerminal, String scheduleTerminal, String effectTerminal) {}
+                boolean parsed, boolean opaqueStage, int typedPredicateStages, boolean typedTerminal, String transfer, boolean standalone, String dispatch, int summonStages, int nestedRuns, String tagMutation, String generalScore, String dataTerminal, String scheduleTerminal, String effectTerminal, String teleportTerminal) {}
     record Snapshot(long observation, String owner, String instance, int sourceCount,
                     int parsed, int opaqueStage, Map<Outcome,Integer> outcomes, List<Site> sites) {}
     private static final Map<String,Snapshot> LATEST = new LinkedHashMap<>();
@@ -77,7 +77,7 @@ final class CompilerCoverageLedger {
                     int typedPredicates=node instanceof MixedFunctionIR.CompositionalBoundary c
                             ? c.plan().typedStageCount() : 0;
                     boolean typedTerminal=node instanceof MixedFunctionIR.CompositionalBoundary c
-                            && (c.plan().terminalEffects()!=null || c.plan().tagMutation()!=null || c.plan().generalScore()!=null || c.plan().dataTerminal()!=null || c.plan().scheduleTerminal()!=null || c.plan().effectTerminal()!=null);
+                            && (c.plan().terminalEffects()!=null || c.plan().tagMutation()!=null || c.plan().generalScore()!=null || c.plan().dataTerminal()!=null || c.plan().scheduleTerminal()!=null || c.plan().effectTerminal()!=null || c.plan().teleportTerminal()!=null);
                     String transfer=node instanceof MixedFunctionIR.CompositionalBoundary c && c.plan().transfer()!=null
                             ? c.plan().transfer().kind().name():"-";
                     boolean standalone=node instanceof MixedFunctionIR.CompositionalBoundary c && c.plan().standalone();
@@ -90,7 +90,8 @@ final class CompilerCoverageLedger {
                             node instanceof MixedFunctionIR.CompositionalBoundary c && c.plan().generalScore()!=null?c.plan().generalScore().name():"-",
                             node instanceof MixedFunctionIR.CompositionalBoundary c && c.plan().dataTerminal()!=null?c.plan().dataTerminal().name():"-",
                             node instanceof MixedFunctionIR.CompositionalBoundary c && c.plan().scheduleTerminal()!=null?c.plan().scheduleTerminal().name():"-",
-                            node instanceof MixedFunctionIR.CompositionalBoundary c && c.plan().effectTerminal()!=null?c.plan().effectTerminal().name():"-"));
+                            node instanceof MixedFunctionIR.CompositionalBoundary c && c.plan().effectTerminal()!=null?c.plan().effectTerminal().name():"-",
+                            node instanceof MixedFunctionIR.CompositionalBoundary c && c.plan().teleportTerminal()!=null?c.plan().teleportTerminal().name():"-"));
                 }
             }
         }
@@ -143,7 +144,7 @@ final class CompilerCoverageLedger {
                     " terminal_kind="+site.terminalKind()+" outcome="+site.outcome()+
                     " parsed="+site.parsed()+" opaque_stage="+site.opaqueStage()
                     +" typed_predicate_stages="+site.typedPredicateStages()
-                    +" typed_terminal="+site.typedTerminal()+" control_transfer="+site.transfer()+" standalone="+site.standalone()+" general_dispatch="+site.dispatch()+" summon_stages="+site.summonStages()+" nested_runs="+site.nestedRuns()+" tag_mutation="+site.tagMutation()+" general_score="+site.generalScore()+" data_terminal="+site.dataTerminal()+" schedule_terminal="+site.scheduleTerminal()+" effect_terminal="+site.effectTerminal();
+                    +" typed_terminal="+site.typedTerminal()+" control_transfer="+site.transfer()+" standalone="+site.standalone()+" general_dispatch="+site.dispatch()+" summon_stages="+site.summonStages()+" nested_runs="+site.nestedRuns()+" tag_mutation="+site.tagMutation()+" general_score="+site.generalScore()+" data_terminal="+site.dataTerminal()+" schedule_terminal="+site.scheduleTerminal()+" effect_terminal="+site.effectTerminal()+" teleport_terminal="+site.teleportTerminal();
         } catch (NumberFormatException invalid) { return "IR060 invalid index"; }
     }
     static int report(CommandSourceStack source, String query) {
