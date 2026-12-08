@@ -1,5 +1,5 @@
 {
-  "source_plan": "93d5af02d38754e2f9aeac82f0dcd7b6ed18d2b4",
+  "source_plan": "2265b37e466ffa2c90a3d6d116ca3638c78e751d",
   "repository": "Recrafted-MC/mcfunction-compiler",
   "artifacts": [
     {
@@ -1629,6 +1629,54 @@
       "sha256": "4853559342bc0c5036431f05cb76dd39b37e87c0e0ee1cce15efb9f087f14e75",
       "path": "evidence/compiler/16120386174-ir065-spawn-animations-retry.zip",
       "bytes": 279521
+    },
+    {
+      "run": 47962918686,
+      "id": 16124516498,
+      "name": "ir066-ir065-archive-manifest",
+      "size": 10736,
+      "digest": "sha256:a677d5beef0cfa5ae38bd618f0b08ae33354e05c080411e4a78b9176e0539d31",
+      "expired": false,
+      "status": "archived",
+      "sha256": "a677d5beef0cfa5ae38bd618f0b08ae33354e05c080411e4a78b9176e0539d31",
+      "path": "evidence/compiler/16124516498-ir066-ir065-archive-manifest.zip",
+      "bytes": 10736
+    },
+    {
+      "run": 47962918686,
+      "id": 16124287999,
+      "name": "ir066-residual",
+      "size": 368021,
+      "digest": "sha256:d6532e8bbaf522c2e68603e345b8c52d35dc86374fc01b2e8441c38f72117939",
+      "expired": false,
+      "status": "archived",
+      "sha256": "d6532e8bbaf522c2e68603e345b8c52d35dc86374fc01b2e8441c38f72117939",
+      "path": "evidence/compiler/16124287999-ir066-residual.zip",
+      "bytes": 368021
+    },
+    {
+      "run": 47962918686,
+      "id": 16123673854,
+      "name": "ir066-spawn-oracle",
+      "size": 9441,
+      "digest": "sha256:ee67602d81bceb3d4f29b238b7109a66b8f6aac22d689b8a32f4211451b31d79",
+      "expired": false,
+      "status": "archived",
+      "sha256": "ee67602d81bceb3d4f29b238b7109a66b8f6aac22d689b8a32f4211451b31d79",
+      "path": "evidence/compiler/16123673854-ir066-spawn-oracle.zip",
+      "bytes": 9441
+    },
+    {
+      "run": 47963231682,
+      "id": 16124002595,
+      "name": "ir066-residual-detail",
+      "size": 368632,
+      "digest": "sha256:37f12fd7a6038c01f2a490d0ddfbfbd8baf68ce29dc11c2031481152b7158ad1",
+      "expired": false,
+      "status": "archived",
+      "sha256": "37f12fd7a6038c01f2a490d0ddfbfbd8baf68ce29dc11c2031481152b7158ad1",
+      "path": "evidence/compiler/16124002595-ir066-residual-detail.zip",
+      "bytes": 368632
     }
   ]
 }
