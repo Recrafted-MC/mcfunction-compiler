@@ -68,4 +68,6 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 
 [IR-066 — Residual coverage and per-actor oracle](compiler-typed-ir-066.md) reprocesses verified IR-065 source identities, identifies structural exclusions and source forms, and strengthens the Spawn Animations completion pilot before choosing further compiler extensions.
 
-[IR-067 — General return and control-transfer lowering](compiler-typed-ir-067.md) extends the shared compositional execution plan with native-backed return value, failure and return-run continuation boundaries; qualification pending.
+[IR-067 — General return and control-transfer lowering](compiler-typed-ir-067.md) extends the shared compositional execution plan with native-backed return value, failure and return-run continuation boundaries; accepted in scoped native/publisher qualification.
+
+[IR-068 — Standalone typed terminal execution](compiler-typed-ir-068.md) admits validated singleton islands through native deferred typed score terminals without relaxing region or direct scheduler contracts; qualification pending.
