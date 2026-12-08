@@ -61,7 +61,7 @@ def fixture(path):
     (fn / "spawn_actors.mcfunction").write_text("\n".join(spawn) + "\n")
     (fn / "observe.mcfunction").write_text("\n".join(observe) + "\n")
 
-def run(pack, arm, *, diagnostics=False):
+def run(pack, arm, *, diagnostics=False, census=False):
     work = sa.ROOT / "build/runtime-runs" / ("ir066-spawn-" + arm)
     if work.exists():
         shutil.rmtree(work)
@@ -82,7 +82,7 @@ def run(pack, arm, *, diagnostics=False):
     assert sa.sha256(server_jar) == sa.SERVER_JAR_SHA256
     packets = generate_packet_ids(server_jar)
     log = (OUT / ("spawn-" + arm + ".server.log")).open("w")
-    env = os.environ | flags(arm, "spawnanimations") | {"FC_IR065_CENSUS": "false"}
+    env = os.environ | flags(arm, "spawnanimations") | {"FC_IR065_CENSUS": str(census).lower()}
     p = subprocess.Popen([str(sa.ROOT / "gradlew"), "--no-daemon",
         "-Dorg.gradle.jvmargs=-Xmx1G -Dfile.encoding=UTF-8", "-PfcJvmArgs=-Xms512M,-Xmx3G",
         f"-PfcRunDirectory={work.relative_to(sa.ROOT)}", "runServer"],
@@ -119,6 +119,7 @@ def run(pack, arm, *, diagnostics=False):
         c.command(f"scoreboard players set #ticks {OBJECTIVE} 0")
         c.command("gamerule sendCommandFeedback false")
         before = c.command("functioncompiler ir008") if diagnostics else None
+        if census:assert "FC_EXEC started" in c.command("fc_ir065 start")
         c.command(f"function {NS}:spawn_actors")
         deadline = time.monotonic() + 120
         ticks = 0
@@ -128,6 +129,7 @@ def run(pack, arm, *, diagnostics=False):
                 break
             time.sleep(.2)
         assert ticks == WINDOW, ("fixed observer window failed", ticks)
+        if census:assert "overflow=0" in c.command("fc_ir065 stop")
         # Scores cannot change after the fixed observer window ends.
         actors = []
         for i, actor in enumerate(IDS):
