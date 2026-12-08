@@ -60,7 +60,8 @@ ROOTS={
  "block_write":[STORE+f"data modify {B} Items[0].count set value 5"],
  "block_read":[STORE+M+f"copy set from {B} Items"],
  "block_missing":[STORE+"data modify block 1 64 1 Items set value []",AFTER],
- "literal_twice":[M+"copy set value {a:3}",M+"copy.a set value 9",STORE+M+"copy set value {a:3}"],
+ "literal_twice":["function fc_ir:ir073_literal_child",M+"copy.a set value 9","function fc_ir:ir073_literal_child"],
+ "literal_fanout":[f"execute positioned 0 64 0 as {previous.ACTIVE} run data modify entity @s data set value {{x:7}}",f"data modify entity {E} data.x set value 9"],
  "fanout":[f"execute positioned 0 64 0 as {previous.ACTIVE} store result score @s fc_out run data modify entity @s data.x set value 9",AFTER],
  "guard":["execute if score #gate fc_ir matches 1 run "+M+"x set value 7",AFTER],
  "nested":["execute if score #gate fc_ir matches 1 run execute positioned 0 64 0 run "+M+"x set value 7"],
@@ -72,7 +73,7 @@ ROOTS={
  "unknown_prefix":["execute if function fc_ir:ir073_yes run "+M+"x set value 7",AFTER],
 }
 EXCLUDED={"string_native","return_suffix","unknown_prefix"}
-CHILDREN={"ir073_yes":["return 1"]}
+CHILDREN={"ir073_yes":["return 1"],"ir073_literal_child":[M+"copy set value {a:3}"]}
 INIT='{x:1,negative:-1.25d,word:"abcd",nums:[1,2,3],obj:{a:1},rows:[{a:1},{a:2}]}'
 def active(arm):return arm in ("interpreter","bytecode")
 def options(arm):
@@ -105,7 +106,7 @@ def read(c,command):
     if "Found no elements matching" in reply:return None
     return reply.strip()
 def data_snapshot(c):
-    r={k:read(c,G+k) for k in ("x","negative","word","nums","obj.a","obj.b","rows[0].a","rows[1].a","rows[0].b","rows[1].b","copy","copy.a")}
+    r={k:read(c,G+k) for k in ("x","negative","word","nums","obj.a","obj.b","rows[0].a","rows[1].a","rows[0].b","rows[1].b","copy","copy.a","copy.x")}
     for i in range(1,4):
         r[f"entity{i}"]=read(c,f"data get entity @e[tag=fc061_{i},limit=1] data.x")
     r["entity_y"]=read(c,f"data get entity {E} data.y")
@@ -167,11 +168,12 @@ def run(arm):
                 "source_first":{"#success":0,"#after":1},
                 "target_missing":{"#success":0,"#after":1},
                 "entity_write":{"entity1":"1","#success":1},
-                "entity_read":{"copy.x":"11"} if False else {"#success":1},
+                "entity_read":{"copy.x":"11","#success":1},
                 "entity_merge":{"entity_y":"5"},
                 "block_write":{"block_count":"5","#success":1},
                 "block_missing":{"#success":0,"#after":1},
                 "literal_twice":{"copy.a":"3"},
+                "literal_fanout":{"entity1":"9","entity2":"7","entity3":"7"},
                 "fanout":{"entity1":"9","entity2":"9","entity3":"9"},
                 "guard":{"x":"7"},"nested":{"x":"7"},"summon":{"summoned":1},
                 "macro":{"x":"2"},"census":{"x":"7","#calls":1},
@@ -180,11 +182,14 @@ def run(arm):
             if name in expected:assert all(state[k]==v for k,v in expected[name].items()),(name,state,expected[name])
             if arm!="native":
                 m=delta(before,metrics(c));r["witnesses"][name]=m
-                layout=c.command(f"functioncompiler coverage fc_ir:ir073_{name} 0");r["layouts"][name]=layout
+                layout_name="literal_child" if name=="literal_twice" else name
+                layout=c.command(f"functioncompiler coverage fc_ir:ir073_{layout_name} 0");r["layouts"][name]=layout
                 if active(arm) and name not in EXCLUDED:
                     assert "outcome=COMPOSITIONAL_PLAN" in layout and "data_terminal=-" not in layout,(name,layout)
                     assert m["entered"]>0 and m["leaf"]>0,(name,m)
                     conservation(m)
+                    if name=="literal_twice":assert m["writes"]==m["value"]==3,m
+                    if name=="literal_fanout":assert m["writes"]==m["value"]==4,m
                     if name=="source_first":assert m["sources"]==1 and m["targets"]==0 and m["errors"]==1,m
                     if name=="target_missing":assert m["sources"]==m["targets"]==m["errors"]==1,m
                     if name in ("unchanged","remove_missing","merge_unchanged"):assert m["writes"]==0 and m["errors"]==1,m
