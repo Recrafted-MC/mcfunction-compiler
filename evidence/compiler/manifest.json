@@ -1,5 +1,5 @@
 {
-  "source_plan": "4e03adf52b83ecf556d8a2ba45ae1d2c47728709",
+  "source_plan": "74dfa2a4844601741c09eaecc92d531f68cd97bc",
   "repository": "Recrafted-MC/mcfunction-compiler",
   "artifacts": [
     {
@@ -2169,6 +2169,162 @@
       "sha256": "c49fe5e42e37070e3a62879ee425a6a0aefeed0515e114821a87f03b48b6ecd2",
       "path": "evidence/compiler/16136379383-ir070-publisher-spawn-animations.zip",
       "bytes": 219030
+    },
+    {
+      "run": 48000013381,
+      "id": 16141395120,
+      "name": "ir071-effective-tag-contract",
+      "size": 193808,
+      "digest": "sha256:63f6949aa36a457eec046de7a7144334fe3b7e10042eae5687ec3f5b1657c6b5",
+      "expired": false,
+      "status": "archived",
+      "sha256": "63f6949aa36a457eec046de7a7144334fe3b7e10042eae5687ec3f5b1657c6b5",
+      "path": "evidence/compiler/16141395120-ir071-effective-tag-contract.zip",
+      "bytes": 193808
+    },
+    {
+      "run": 48000320893,
+      "id": 16139304996,
+      "name": "ir071-effective-tag-contract",
+      "size": 198336,
+      "digest": "sha256:279be31e61f1b7a128f75d5eb64344a549fee27c216d986f96d9ca7a80ccd435",
+      "expired": false,
+      "status": "archived",
+      "sha256": "279be31e61f1b7a128f75d5eb64344a549fee27c216d986f96d9ca7a80ccd435",
+      "path": "evidence/compiler/16139304996-ir071-effective-tag-contract.zip",
+      "bytes": 198336
+    },
+    {
+      "run": 48001227215,
+      "id": 16141232256,
+      "name": "ir071-ir070-regression",
+      "size": 133014,
+      "digest": "sha256:1740d09fa24b636f19af0b6136edb0dbcdbbb4ca076dd11dd1f80d097a62ef8e",
+      "expired": false,
+      "status": "archived",
+      "sha256": "1740d09fa24b636f19af0b6136edb0dbcdbbb4ca076dd11dd1f80d097a62ef8e",
+      "path": "evidence/compiler/16141232256-ir071-ir070-regression.zip",
+      "bytes": 133014
+    },
+    {
+      "run": 48001227215,
+      "id": 16140747577,
+      "name": "ir071-native",
+      "size": 88112,
+      "digest": "sha256:15e12e7df6dc83b1442afd450177a7abfb23910bde258e58e7a9079f8aa20114",
+      "expired": false,
+      "status": "archived",
+      "sha256": "15e12e7df6dc83b1442afd450177a7abfb23910bde258e58e7a9079f8aa20114",
+      "path": "evidence/compiler/16140747577-ir071-native.zip",
+      "bytes": 88112
+    },
+    {
+      "run": 48001227215,
+      "id": 16140329671,
+      "name": "ir071-reentrant",
+      "size": 104554,
+      "digest": "sha256:29bc77726269c54b31fa434c004171e9aa0fe74d902ae5e9068d71e679a2946b",
+      "expired": false,
+      "status": "archived",
+      "sha256": "29bc77726269c54b31fa434c004171e9aa0fe74d902ae5e9068d71e679a2946b",
+      "path": "evidence/compiler/16140329671-ir071-reentrant.zip",
+      "bytes": 104554
+    },
+    {
+      "run": 48001494165,
+      "id": 16142020435,
+      "name": "ir071-ir070-regression",
+      "size": 132989,
+      "digest": "sha256:8feacfd006756a321c7e9658a0af6276d6c9f8bd62b964a335b2d5cec4e06a5b",
+      "expired": false,
+      "status": "archived",
+      "sha256": "8feacfd006756a321c7e9658a0af6276d6c9f8bd62b964a335b2d5cec4e06a5b",
+      "path": "evidence/compiler/16142020435-ir071-ir070-regression.zip",
+      "bytes": 132989
+    },
+    {
+      "run": 48001494165,
+      "id": 16141701369,
+      "name": "ir071-reentrant",
+      "size": 104549,
+      "digest": "sha256:843583970b8ea015b639318b437eeac3e0cb14a1c606484384fb545907a92a1e",
+      "expired": false,
+      "status": "archived",
+      "sha256": "843583970b8ea015b639318b437eeac3e0cb14a1c606484384fb545907a92a1e",
+      "path": "evidence/compiler/16141701369-ir071-reentrant.zip",
+      "bytes": 104549
+    },
+    {
+      "run": 48001494165,
+      "id": 16141434057,
+      "name": "ir071-publisher-spawn-animations",
+      "size": 115058,
+      "digest": "sha256:98dbbc580fbb1317b4e47d00b659a87e8cce9c57b20417e8f3126374c9ea433a",
+      "expired": false,
+      "status": "archived",
+      "sha256": "98dbbc580fbb1317b4e47d00b659a87e8cce9c57b20417e8f3126374c9ea433a",
+      "path": "evidence/compiler/16141434057-ir071-publisher-spawn-animations.zip",
+      "bytes": 115058
+    },
+    {
+      "run": 48001494165,
+      "id": 16141092485,
+      "name": "ir071-publisher-veinminer",
+      "size": 268380,
+      "digest": "sha256:96ba0c5e9bfafe88a5cb16ad39f7c66e496bf7f87cba77244ee53ca183646d63",
+      "expired": false,
+      "status": "archived",
+      "sha256": "96ba0c5e9bfafe88a5cb16ad39f7c66e496bf7f87cba77244ee53ca183646d63",
+      "path": "evidence/compiler/16141092485-ir071-publisher-veinminer.zip",
+      "bytes": 268380
+    },
+    {
+      "run": 48001494165,
+      "id": 16140908425,
+      "name": "ir071-native",
+      "size": 131858,
+      "digest": "sha256:2697f0c2ebd67078171a58e2476e0a544849658b7a3c29e7c0ebb69bb98779c3",
+      "expired": false,
+      "status": "archived",
+      "sha256": "2697f0c2ebd67078171a58e2476e0a544849658b7a3c29e7c0ebb69bb98779c3",
+      "path": "evidence/compiler/16140908425-ir071-native.zip",
+      "bytes": 131858
+    },
+    {
+      "run": 48001494165,
+      "id": 16140763476,
+      "name": "ir071-publisher-blastback",
+      "size": 6964485,
+      "digest": "sha256:8a5da5c764f91fe4d3653960e9e065653ce7919a5e01276f94380464c406a21e",
+      "expired": false,
+      "status": "archived",
+      "sha256": "8a5da5c764f91fe4d3653960e9e065653ce7919a5e01276f94380464c406a21e",
+      "path": "evidence/compiler/16140763476-ir071-publisher-blastback.zip",
+      "bytes": 6964485
+    },
+    {
+      "run": 48002476434,
+      "id": 16141712572,
+      "name": "ir071-blastback-repeat",
+      "size": 9313062,
+      "digest": "sha256:7f823fab7108b26e965519f99d5c351cd60de987e5c6ab35c6da73f1fa5e9342",
+      "expired": false,
+      "status": "archived",
+      "sha256": "7f823fab7108b26e965519f99d5c351cd60de987e5c6ab35c6da73f1fa5e9342",
+      "path": "evidence/compiler/16141712572-ir071-blastback-repeat.zip",
+      "bytes": 9313062
+    },
+    {
+      "run": 48002304864,
+      "id": 16140934714,
+      "name": "ir071-spawn-repeat",
+      "size": 485360,
+      "digest": "sha256:5cbf7496808d00f9be3c0899a53125513c549ab5e900b5c2b27fa9a253daa3f8",
+      "expired": false,
+      "status": "archived",
+      "sha256": "5cbf7496808d00f9be3c0899a53125513c549ab5e900b5c2b27fa9a253daa3f8",
+      "path": "evidence/compiler/16140934714-ir071-spawn-repeat.zip",
+      "bytes": 485360
     }
   ]
 }
