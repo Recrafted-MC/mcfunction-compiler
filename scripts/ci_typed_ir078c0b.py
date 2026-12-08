@@ -30,10 +30,12 @@ def build_agent(root):
     src=ROOT/"tests/runtime/selector-agent"
     helper=root/"helper";helper.mkdir();agent=root/"agent";agent.mkdir()
     subprocess.run(["javac","-d",str(helper),str(src/"IR078SelectorCounters.java")],check=True)
-    subprocess.run(["javac","--add-exports","java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED","-d",str(agent),str(src/"IR078SelectorAgent.java")],check=True)
+    asm=ROOT/"build/selector-agent-deps/asm-9.9.jar";assert asm.is_file(),asm
+    shutil.copy2(asm,root/asm.name)
+    subprocess.run(["javac","-cp",str(asm),"-d",str(agent),str(src/"IR078SelectorAgent.java")],check=True)
     helper_jar=root/"helper.jar";agent_jar=root/"agent.jar"
     subprocess.run(["jar","cf",str(helper_jar),"-C",str(helper),"."],check=True)
-    manifest=root/"manifest";manifest.write_text("Manifest-Version: 1.0\nPremain-Class: IR078SelectorAgent\n\n")
+    manifest=root/"manifest";manifest.write_text("Manifest-Version: 1.0\nPremain-Class: IR078SelectorAgent\nClass-Path: asm-9.9.jar\n\n")
     subprocess.run(["jar","cfm",str(agent_jar),str(manifest),"-C",str(agent),"."],check=True)
     return agent_jar,helper_jar
 def wait(path):
@@ -88,7 +90,7 @@ def run_arm(arm,dest,root,agent,helper):
     reference=json.loads(frozen.CENSUS.read_bytes())["event"]["state"]
     old=os.environ.get("JAVA_TOOL_OPTIONS","")
     assert "-javaagent:" not in old
-    os.environ["JAVA_TOOL_OPTIONS"]=(old+" --add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:"+str(agent)+"="+str(root)+";"+str(helper)).strip()
+    os.environ["JAVA_TOOL_OPTIONS"]=(old+" -javaagent:"+str(agent)+"="+str(root)+";"+str(helper)).strip()
     p=c=l=None;window=Window(root,dest)
     try:
         p,c,l=base.launch("ir078c0b-"+arm);thread=find_server_thread(p.pid)

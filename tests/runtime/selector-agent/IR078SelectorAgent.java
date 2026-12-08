@@ -2,7 +2,7 @@ import java.lang.instrument.*;
 import java.nio.file.*;
 import java.security.ProtectionDomain;
 import java.util.jar.JarFile;
-import jdk.internal.org.objectweb.asm.*;
+import org.objectweb.asm.*;
 
 /** Transform only actual post-loader definitions, preserve original frame layout. */
 public final class IR078SelectorAgent {

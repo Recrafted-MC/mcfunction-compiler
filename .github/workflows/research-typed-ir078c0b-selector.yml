@@ -1,6 +1,9 @@
-name: IR-078C0B Bellows selector route and candidate investigation
+name: IR-078C0B Bellows selector route and candidate investigation (ASM correction)
 on:
   workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir078c0b-selector.yml']
 permissions:
   contents: read
 jobs:
@@ -26,8 +29,9 @@ jobs:
       - run: |
           python3 -m py_compile scripts/ci_typed_ir078c0b.py
           mkdir -p /tmp/ir078c0b-check
-          javac --add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -d /tmp/ir078c0b-check tests/runtime/selector-agent/*.java
-          ./gradlew --no-daemon clean build
+          ./gradlew --no-daemon -PfcSelectorAgentAudit=true clean build copyIr078SelectorAgentAsm
+          javac -cp build/selector-agent-deps/asm-9.9.jar -d /tmp/ir078c0b-check tests/runtime/selector-agent/*.java
+          sha256sum build/selector-agent-deps/asm-9.9.jar
           python3 scripts/check_compiler_jar.py production
       - run: python3 -u scripts/ci_typed_ir078c0b.py ${{ matrix.arm }}
       - uses: actions/upload-artifact@v4
