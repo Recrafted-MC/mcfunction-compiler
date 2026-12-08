@@ -1,6 +1,6 @@
 # IR-069 — General function dispatch and argument-provider lowering
 
-**Status:** Implemented behind independent startup opt-in; qualification pending. No performance claim, default change or merge.
+**Status:** Implementation and initial semantic matrices accepted; corrected missing-target and publisher qualification pending. No performance claim, default change or merge.
 
 ## Scope and motivation
 
@@ -21,3 +21,11 @@ IR060 ledger general_dispatch subtype; IR065 boundary attribution includes actua
 Four fresh configurations native / IR068 control / interpreter / bytecode; IR067 and IR068 enabled in all compiled arms. Provider whole/path, inline, tags (ordered, empty, missing, argument-bearing), missing target/selector/block/NBT, noncompound and multi-match path, invalid macro, live storage/entity/block changes, macro-expanded caller, score guard, fanout, store and outer callbacks, nested return, unknown custom prefix, quota/fork limits, debug fallback, reload changes tag order with load sentinel, exact source-attempt witness. Reentrant fixture uses actual listeners through argument-bearing macro functions; verify state and injection counts. Inherited IR068 singleton suite flag off. Pinned publisher pairs retain IR067/068 in both arms; frozen Blastback oracle, actual Vein Miner mining 63 affected blocks, 240-tick Spawn Animations actor lifecycle envelope with exact timing match reported separately. Require actual provider invocations in Blastback and Vein Miner, no IR069 requirement for Spawn Animations (previously no native function residual), exact source joins and conservation. No CPU claim. All 156 preceding archives confirmed preserved on archive/compiler-evidence-ir047.
 
 Qualification workflow committed at 60ffcbca; see research-typed-ir069-dispatch.yml. No promotion or main changes.
+
+## Source refinement and first campaign
+
+Independently resummed IR068 pinned census rows. Blastback function residual: 1808 bare (1627 plain + 181 expanded macro), 5769 macro with CONDITION,CONDITION,RUN, and 11538 plain containing OPAQUE stages. Vein Miner: 3431 bare plain, 26 macro with CONDITION,OPAQUE,RUN. Shape screen (7577/3431 candidate exposure, not guaranteed admissions). Spawn Animations no function-terminal residual.
+
+Initial campaign [47978623423](https://github.com/Recrafted-MC/mcfunction-compiler/actions/runs/47978623423), 60ffcbc, all prerequisite builds/audits and semantic jobs passed: 177 cases/arm (531 non-native comparisons), 44 actual-listener cases/arm (132), 222 inherited IR068 cases/arm (666). Independent SHA256/CRC and JSON dictionary checks: 16131891994, 16130404467, 16131087918. Every recorded state equal. Provider witnesses for all whole/path and inline variants and tag invocation, fanout 3 native executor invocations. Live values observed in order (storage 5->7, entity 1->8, block 6->2); reload changed tag order 12->21. Exact census witness native 3 native; consolidated control 1 native + 2 singleton boundaries; active 3 boundaries, one general dispatch and two singleton leaves. No ambiguity or replay. Reentrant arms each 40 native invocations (30 storage whole, 10 inline).
+
+Fixture defect identified before initial qualification closure: missing-target root accidentally referenced its own function name, so the original case exercised 65535 recursive native executor invocations under the quota instead of missing target. Original state parity retained as bounded recursion evidence; do not interpret inflated total counters as representative. Fixed target to nonexistent ID in 7149886; no production changes. Corrected campaign [47978850131](https://github.com/Recrafted-MC/mcfunction-compiler/actions/runs/47978850131) head f72abbd, all six jobs scheduled with original gates. Retain both campaign artifacts and report corrected results separately.
