@@ -15,7 +15,9 @@ OUT=base.ROOT/"build/reports/COMPILER-IR-071-NATIVE-AUDIT"
 CLASSES=("net/minecraft/server/commands/TagCommand",
          "net/minecraft/commands/arguments/EntityArgument",
          "net/minecraft/commands/arguments/selector/EntitySelector",
-         "net/minecraft/world/entity/Entity")
+         "net/minecraft/world/entity/Entity",
+         "net/minecraft/server/commands/CommandResponseTracker",
+         "net/minecraft/server/commands/CommandResponseTracker$MessagesWithArg")
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     for k in list(os.environ):
