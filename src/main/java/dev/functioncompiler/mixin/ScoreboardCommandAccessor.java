@@ -9,6 +9,17 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(ScoreboardCommand.class)
 public interface ScoreboardCommandAccessor {
+    @Accessor("RESPONSE_ENABLE")
+    static CommandResponseTracker.MessagesWithArg<ScoreHolder, Objective>
+    functionCompiler$getEnableResponse() {
+        throw new AssertionError();
+    }
+
+    @Accessor("ERROR_NOT_TRIGGER")
+    static com.mojang.brigadier.exceptions.SimpleCommandExceptionType functionCompiler$getNotTriggerError() {
+        throw new AssertionError();
+    }
+
     @Accessor("RESPONSE_SCORE_ADD")
     static CommandResponseTracker.MessagesWithArgs<ScoreHolder, Objective, Integer>
     functionCompiler$getScoreAddResponse() {
