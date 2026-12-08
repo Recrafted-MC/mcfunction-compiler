@@ -1,6 +1,6 @@
 # IR-073 — Typed data and NBT terminals
 
-**Status:** native, reentrant and inherited qualification accepted; publisher and strengthened copy qualification pending. No production promotion or CPU claim.
+**Status:** accepted within scoped native, real reentrant, inherited and pinned publisher qualification; strengthened literal isolation passed. No production promotion or CPU claim.
 
 ## Residual audit and native contract
 
@@ -33,3 +33,20 @@ Vein Miner accepted artifact 16144294970 SHA256 1c4dd6d738655d5249187e2993ac4bbb
 Blastback accepted artifact 16146250459 SHA256 a3c31b5e402c3a0be155c968cc8446a1811fe49dbd40e9edcc7018e54e7b2c58, independently verified CRC/digest, exact frozen restoration dictionaries, 55904/55904 joined plain sites each arm, exact summed source denominators. Control native/region/boundary/visits 5209/66874/637383/709466 (99.2658%), active 3031/66881/639685/709597 (99.5729%). Native data 2177 -> 0; all data-root logical attempts 9401 vs 9407. IR073 5 admissions,9407 entries,1128 skips,8279 queued/leaves,2509 successes/5770 native errors,6495 set/1 insert/1445 remove/6 merge/332 get,6495 from/1 value,2510 target attempts/6495 source attempts,2177 successful writes and mutation-result sum,332 queries,1 direct no-change error,zero fallback. 5769 leaf errors before destination access (leaf-target attempts). Remaining native schedule3022,kill5,summon4. Both publishers zero ambiguity and native replay. Different denominators, no attribution of aggregate coverage difference to CPU improvement.
 
 Supplemental artifact 16145097362 SHA256 b4540a1e2a67ab6c24eeb258cfdf50475c9b271033d9912152ed16ad0acbcfb9 verified digest/CRC, all 183 cases in each of four arms exact (549 comparisons). Same child literal reused twice with intervening mutation: final copy.a=3, three commits, three literal value uses, no error. Compound fanout to three entities and first-only mutation: entity x values 9/7/7, four commits, four literal uses. Entity read explicitly copy.x=11. Active counters identical:49 admissions,183 entries,4 fallbacks,200 queued,3 skips,167 leaves,146 success/21 errors,120 set/13 insert/10 remove/14 merge/10 get,45 from/100 value,156 target attempts/45 source attempts,139 writes/156 mutation-result sum,7 queries,3 no-change errors. Main 1206 + supplemental 549 = 1755 successful comparisons (repeat matrix is not distinct cases). Original native audit failure remains archived in plan, no production changes during qualification. All IR073 research triggers restored manual-only.
+
+## Spawn Animations and closure
+
+Six-JVM diagnostic passed artifact 16145905682 SHA256 3f926578dc1bd016cac32d409f7c215c5e464a2d2353fb9a7a29dc25f5203f0a, independently verified digest/CRC, all 144 actors present for 240 ticks, active exactly 60, completion last+1, no duplicates, four connected players per arm. 605/605 plain sites joined every arm, exact independently resummed denominators, zero native replay/ambiguity. Native A/B 104640/109065 visits. Fixed order native-A/control-A/data-A/data-B/control-B/native-B.
+
+| Arm | Native | Region | Boundary | Visits | Coverage |
+|---|---:|---:|---:|---:|---:|
+| control A | 3473 | 6308 | 95129 | 104910 | 96.689543% |
+| data A | 2026 | 7344 | 95318 | 104688 | 98.064726% |
+| control B | 3478 | 6387 | 96136 | 106001 | 96.718899% |
+| data B | 2091 | 7967 | 100148 | 110206 | 98.102644% |
+
+Control native data 1474/1484 -> enabled 0/0. Active A/B entries 7768/9004, skips 611/615, queued/leaves 7157/8389, successes 6768/7989, errors 389/400, set1841/2133, merge1053/1050, get4263/5206, from1705/2005,value159/145, target attempts6980/8210, source attempts1705/2005, writes2575/2853, mutation result sum2575/2853, queries4193/5136, no_change142/151, zero fallback. Combined 15546 leaves, 5428 successful writes, 9329 queries, 789 native errors. All activation ranges 3..5, medians 4, prior 3..6 and original strict 3..5 both pass. Exact paired actor records 23/24 and 21/24, accepted_exposed_actor_lifecycle, not general exact timing equivalence. Active A residual effect1903,if48,schedule48,targets24,attribute3; active B effect1961,if48,schedule48,targets25,attribute9.
+
+IR073 qualification campaign 48010373266 6/6 jobs passed, supplemental 48010906472 passed, corrected native audit 48009411818 passed. All nine new original artifacts independently SHA256/CRC verified, including original invalid audit. All three publishers now zero observed native function/tag/scoreboard/data terminal attempts. 1755 successful non-native comparisons across main and supplemental (repeated cases counted as comparisons, not distinct cases). All production code remained unchanged during supplemental qualification. String/loot sources and unsupported custom continuations remain native; native accessor serialization/copy effects preserved, no low-permission/packet-level or broad mod-compatibility claim. No CPU claim or main/default/direct scheduler/region length change.
+
+Next candidate IR074: native schedule terminal lowering, motivated by 3022 of 3031 Blastback residual entries and 48 Spawn B entries. Audit exact schedule shapes and queue ordering, replace/append/clear semantics, time normalization, callbacks, tag/function lookup and reload effects; preserve native timer queue as authority. Effect terminals are separate candidate (1961 of 2091 Spawn B residual), target-selection family in Vein Miner (496 of 634) requires separate audit. Coverage ceiling for schedule alone in Blastback (709597-9)/709597=99.9987%, not a CPU prediction. Preserve all nine new originals through evidence plan.
