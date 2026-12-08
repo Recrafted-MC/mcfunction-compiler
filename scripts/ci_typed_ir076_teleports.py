@@ -129,7 +129,7 @@ def witness(name,s):
     if name in ("store_alias","store_canonical"):result(1,1)
     if name in ("relative_source","nested"):pos(1,(10.25,65,2.25));rot(1,(10,5))
     if name=="relative_self":pos(1,(1,64.05,1))
-    if name=="relative_mixed":pos(1,(4.25,67,1))
+    if name=="relative_mixed":pos(1,(4.25,67,1.5))
     if name=="local":pos(1,(0.5,64,2.5))
     if name in ("rotation","relative_rotation","wrap_rotation"):
         pos(1,(10.5,65,2.5))
@@ -171,7 +171,8 @@ def run(arm):
             if arm!="native":
                 m=delta(before,metrics(c));r["witnesses"][name]=m
                 layout_name="child" if name=="repeat" else name
-                layout=c.command(f"functioncompiler coverage fc_ir:ir076_{layout_name} 0");r["layouts"][name]=layout
+                layout_index=1 if name=="live_targets" else 0
+                layout=c.command(f"functioncompiler coverage fc_ir:ir076_{layout_name} {layout_index}");r["layouts"][name]=layout
                 if active(arm) and name not in EXCLUDED:
                     assert "outcome=COMPOSITIONAL_PLAN" in layout and "teleport_terminal=-" not in layout,(name,layout)
                     assert m["entered"]>0 and m["leaf"]>0,(name,m)
