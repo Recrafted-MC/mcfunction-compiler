@@ -1,7 +1,7 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "00ba5cc94058a9f3b1f070540b1cdfb5ef2ba4a7",
-  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts",
+  "checkpoint": "d49272b9f34d1ae0e9297f1abffcdfd21f97df16",
+  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified)",
   "artifacts": [
     {
       "run": 45306171166,
@@ -2033,6 +2033,158 @@
       "name": "ir076-publisher-spawn-animations",
       "size": 491601,
       "digest": "sha256:625759b40de9936b96595f0623b75be9aa3803316233d6c8eafad89c1bf468ea",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16201230136,
+      "name": "ir077-spawn-animations-allocation-2",
+      "size": 119091,
+      "digest": "sha256:556d375584d1835cf503f095f22685402fcbdc4d156b045c2bee4647474698a6",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16200610909,
+      "name": "ir077-spawn-animations-allocation-1",
+      "size": 119046,
+      "digest": "sha256:e2e4444cb9cab32e8a41b8d494e61c17ef97e3fd1fd3876540b059003942184e",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16200286609,
+      "name": "ir077-veinminer-allocation-2",
+      "size": 165571,
+      "digest": "sha256:ca650fd302eac48ca01392e3e749f3ef424cd68f20e2a822d00a210c8617a494",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16200000140,
+      "name": "ir077-blastback-cpu-0",
+      "size": 119167,
+      "digest": "sha256:169e4397018c6b0a18aeaf630bea0534476e9aac9ea74e648067c5b5802b1c91",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16199996722,
+      "name": "ir077-summary",
+      "size": 2676,
+      "digest": "sha256:36bbc4b108fc51be92847218b6fdefa348d378cc5cc3d7f79f45f4400480dd5e",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16199738741,
+      "name": "ir077-spawn-animations-allocation-0",
+      "size": 118990,
+      "digest": "sha256:36f29aca1f4edb572be565f217ddbbe32bdeedf846d67812bfefeeb2541d8694",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16199646806,
+      "name": "ir077-spawn-animations-cpu-2",
+      "size": 107408,
+      "digest": "sha256:1b846ea4fcc8f5dcaced08b0d6128332419153c1e695b0b4970fbe24c1b77aa9",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16199477789,
+      "name": "ir077-veinminer-cpu-1",
+      "size": 153290,
+      "digest": "sha256:722586b67acef663ed27d7f53337a43bc2a93ff71c0181786925a5def6b6facb",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16199470836,
+      "name": "ir077-blastback-cpu-2",
+      "size": 118425,
+      "digest": "sha256:6dcdd9281e0d09a9bb0dc6521f9549cff7684be2bdd73b4e9995ae5014067b8a",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16199441728,
+      "name": "ir077-blastback-allocation-1",
+      "size": 129947,
+      "digest": "sha256:d3cd8881c376b57b0a157bfff906bcb0a51423595fc4867a21156082ac206d55",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16199302683,
+      "name": "ir077-spawn-animations-cpu-1",
+      "size": 107417,
+      "digest": "sha256:cd3ca71e6d7d7ae3023f10b975867bb56ade7e67e089704340d5414efc62679e",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16199013905,
+      "name": "ir077-veinminer-cpu-2",
+      "size": 152727,
+      "digest": "sha256:2ebe18df96b690b955e1bdd2d56f5d4b997b0733eb44489ff8642f9fb0ee81a6",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16198699861,
+      "name": "ir077-veinminer-allocation-0",
+      "size": 165316,
+      "digest": "sha256:c33a34942c784eca11bf562ce1b81ded1168b1fd2e443726dfdc092c464d47bf",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16198547235,
+      "name": "ir077-blastback-allocation-2",
+      "size": 130316,
+      "digest": "sha256:44c46e7324a1997570c1c3aee8c2fc229be370903e012133e2acece75572e656",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16198487794,
+      "name": "ir077-blastback-cpu-1",
+      "size": 118622,
+      "digest": "sha256:639a0a49c3173314ea5ea1860a6dd20192725790097c4c3f1e817266278c2d05",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16198389757,
+      "name": "ir077-blastback-allocation-0",
+      "size": 130727,
+      "digest": "sha256:847d1edca8b114d8ab361b964fbd44e75ef846221b6970a561813a51b3f50736",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16198274707,
+      "name": "ir077-spawn-animations-cpu-0",
+      "size": 107409,
+      "digest": "sha256:fe7387538728f15d2b7ed30a22907e68da071d3245e901f035373b0f12688386",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16197928525,
+      "name": "ir077-veinminer-cpu-0",
+      "size": 152827,
+      "digest": "sha256:8ebc128aa1692bb16bc704f5827d7514bb7806bd7b5b03b4c9e2944845762054",
+      "expired": false
+    },
+    {
+      "run": 48126656311,
+      "id": 16197289768,
+      "name": "ir077-veinminer-allocation-1",
+      "size": 166185,
+      "digest": "sha256:0bff9472f7411a219a2c2c0b8705771af39124ae4342d2c62ca1ac071f2b6b86",
       "expired": false
     }
   ]
