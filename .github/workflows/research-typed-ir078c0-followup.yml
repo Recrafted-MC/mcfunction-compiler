@@ -1,4 +1,4 @@
-name: IR-078C0 Bellows targeted followup
+name: IR-078C0 Bellows targeted follow-up
 on:
   workflow_dispatch:
   push:
@@ -100,3 +100,5 @@ jobs:
           name: ir078c0-followup-summary
           path: build/reports/
           retention-days: 30
+
+# Explicit launch checkpoint after evidence preservation.
