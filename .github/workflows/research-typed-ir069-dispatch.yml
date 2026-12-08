@@ -1,10 +1,6 @@
 name: IR-069 general function dispatch qualification
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths:
-      - '.github/workflows/research-typed-ir069-dispatch.yml'
 permissions:
   contents: read
 jobs:
