@@ -1,6 +1,6 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "4e03adf52b83ecf556d8a2ba45ae1d2c47728709",
+  "checkpoint": "87c70f86916607f2f06f66dcaab2a515b69b2718",
   "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts",
   "artifacts": [
     {
@@ -1441,6 +1441,46 @@
       "name": "ir070-publisher-spawn-animations",
       "size": 219030,
       "digest": "sha256:c49fe5e42e37070e3a62879ee425a6a0aefeed0515e114821a87f03b48b6ecd2",
+      "expired": false
+    },
+    {
+      "run": 48000013381,
+      "id": 16141395120,
+      "name": "ir071-effective-tag-contract",
+      "size": 193808,
+      "digest": "sha256:63f6949aa36a457eec046de7a7144334fe3b7e10042eae5687ec3f5b1657c6b5",
+      "expired": false
+    },
+    {
+      "run": 48000320893,
+      "id": 16139304996,
+      "name": "ir071-effective-tag-contract",
+      "size": 198336,
+      "digest": "sha256:279be31e61f1b7a128f75d5eb64344a549fee27c216d986f96d9ca7a80ccd435",
+      "expired": false
+    },
+    {
+      "run": 48001227215,
+      "id": 16141232256,
+      "name": "ir071-ir070-regression",
+      "size": 133014,
+      "digest": "sha256:1740d09fa24b636f19af0b6136edb0dbcdbbb4ca076dd11dd1f80d097a62ef8e",
+      "expired": false
+    },
+    {
+      "run": 48001227215,
+      "id": 16140747577,
+      "name": "ir071-native",
+      "size": 88112,
+      "digest": "sha256:15e12e7df6dc83b1442afd450177a7abfb23910bde258e58e7a9079f8aa20114",
+      "expired": false
+    },
+    {
+      "run": 48001227215,
+      "id": 16140329671,
+      "name": "ir071-reentrant",
+      "size": 104554,
+      "digest": "sha256:29bc77726269c54b31fa434c004171e9aa0fe74d902ae5e9068d71e679a2946b",
       "expired": false
     }
   ]
