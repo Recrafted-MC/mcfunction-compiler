@@ -1,6 +1,6 @@
 # IR-067 — General return and control-transfer lowering
 
-**Status:** Native and reentrant differential qualification accepted; inherited and publisher campaign pending. Implemented behind startup-only opt-in. No performance claim, default change, direct-scheduler promotion or merge.
+**Status:** Native, reentrant and inherited differential qualification accepted; paired publisher qualification in progress. Implemented behind startup-only opt-in. No performance claim, default change, direct-scheduler promotion or merge.
 
 ## Motivation
 
@@ -29,3 +29,9 @@ Both active production arms: 27 admission observations, 197 boundary entries, 11
 Both active reentrant arms: 4 admission observations, 62 boundary entries, 62 native RUN modifier invocations, zero fallback. Actual listener injection and state match native in all tested quotas.
 
 Artifact IDs and SHA256: 16127130503 (03bbe1eecb2e6d2649a92197afddc6cb5c3eac41e3f3c8065bceb72b6a6071d9); 16126203527 (d416f8edde6162f480a4f5f45304ec648ea997ee3b8d85c8ba9eb00921413281). Inherited IR045 passed 204 cases per arm, 612 comparisons; artifact 16126926297 (fecc06593c39a0a68956995da25f22fdcc81b3c128c663d48c59a66dcfae32ad) independently verified. Remaining jobs pending at this observation. Production and fixture JAR audits passed. Prior preservation campaign 47963578617 independently verified from archive branch manifest: 139/139 archived, none missing. Research workflow restored manual-only trigger in 2e68b77.
+
+### Inherited regression closure and first publisher
+
+All five inherited suites passed with return flag off: IR043 880, IR044 203, IR045 204, IR047 670, IR048 186 distinct cases per arm; 6429 non-native state comparisons. All artifact ZIP digests and case dictionaries independently verified. Together with new return-specific production/reentrant suites, 7146 comparisons; 478 directly exercise the new return-enabled arms. No inference of broader mod compatibility from these checks.
+
+Vein Miner paired control/transfer passed (63/63 affected blocks in both, genuine mining workload). Control native/region/boundary/visits=10694/1847/17552/30093; transfer=7029/1979/19659/28667. Exact denominators with no ambiguous or native lowered replay visits. Coverage 64.4635% -> 75.4805%, +11.0170 pp. Actual IR067 event counters: 480 admission observations, 2577 entered, 1143 RUN, 77 VALUE, 1102 empty RUN, 118 source observations, no fallbacks. Distinguish invocations from entry counts. Artifact 16126356696, SHA256 2193b66ce37cd7866138c70200bde846939add65bcf8b99d896bf5c217470ffc, independently verified. No CPU inference. Blastback and controlled Spawn Animations paired jobs pending at this observation.
