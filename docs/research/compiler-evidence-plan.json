@@ -1,6 +1,6 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "78d1f190dafc192d5bf6d333cebb8b88e1800797",
+  "checkpoint": "4e03adf52b83ecf556d8a2ba45ae1d2c47728709",
   "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts",
   "artifacts": [
     {
@@ -1417,6 +1417,30 @@
       "name": "ir070-native",
       "size": 132657,
       "digest": "sha256:9af63d29cb56df2324e52c148e289679002f9591250d8689c0ed072a2639923d",
+      "expired": false
+    },
+    {
+      "run": 47991588972,
+      "id": 16137657743,
+      "name": "ir070-publisher-blastback",
+      "size": 9312658,
+      "digest": "sha256:5513f1e8dae9a9945bac4109396f0439025637ed0da8cf9e63a45678caffddcc",
+      "expired": false
+    },
+    {
+      "run": 47991588972,
+      "id": 16137238676,
+      "name": "ir070-publisher-veinminer",
+      "size": 266799,
+      "digest": "sha256:e98f42f2b4bec94f49081222cebd3e3bdf09f0355f6c6467021c794400af301b",
+      "expired": false
+    },
+    {
+      "run": 47991588972,
+      "id": 16136379383,
+      "name": "ir070-publisher-spawn-animations",
+      "size": 219030,
+      "digest": "sha256:c49fe5e42e37070e3a62879ee425a6a0aefeed0515e114821a87f03b48b6ecd2",
       "expired": false
     }
   ]
