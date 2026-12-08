@@ -64,6 +64,90 @@ def source_form(row, command):
             return "tag_operation"
     return root + "_other"
 
+
+def top_words(command):
+    """Top-level token screen; ignore whitespace inside selectors, SNBT and quotes."""
+    words, current, depth, quote, escaped = [], [], 0, None, False
+    for ch in command:
+        if quote:
+            current.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == quote:
+                quote = None
+        elif ch in ("'", '"'):
+            current.append(ch)
+            quote = ch
+        elif ch in "[{(":
+            current.append(ch)
+            depth += 1
+        elif ch in "]})":
+            current.append(ch)
+            depth -= 1
+        elif ch.isspace() and depth == 0:
+            if current:
+                words.append("".join(current))
+                current = []
+        else:
+            current.append(ch)
+    if current:
+        words.append("".join(current))
+    return words
+
+def control_shape(command):
+    if command is None:
+        return "expanded_macro_identity_unavailable"
+    words = top_words(command)
+    pairs = set(zip(words, words[1:]))
+    flags = []
+    if ("return", "run") in pairs:
+        flags.append("return_run")
+    if ("run", "execute") in pairs:
+        flags.append("nested_execute")
+    if ("if", "function") in pairs or ("unless", "function") in pairs:
+        flags.append("function_condition")
+    if ("execute", "summon") in pairs:
+        flags.append("execute_summon")
+    return "+".join(flags) or "other_opaque_source_shape"
+
+def terminal_operands(row, command):
+    if command is None:
+        return "expanded_macro_identity_unavailable"
+    words = top_words(command)
+    # Root classification comes from the actual parsed terminal; this only
+    # refines source shapes of the corresponding last command segment.
+    starts = [i for i,w in enumerate(words) if w == row["root"] and (i == 0 or words[i-1] == "run")]
+    if not starts:
+        return "unclassified"
+    tail = words[starts[-1]:]
+    if row["root"] == "function" and len(tail) >= 2:
+        target = "tag" if tail[1].startswith("#") else "id"
+        if len(tail) == 2:
+            return "function_" + target + "_no_args"
+        if len(tail) >= 4 and tail[2] == "with" and tail[3] in ("storage", "entity", "block"):
+            return "function_" + target + "_with_" + tail[3]
+        return "function_" + target + "_inline_or_other_args"
+    if row["root"] == "tag" and len(tail) >= 3 and tail[2] in ("add", "remove", "list"):
+        return "tag_" + tail[2]
+    if row["root"] == "scoreboard" and len(tail) >= 4 and tail[1] == "players":
+        def holder(token):
+            if token == "@s":
+                return "self"
+            if token.startswith("@"):
+                return "selector"
+            if token == "*":
+                return "wildcard"
+            if token.startswith("#"):
+                return "fake"
+            return "literal"
+        if tail[2] == "operation" and len(tail) >= 8:
+            return "scoreboard_operation|" + holder(tail[3]) + "|" + tail[5] + "|" + holder(tail[6])
+        return "scoreboard_" + tail[2] + "|" + holder(tail[3])
+    return source_form(row, command)
+
+
 def artifact(directory, aid):
     found = list(directory.glob(str(aid) + "-*.zip")) + list(directory.glob("github-actions-artifact-" + str(aid) + ".zip"))
     assert len(found) == 1, (aid, found)
@@ -86,6 +170,7 @@ def analyze(name, directory, pack=None):
         assert all(r["visits"] == r["native"] + r["region"] + r["boundary"] for r in census["sites"])
     census = raw["arms"][-1]["census"]
     counts, shapes, forms, macro_counts = Counter(), Counter(), Counter(), Counter()
+    opaque_shapes, operand_forms = Counter(), Counter()
     residual = []
     for row in census["sites"]:
         count = row["native"]
@@ -94,6 +179,7 @@ def analyze(name, directory, pack=None):
         cat = category(row)
         counts[cat] += count
         shapes["|".join((cat, row["root"], row["stages"], row["terminal_kind"]))] += count
+        command = None
         if row["macro"]:
             macro_counts[cat] += count
             form = source_form(row, None)
@@ -106,12 +192,17 @@ def analyze(name, directory, pack=None):
         else:
             form = "source_not_reopened"
         forms[cat + "|" + form] += count
+        if cat == "opaque_stage":
+            opaque_shapes[control_shape(command) if pack is not None or row["macro"] else "source_not_reopened"] += count
+        if row["root"] in ("function", "scoreboard", "tag"):
+            operand_forms[cat + "|" + terminal_operands(row, command)] += count
         residual.append({k: row[k] for k in ("owner", "index", "macro", "root", "stages", "terminal_kind", "input_sha", "outcome", "native")} | {"category": cat, "source_form": form})
     total = census["summary"]["dynamic"]["native"]
     assert sum(counts.values()) == sum(shapes.values()) == sum(forms.values()) == total
     return {"artifact_id": aid, "sha256": sha, "total": total, "reached_sites": len(residual),
             "source_rejoined": pack is not None, "categories": dict(counts), "parsed_shapes": dict(shapes),
             "macro_categories": dict(macro_counts), "source_forms": dict(forms),
+            "opaque_source_shapes": dict(opaque_shapes), "operand_forms": dict(operand_forms),
             "sites": sorted(residual, key=lambda r: (-r["native"], r["owner"], r["index"]))}
 
 def main():
