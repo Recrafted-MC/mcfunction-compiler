@@ -1,5 +1,5 @@
 {
-  "source_plan": "1b7e84dd05f9fa2d663090f1603d53b9d90f2713",
+  "source_plan": "524dc1214831a83d67ea95236095e74be15bfb30",
   "repository": "Recrafted-MC/mcfunction-compiler",
   "artifacts": [
     {
@@ -3921,6 +3921,42 @@
       "sha256": "53a7c6374892339f34908748db20339c869e40b530166de22e5fb04f38b71227",
       "path": "evidence/compiler/16212573463-ir078c0-followup-veinminer-cpu-2.zip",
       "bytes": 162031
+    },
+    {
+      "run": 48187768957,
+      "id": 16229976569,
+      "name": "ir078c0a-summary",
+      "size": 354,
+      "digest": "sha256:0b1f4744528d217ce91485e022dd3d8ad416c8e1faf07b08fdef74cc4c362481",
+      "expired": false,
+      "status": "archived",
+      "sha256": "0b1f4744528d217ce91485e022dd3d8ad416c8e1faf07b08fdef74cc4c362481",
+      "path": "evidence/compiler/16229976569-ir078c0a-summary.zip",
+      "bytes": 354
+    },
+    {
+      "run": 48187768957,
+      "id": 16229029718,
+      "name": "ir078c0a-parity-lb113",
+      "size": 86209,
+      "digest": "sha256:34cc514c7921fb909d34c5e041327abb4989cd513df89c3c094d07aa0bb2285f",
+      "expired": false,
+      "status": "archived",
+      "sha256": "34cc514c7921fb909d34c5e041327abb4989cd513df89c3c094d07aa0bb2285f",
+      "path": "evidence/compiler/16229029718-ir078c0a-parity-lb113.zip",
+      "bytes": 86209
+    },
+    {
+      "run": 48187768957,
+      "id": 16228574837,
+      "name": "ir078c0a-parity-lithium",
+      "size": 97532,
+      "digest": "sha256:4817cccc1a459adb02a172f28bd9cba3cbd74efb65d5bc3205d0985879bbe72d",
+      "expired": false,
+      "status": "archived",
+      "sha256": "4817cccc1a459adb02a172f28bd9cba3cbd74efb65d5bc3205d0985879bbe72d",
+      "path": "evidence/compiler/16228574837-ir078c0a-parity-lithium.zip",
+      "bytes": 97532
     }
   ]
 }
