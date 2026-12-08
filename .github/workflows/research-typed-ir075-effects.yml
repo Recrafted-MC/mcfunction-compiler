@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 jobs:
-  # Corrected amplifier-255 signed NBT byte oracle.
+  # Corrected amplifier encoding and sheltered expiry fixture.
   differential:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
