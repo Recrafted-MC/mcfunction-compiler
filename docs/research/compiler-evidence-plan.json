@@ -1,6 +1,6 @@
 {
-  "repository": "qwasdf-1/mcfunction-compiler",
-  "checkpoint": "9dcd9fc6386aad8ef21400cfcb7e2a4d051e739c",
+  "repository": "Recrafted-MC/mcfunction-compiler",
+  "checkpoint": "93d5af02d38754e2f9aeac82f0dcd7b6ed18d2b4",
   "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts",
   "artifacts": [
     {
@@ -1041,6 +1041,46 @@
       "name": "ir064-inherited-048-retry",
       "size": 111612,
       "digest": "sha256:240f87eec735435e40173b9052d0f47529a6004170079475bba474392614f9bd",
+      "expired": false
+    },
+    {
+      "run": 47948258713,
+      "id": 16118580167,
+      "name": "ir065-witness",
+      "size": 96210,
+      "digest": "sha256:9daa288cf75550954e8d0991bae3d4ac4d23b6a13d2f33a23fd989b4b3d9cffb",
+      "expired": false
+    },
+    {
+      "run": 47948258713,
+      "id": 16117632144,
+      "name": "ir065-veinminer",
+      "size": 344742,
+      "digest": "sha256:ab4add92eb0720cc099222a244e12b26708f081283aa6201bf4c0a0724e19398",
+      "expired": false
+    },
+    {
+      "run": 47948258713,
+      "id": 16117432862,
+      "name": "ir065-blastback",
+      "size": 13915149,
+      "digest": "sha256:6f6b1de23fecd94f3362a21a629c3b8b9c9233df0f4d36ddbcc6c7bceb7eb9b9",
+      "expired": false
+    },
+    {
+      "run": 47948258713,
+      "id": 16116598691,
+      "name": "ir065-spawn-animations",
+      "size": 84371,
+      "digest": "sha256:9fa79fe55536b07cecd76616cb357788db37425087c3f925d32b348a426182bd",
+      "expired": false
+    },
+    {
+      "run": 47952352024,
+      "id": 16120386174,
+      "name": "ir065-spawn-animations-retry",
+      "size": 279521,
+      "digest": "sha256:4853559342bc0c5036431f05cb76dd39b37e87c0e0ee1cce15efb9f087f14e75",
       "expired": false
     }
   ]
