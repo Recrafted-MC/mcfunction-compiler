@@ -49,7 +49,7 @@ def main(name):
                 assert tag["errors"]==tag["empty"]+tag["selector_errors"]+tag["no_change"],tag
                 assert tag["attempted"]>=tag["changed"]>=tag["success"] and tag["queued"]>=tag["leaf"],tag
                 if name=="blastback":
-                    assert tag["single"]>0 and tag["multi"]>0 and tag["self"]>0,tag
+                    assert tag["single"]>0 and tag["self"]>0 and tag["leaf"]>tag["self"],tag
                     assert summary["remaining_native_by_terminal"].get("tag",0)==0,summary
             assert m["ir070_summon_sources"]+m["ir070_summon_errors"]<=m["ir070_summon_attempts"],m
             assert m["ir069_invoked"]==sum(m["ir069_"+k] for k in ("none","inline","storage","entity","block")),m
