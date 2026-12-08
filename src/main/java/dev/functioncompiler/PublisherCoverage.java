@@ -101,7 +101,7 @@ public final class PublisherCoverage {
                 else if(!site.outcome.equals(outcome))site.outcome="MIXED";
                 if(node instanceof MixedFunctionIR.CompositionalBoundary c){
                     site.predicates=Math.max(site.predicates,c.plan().typedStageCount());
-                    site.terminal|=c.plan().terminalEffects()!=null || c.plan().tagMutation()!=null || c.plan().generalScore()!=null || c.plan().dataTerminal()!=null || c.plan().scheduleTerminal()!=null || c.plan().effectTerminal()!=null;
+                    site.terminal|=c.plan().terminalEffects()!=null || c.plan().tagMutation()!=null || c.plan().generalScore()!=null || c.plan().dataTerminal()!=null || c.plan().scheduleTerminal()!=null || c.plan().effectTerminal()!=null || c.plan().teleportTerminal()!=null;
                 }
             }
         }
