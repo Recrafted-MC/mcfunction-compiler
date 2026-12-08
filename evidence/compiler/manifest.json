@@ -1,5 +1,5 @@
 {
-  "source_plan": "bb9ed7ea2e19011cf432c1e238cf61e73bcd7c04",
+  "source_plan": "ebe7ca8730785e21b69bc75c66c52342bfab759a",
   "repository": "Recrafted-MC/mcfunction-compiler",
   "artifacts": [
     {
@@ -3585,6 +3585,18 @@
       "sha256": "270a6af5bde3d3219d6e105f51db50adbbc2782acc2323e41931475750945dad",
       "path": "evidence/compiler/16206354792-ir078b-allocation-0.zip",
       "bytes": 196593
+    },
+    {
+      "run": 48148913957,
+      "id": 16211010256,
+      "name": "ir078c1-native-custom-data-contract",
+      "size": 273037,
+      "digest": "sha256:daf3672ae17e4fb6cc94f4e03b1303b270d7e4a641922a5080aef1a3f103cf7a",
+      "expired": false,
+      "status": "archived",
+      "sha256": "daf3672ae17e4fb6cc94f4e03b1303b270d7e4a641922a5080aef1a3f103cf7a",
+      "path": "evidence/compiler/16211010256-ir078c1-native-custom-data-contract.zip",
+      "bytes": 273037
     }
   ]
 }
