@@ -65,3 +65,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-064 — Consolidate specialized execution boundaries](compiler-typed-ir-064.md) routes D/G/T/H through the common compositional plan, retains scalar-call preflight and runs historical plus recent native differential gates.
 
 [IR-065 — Pinned publisher coverage census](compiler-typed-ir-065.md) measures actual static admission and event-bounded source-entry coverage against pinned publisher workloads, with explicit macro ambiguity and fallback accounting.
+
+[IR-066 — Residual coverage and per-actor oracle](compiler-typed-ir-066.md) reprocesses verified IR-065 source identities, identifies structural exclusions and source forms, and strengthens the Spawn Animations completion pilot before choosing further compiler extensions.
