@@ -1,6 +1,6 @@
 # IR-067 — General return and control-transfer lowering
 
-**Status:** Native, reentrant, inherited, Blastback and Vein Miner qualification accepted; Spawn Animations exact-record differential requires repeatability/exposure diagnosis. Implemented behind startup-only opt-in. No performance claim, default change, direct-scheduler promotion or merge.
+**Status:** Accepted within native control-transfer, reentrant, inherited and pinned publisher coverage/lifecycle scope. Spawn Animations exact timing equivalence is not claimed. Implemented behind startup-only opt-in. No performance claim, default change, direct-scheduler promotion or merge.
 
 ## Motivation
 
@@ -56,3 +56,9 @@ Independent resummation of the accepted per-site rows:
 Singletons are 43.56% and 25.85% of the residuals. Blastback only 650 non-singleton scoreboard native entries remain, while Vein Miner has 86. This supports the IR066 second priority as a subsequent standalone score terminal study (do not weaken direct scheduler or region length contracts). Remaining native function entries are 19115 and 3465, including unsupported argument and context forms. New lowering opportunities require separate effect/CPU/semantic validation; no performance promise.
 
 The original main campaign 47967281070 concluded failure solely on the exact-record Spawn Animations comparison; 9/10 jobs passed. Ten original artifacts registered in evidence plan (149 total including 139 already archived). [Repeatability/exposure campaign 47968252514](https://github.com/Recrafted-MC/mcfunction-compiler/actions/runs/47968252514) running at this observation; manual-only trigger restored. No optimizer modifications after the tested source revision. Scope: native ReturnCommand nest-host name and parsed shape in the supported Minecraft/Fabric loader configuration; no general mod-transformed callback attestation.
+
+### Final IR067 disposition
+
+Repeatability/exposure campaign 47968252514 passed: six fresh JVMs, 144/144 actor lifecycles, all stable per-actor fields equal, all first activation ticks within 3..5 and every active duration 60 ticks. Native and consolidated flag-off controls have exact-record parity; all six records are not exactly equal. Both return-enabled arms had zero IR067 admission and execution counters before and after the event, establishing that the new execution path was unexposed in the repeated controlled scenario. This does not prove identical timing or exclude every indirect configuration effect. The original pair remains a failed exact-record test. Accepted within the stated scope, no production promotion.
+
+Repeatability artifact 16127416827 SHA256 6488653faa7ec1f12ff8b9b9eed8b3affb60d7088c174d92347976447c4df4c8. Original 149 artifacts confirmed archived via 47968455262 and archive manifest. Register the repeat diagnostic alongside subsequent IR068 evidence. IR068 follows with standalone deferred score terminal execution.
