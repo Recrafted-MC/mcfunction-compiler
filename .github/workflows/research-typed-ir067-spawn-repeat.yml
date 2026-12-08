@@ -1,10 +1,6 @@
 name: IR-067 Spawn Animations repeatability and exposure diagnostic
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths:
-      - '.github/workflows/research-typed-ir067-spawn-repeat.yml'
 permissions:
   contents: read
 jobs:
