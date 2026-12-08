@@ -117,6 +117,31 @@ def snap(c):
     r["summoned"]=effects(c,"@e[type=minecraft:pig,tag=!fc075_fixture,limit=1]")
     if r["summoned"] and "No entity was found" in r["summoned"]:r["summoned"]=None
     return r
+def canonical_effects(raw):
+    """Only outer active_effects order is unspecified (native HashMap.values).
+    Preserve every compound byte, including nested hidden_effect and flags.
+    Raw strings remain in the archived cases. Never sort nested lists."""
+    if raw is None or raw=="[]":return raw
+    assert raw.startswith("[{") and raw.endswith("}]"),raw
+    parts=[];start=1;depth=0;quote=None;escaped=False
+    for i,ch in enumerate(raw[1:-1],1):
+        if quote is not None:
+            if escaped:escaped=False
+            elif ch=="\\":escaped=True
+            elif ch==quote:quote=None
+        elif ch in ("'",'"'):quote=ch
+        elif ch in "{[":depth+=1
+        elif ch in "}]":depth-=1
+        elif ch=="," and depth==0:
+            parts.append(raw[start:i].strip());start=i+1
+        assert depth>=0,raw
+    assert depth==0 and quote is None,raw
+    parts.append(raw[start:-1].strip())
+    assert all(p.startswith("{") and p.endswith("}") for p in parts),raw
+    return tuple(sorted(parts))
+def canonical_cases(cases):
+    return {k:{f:canonical_effects(v) if f in ("effect1","effect2","effect3","summoned") else v
+               for f,v in state.items()} for k,state in cases.items()}
 def invoke(c,name,callback=False):
     target="function fc_ir:ir075_"+name+(" {seconds:2,amp:1}" if name=="macro" else "")
     if callback:target=STORE+target
@@ -307,7 +332,9 @@ def main():
         for arm in ARMS:
             row=(listener_run if listener else run)(arm);result["arms"].append(row)
             ref=result["arms"][0]["cases"]
-            assert row["cases"]==ref,(arm,[(k,v,row["cases"].get(k)) for k,v in ref.items() if row["cases"].get(k)!=v][:8])
+            expected=canonical_cases(ref);actual=canonical_cases(row["cases"])
+            assert actual==expected,(arm,[(k,v,actual.get(k)) for k,v in expected.items() if actual.get(k)!=v][:8])
+            row["raw_order_only_differences"]=sum(row["cases"].get(k)!=v for k,v in ref.items())
         result["status"]="accepted"
     except BaseException as e:
         result.update(status="invalid",error=repr(e));raise
