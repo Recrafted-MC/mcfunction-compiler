@@ -1,6 +1,6 @@
 # IR-072 — Generalized scoreboard operand and operation lowering
 
-**Status:** corrected semantic qualification accepted; publisher qualification pending; independent opt-in, no production promotion or CPU claim.
+**Status:** accepted within native differential, real reentrant listener and pinned publisher scope; independent opt-in, no production promotion or CPU claim.
 
 ## Residual source audit
 
@@ -46,3 +46,24 @@ Witnesses: zero set succeeds result 0, retains tracker; Cartesian aliased target
 Vein Miner accepted artifact 16143687536 SHA256 492ffe72511879f67bdd318ab7467989b57aca26cc0a4cbf95b156b9ccfb1027, verified CRC/digest and both 63/63 work oracles. Control native/region/boundary/visits 1679/1847/24487/28013 (94.0064%), active 1597/1847/25849/29293 (94.5482%). All 736 plain sites joined each arm, exact denominator, zero ambiguous/native replay. Native scoreboard residual 82 -> 0; enabled 114 entries/queued/leaves, 57 set/57 enable, all 114 native-propagated errors, 57 resolved singleton targets/applied attempts, zero unlock/success/elision, 57 trackers, zero fallback. Selector-set empty and already-enabled trigger preserve native failures, not evidence of successful mutation speedup. Different source-attempt totals preclude attributing aggregate coverage gain entirely to the feature. Remaining native data 965, targets 494, loot/setblock 63 each, kill 12.
 
 Strengthened division witness after reviewing the actual initial artifact: changed first divisor from 1 to 2, then second remains zero, require target 12 -> 6 despite subsequent failure, success/result 0, following source executes. Only fixture changed (38fbaf2); repeat entire 176-case native matrix, no production modifications. Campaign [48007418704](https://github.com/Recrafted-MC/mcfunction-compiler/actions/runs/48007418704), head 6bf9f57. All audit and qualification workflows restored manual-only triggers.
+
+## Final qualification closure
+
+Corrected campaign 48006800267 completed 6/6 jobs successfully. Supplemental changed-score-before-error campaign 48007418704 passed. All 11 new artifacts independently verified SHA256 and ZIP CRC; corrected and supplemental four-arm state dictionaries equal.
+
+Supplemental artifact 16143418446 SHA256 e12b36f6483cb5745b7bf6bf427b8e1df9e171dde8d45de8482a4020240af377: 176 cases/arm, 528 further comparisons. Nontrivial division error witness in all four arms: target 12 / 2 -> 6, subsequent divisor zero propagates native syntax failure; #temp=6, result/success=0/0, following command executes, no rollback/replay. Active witness one entered/queued/leaf/error, one target application, three resolved operands, no feedback tracker or elision after error. Total corrected main 1194 + supplemental 528 = 1722 comparisons (not distinct cases; repeat includes same matrix with strengthened fixture). Original passed reentrant matrix 132 additional comparisons retained separately.
+
+Blastback artifact 16142999421 SHA256 49d07ad44b4fb8d722ba5041592e2b0e433f38d7326896dc719d66681fad32e0; independent exact five-key restoration dictionary equality, 55904/55904 joined plain sites each arm, exact denominators, no ambiguity/native replay. Control native/region/boundary/visits 5857/66881/636839/709577 (99.174579%), active 5208/66881/637496/709585 (99.266050%). Native scoreboard 650 -> 0. IR072 653 entries, 2 skips, 651 queued/leaves (2 set,16 operation,30 reset,603 enable), 48 successful resolved singleton applications, 48 elisions, 603 native syntax errors before resolution completes, no trackers/fallbacks. Remaining native schedule 3022,data 2177,kill 5,summon 4. No CPU inference.
+
+Spawn Animations artifact 16142979054 SHA256 4d93c32a4b8ff5e0d2f98a87dd794a3f8d62bdc9c32389a425b5632a6cb0da19; independent digest/CRC, all 144 actor records verified presence 240 ticks, active 60 ticks, completion last+1, no duplicates; 605/605 plain joined sites every arm, exact denominators, zero replay/ambiguity. Six fresh JVMs order native-A/control-A/score-A/score-B/control-B/native-B. Native A/B visits 110473/104294; controls and active:
+
+| Arm | Native | Region | Boundary | Visits | Coverage |
+|---|---:|---:|---:|---:|---:|
+| control-A | 9971 | 7431 | 91076 | 108478 | 90.808274% |
+| score-A | 3643 | 6089 | 91698 | 101430 | 96.408360% |
+| control-B | 8834 | 6117 | 86853 | 101804 | 91.322541% |
+| score-B | 3602 | 6087 | 95813 | 105502 | 96.585847% |
+
+Control scoreboard residual 6056/5217 -> active 0/0. Active A/B entered=queued=leaf 5284/5216, reset 2197/2137, set 1464/1464, operation 1575/1566, enable 48/49; 5236/5167 successes and 48/49 native errors; target applications 5428/5363, resolved singleton 5236/5167, multi 48/49, elisions 5236/5167, trackers 48/49, zero fallback/unlock. 10500 total new leaves, 10403 singleton tracker-eliding feedback executions; 97 already-enabled trigger failures. All six activation ranges 3..5 and medians 4, all pass original strict 3..5 and preregistered 3..6 gate. Paired exact records 24/24 and 24/24; all six records not exact (native variation), accepted_exposed_actor_lifecycle, no general exact timing guarantee. Active B residual effect2033,data1437,if49,schedule49,targets25,attribute9. Active A effect2100,data1421,if48,schedule48,targets24,attribute2.
+
+All three workloads now zero observed native function/tag/scoreboard terminals. IR072 accepted under existing independently opt-in consolidated namespace profile, no changes to production defaults/main/direct scheduler. Shared test-only RCON reader fix and stronger division fixture documented; all production code remained unchanged throughout qualification repair. Native selector permissions/argument errors retained by native resolver/getters, not an independent low-permission or packet-level test; literal dynamic holders resolved live, not static identity shortcuts. No general mod compatibility or CPU measurement claim. Candidate IR073: typed data terminals with exact native NBT path/accessor resolution and data mutation/result contract, because data residual appears in every pack (Blastback2177, VeinMiner965, SpawnB1437). Inspect pinned source forms and native effect boundaries first; do not cache live NBT/objects or assume safe mutation elision. Schedule (3022 Blastback) and effect (2033 SpawnB) separate future candidates. All 11 new originals registered for durable evidence preservation; preserve invalid campaigns.
