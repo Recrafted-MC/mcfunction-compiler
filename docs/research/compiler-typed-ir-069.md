@@ -1,0 +1,23 @@
+# IR-069 — General function dispatch and argument-provider lowering
+
+**Status:** Implemented behind independent startup opt-in; qualification pending. No performance claim, default change or merge.
+
+## Scope and motivation
+
+IR068 remaining native function-terminal attempts: Blastback 19115/61262, Vein Miner 3457/5197, Spawn Animations 0/9657. These are terminal-family observations, not a guarantee all are eligible. IR066 showed 3130 Vein Miner bare entity-provider calls, 105 storage-provider calls and 190 tag calls in the then-current workload; Blastback had 1627 plain bare storage-provider calls. Generalize the compiler boundary rather than optimize one publisher.
+
+IR054 archived effective runtime (artifact 15417389139): FunctionCommand.register uses native FunctionCustomExecutor subclasses $3 (name only), $4 (inline arguments), $1 (whole provider), $2 (provider path). $1 calls the native provider's access/getData; $2 calls getArgumentTag with native path and accessor (selective macro arguments hook retained, disabled for qualification). FunctionCommand owns function lookup, tag iteration, native macro instantiation, sender modification, callback decoration/aggregation and CallFunction queueing; no prefetch, caching, early resolution or new child frame. Block accessor uses saveWithFullMetadata and entity accessor uses native NbtPredicate entity tag. This is an identity/shape authorization in the scoped Minecraft/Fabric configuration, not attestation of arbitrary transformed mod callbacks.
+
+## Implementation
+
+GeneralFunctionDispatch records provider NONE/INLINE/STORAGE/ENTITY/BLOCK, tag-vs-ID and whole-vs-path; retains exact original CustomCommandExecutor and terminal ContextChain. Require FunctionCommand nest host, expected registration subclass and parsed node shape; recognize provider literal and argument node. Previous static scalar call path has priority; prior canonical ordinary context ID path retained. General admission requires consolidated unified opt-in and FC_TYPED_IR_GENERAL_DISPATCH=true (default false). Prefix limited to existing canonical context/condition/store stages with authorized native redirects, reuse IR062 predicate machinery. Unknown custom prefixes stay native. Return-run suffix retains IR067 native control-transfer semantics; not flattened into general dispatch. No new instruction regions, direct scheduler relaxation, argument optimization or target cache.
+
+Bare custom dispatch invokes original native executor with actual source/control/frame, without redirect profiler section or synthetic quota charge. Prefixed dispatch executes the same shared stage engine, preserving modifier debits, order, fork-limit and errors, then native executor once per transformed source. Pre-effect original-action fallback for trace, initial callback or guarded low fork limit. Native stores may introduce callbacks that are passed through. Existing compiler functions/macro body lowering unaffected.
+
+IR060 ledger general_dispatch subtype; IR065 boundary attribution includes actual entry (one logical source attempt) with separate IR069 counters. Invoked counts native executor invocations, not successful function resolutions, child calls or avoided native work. Provider counts sum to invocations, path+whole sum to provider invocations; fanout, skips, quota and errors separate. Admission observations can precede event deltas.
+
+## Qualification plan
+
+Four fresh configurations native / IR068 control / interpreter / bytecode; IR067 and IR068 enabled in all compiled arms. Provider whole/path, inline, tags (ordered, empty, missing, argument-bearing), missing target/selector/block/NBT, noncompound and multi-match path, invalid macro, live storage/entity/block changes, macro-expanded caller, score guard, fanout, store and outer callbacks, nested return, unknown custom prefix, quota/fork limits, debug fallback, reload changes tag order with load sentinel, exact source-attempt witness. Reentrant fixture uses actual listeners through argument-bearing macro functions; verify state and injection counts. Inherited IR068 singleton suite flag off. Pinned publisher pairs retain IR067/068 in both arms; frozen Blastback oracle, actual Vein Miner mining 63 affected blocks, 240-tick Spawn Animations actor lifecycle envelope with exact timing match reported separately. Require actual provider invocations in Blastback and Vein Miner, no IR069 requirement for Spawn Animations (previously no native function residual), exact source joins and conservation. No CPU claim. All 156 preceding archives confirmed preserved on archive/compiler-evidence-ir047.
+
+Qualification workflow committed at 60ffcbca; see research-typed-ir069-dispatch.yml. No promotion or main changes.
