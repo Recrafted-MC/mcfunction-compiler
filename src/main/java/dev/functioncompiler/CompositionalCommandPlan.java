@@ -54,7 +54,7 @@ final class CompositionalCommandPlan {
                 ChainModifiers modifiers, ExecuteCommand<CommandSourceStack> ordinary,
                 CustomCommandExecutor<CommandSourceStack> custom, int typedStageCount,
                 TypedScoreIR.Effects terminalEffects, CompoundScoreIR.Plan scalarCall,
-                boolean allowInitialCallback, ReturnControlTransfer.Transfer transfer, boolean standalone, GeneralFunctionDispatch.Call dispatch, ContextTransferStages.Shape contextTransfer)
+                boolean allowInitialCallback, ReturnControlTransfer.Transfer transfer, boolean standalone, GeneralFunctionDispatch.Call dispatch, ContextTransferStages.Shape contextTransfer, TagMutationTerminal.Kind tagMutation)
             implements UnboundEntryAction<CommandSourceStack> {
         Plan { stages=List.copyOf(stages); }
         Plan(ParsedCommandPlan original,List<Stage> stages,ContextChain<CommandSourceStack> terminalChain,
@@ -84,6 +84,14 @@ final class CompositionalCommandPlan {
              ReturnControlTransfer.Transfer transfer,boolean standalone,GeneralFunctionDispatch.Call dispatch) {
             this(original,stages,terminalChain,modifiers,ordinary,custom,typedStageCount,terminalEffects,scalarCall,allowInitialCallback,transfer,standalone,dispatch,null);
         }
+        Plan(ParsedCommandPlan original,List<Stage> stages,ContextChain<CommandSourceStack> terminalChain,
+             ChainModifiers modifiers,ExecuteCommand<CommandSourceStack> ordinary,
+             CustomCommandExecutor<CommandSourceStack> custom,int typedStageCount,
+             TypedScoreIR.Effects terminalEffects,CompoundScoreIR.Plan scalarCall,boolean allowInitialCallback,
+             ReturnControlTransfer.Transfer transfer,boolean standalone,GeneralFunctionDispatch.Call dispatch,
+             ContextTransferStages.Shape contextTransfer) {
+            this(original,stages,terminalChain,modifiers,ordinary,custom,typedStageCount,terminalEffects,scalarCall,allowInitialCallback,transfer,standalone,dispatch,contextTransfer,null);
+        }
         @Override public void execute(CommandSourceStack source, ExecutionContext<CommandSourceStack> context, Frame frame) {
             if (PublisherCoverage.ENABLED) PublisherCoverage.boundaryEntry(original.original());
             if (DIAGNOSTICS) ENTERED.increment();
@@ -91,16 +99,18 @@ final class CompositionalCommandPlan {
             if (standalone) StandaloneScoreTerminal.entered();
             if (dispatch!=null) GeneralFunctionDispatch.entered();
             if (contextTransfer!=null) ContextTransferStages.entered();
+            if (tagMutation!=null) TagMutationTerminal.entered();
             // Pre-effect fallback only. Store stages may create callbacks;
             // these must flow into subsequent stages and native terminals.
             if (scalarCall!=null && DIAGNOSTICS) CALL_ENTERED.increment();
             if (context.tracer()!=null || (!allowInitialCallback && source.callback()!=CommandResultCallback.EMPTY)
-                    || (context.forkLimit()<=1 && ((transfer!=null || standalone || dispatch!=null || contextTransfer!=null) ? !stages.isEmpty() : scalarCall==null || !scalarCall.stages().isEmpty()))) {
+                    || (context.forkLimit()<=1 && ((transfer!=null || standalone || dispatch!=null || contextTransfer!=null || tagMutation!=null) ? !stages.isEmpty() : scalarCall==null || !scalarCall.stages().isEmpty()))) {
                 if (DIAGNOSTICS) { FALLBACK.increment(); if (scalarCall!=null) CALL_FALLBACK.increment(); }
                 if (transfer!=null) ReturnControlTransfer.fallback();
                 if (standalone) StandaloneScoreTerminal.fallback();
                 if (dispatch!=null) GeneralFunctionDispatch.fallback();
                 if (contextTransfer!=null) ContextTransferStages.fallback();
+                if (tagMutation!=null) TagMutationTerminal.fallback();
                 original.original().execute(source,context,frame);
                 return;
             }
@@ -110,11 +120,12 @@ final class CompositionalCommandPlan {
                 dispatch.invoke(source,modifiers,ExecutionControl.create(context,frame));
                 return;
             }
-            if (standalone && original.stages().isEmpty()) {
+            if ((standalone || tagMutation!=null) && original.stages().isEmpty()) {
                 // Native BuildContexts + ContinuationTask's one-source path:
                 // no modifier profiler section, no fork check or extra debit.
                 if (DIAGNOSTICS) { ORDINARY.increment(); SOURCES.increment(); SINGLE.increment(); }
-                StandaloneScoreTerminal.queued(1);
+                if(standalone) StandaloneScoreTerminal.queued(1);
+                if(tagMutation!=null) TagMutationTerminal.queued(1);
                 context.queueNext(new CommandQueueEntry<>(frame,ordinary.bind(source)));
                 return;
             }
@@ -208,6 +219,7 @@ final class CompositionalCommandPlan {
                 if (DIAGNOSTICS) EMPTY.increment();
                 if (dispatch!=null) GeneralFunctionDispatch.skipped();
                 if (contextTransfer!=null) ContextTransferStages.skipped();
+                if (tagMutation!=null) TagMutationTerminal.skipped();
                 return;
             }
             if (DIAGNOSTICS) { SOURCES.add(many==null?1:many.size()); if (many==null) SINGLE.increment(); else MULTI.increment(); }
@@ -230,6 +242,7 @@ final class CompositionalCommandPlan {
             } else {
                 if (DIAGNOSTICS) ORDINARY.increment();
                 if (standalone) StandaloneScoreTerminal.queued(many==null?1:many.size());
+                if (tagMutation!=null) TagMutationTerminal.queued(many==null?1:many.size());
                 // Keep native deferred terminal quota, callbacks and errors.
                 if (many==null) context.queueNext(new CommandQueueEntry<>(frame,ordinary.bind(single)));
                 else ContinuationTask.schedule(context,frame,many,
@@ -294,6 +307,8 @@ final class CompositionalCommandPlan {
         }
         var general=GeneralFunctionDispatch.lower(plan,owner);
         if(general!=null) { if(DIAGNOSTICS) LOWERED.increment(); return general; }
+        var bareTag=TagMutationTerminal.lowerBare(plan,owner);
+        if(bareTag!=null) { if(DIAGNOSTICS) LOWERED.increment(); return bareTag; }
         var contextTransfer=ContextTransferStages.lower(plan,owner);
         if(contextTransfer!=null) { if(DIAGNOSTICS) LOWERED.increment(); return contextTransfer; }
         if (!plan.nativeRedirectsThenRun()) return null;
@@ -313,6 +328,7 @@ final class CompositionalCommandPlan {
         CustomCommandExecutor<CommandSourceStack> custom=null;
         ExecuteCommand<CommandSourceStack> ordinary=null;
         TypedScoreIR.Effects terminalEffects=null;
+        TagMutationTerminal.Kind tagMutation=null;
         if (callback instanceof CustomCommandExecutor<?> executor) {
             if (callback.getClass().getNestHost()!=net.minecraft.server.commands.FunctionCommand.class
                     || !ScoreAddPrototype.nodeNames(terminal).equals(List.of("function","name"))) return null;
@@ -328,6 +344,8 @@ final class CompositionalCommandPlan {
                 terminal=lowered.context();
                 terminalEffects=lowered.effects();
             }
+            var tag=TagMutationTerminal.lower(plan,owner);
+            if(tag!=null){terminal=tag.context();tagMutation=tag.kind();}
             ordinary=new ExecuteCommand<>(plan.input(),mods,terminal);
         }
         if (DIAGNOSTICS) LOWERED.increment();
@@ -335,7 +353,7 @@ final class CompositionalCommandPlan {
         return new Plan(plan,prepared,chain,mods,ordinary,custom,
                 (int) prepared.stream().filter(s -> s.typed()!=null).count(),terminalEffects,null,
                 consolidatedFor(owner) && ordinary!=null
-                        && plan.ordered(ParsedCommandPlan.Kind.STORE,ParsedCommandPlan.Kind.RUN));
+                        && plan.ordered(ParsedCommandPlan.Kind.STORE,ParsedCommandPlan.Kind.RUN),null,false,null,null,tagMutation);
     }
     static String diagnostics() {
         return " ir061_lowered="+LOWERED.sum()+" ir061_entered="+ENTERED.sum()
@@ -349,6 +367,6 @@ final class CompositionalCommandPlan {
                 +" ir064_call_fallbacks="+CALL_FALLBACK.sum()+" ir064_call_reused="+CALL_REUSED.sum()
                 +" ir064_call_empty_debits="+CALL_EMPTY_DEBITS.sum()+" ir064_call_proofs="+CALL_PROOFS.sum()
                 +" ir064_store_callbacks="+STORE_CALLBACK.sum()+" ir064_single="+SINGLE.sum()+" ir064_multi="+MULTI.sum()
-                +ReturnControlTransfer.diagnostics()+StandaloneScoreTerminal.diagnostics()+GeneralFunctionDispatch.diagnostics()+ContextTransferStages.diagnostics();
+                +ReturnControlTransfer.diagnostics()+StandaloneScoreTerminal.diagnostics()+GeneralFunctionDispatch.diagnostics()+ContextTransferStages.diagnostics()+TagMutationTerminal.diagnostics();
     }
 }
