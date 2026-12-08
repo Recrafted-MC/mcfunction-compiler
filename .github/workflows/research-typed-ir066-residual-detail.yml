@@ -1,0 +1,38 @@
+name: IR-066 residual source detail
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths:
+      - '.github/workflows/research-typed-ir066-residual-detail.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  detail:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch original IR065 archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/ir066-inputs
+          for id in 16117432862 16117632144 16120386174; do
+            gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/$id/zip" > "build/ir066-inputs/github-actions-artifact-$id.zip"
+          done
+      - name: Refine source-level classification
+        run: |
+          python3 -m py_compile scripts/analyze_typed_ir066_residual.py
+          python3 -u scripts/analyze_typed_ir066_residual.py --artifact-dir build/ir066-inputs --join-sources --output build/reports/COMPILER-IR-066/residual-detail.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir066-residual-detail
+          path: build/reports/COMPILER-IR-066/
+          if-no-files-found: warn
+          retention-days: 30
