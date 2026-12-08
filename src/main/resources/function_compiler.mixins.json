@@ -21,6 +21,7 @@
     "DataCommandAccessor",
     "ScheduleCommandAccessor",
     "EffectCommandAccessor",
+    "TeleportCommandAccessor",
     "ScheduleCommandMixin",
     "EntityDataAccessorAccessor",
     "FunctionCommandMacroProviderAccessor",
