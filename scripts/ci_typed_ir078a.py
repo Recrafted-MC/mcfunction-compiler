@@ -16,7 +16,7 @@ from ci_server_event_cpu import find_server_thread
 from ci_typed_ir013 import stop
 
 ROOT=coverage.base.ROOT
-OUT=ROOT/"build/reports/COMPILER-IR-078A"
+OUT=ROOT/"build/reports/COMPILER-IR-078A-CORRECTED"
 NS={"blastback":"erb","veinminer":"vm","spawn-animations":"spawnanimations"}
 ORDER=("native","ir076","ir076","native")
 def write(path,obj):
@@ -125,7 +125,9 @@ def main(name,metric):
                 else:
                     a=result["attribution"]
                     print("IR078A_PROFILE",json.dumps({"arm":arm,"samples":a["samples"],"weight":a["total_weight"],
-                        "categories":a["categories"],"paths":a["overlapping_paths"],"top_leaves":a["top_leaves"][:15]}),flush=True)
+                        "categories":a["categories"],"paths":a["overlapping_paths"],"top_leaves":a["top_leaves"][:15],
+                        "ess":a["effective_sample_size"],"max_weight_fraction":a["max_sample_weight_fraction"],
+                        "window":a["window"],"callers":a["top_subsystem_callers"]}),flush=True)
             except Exception as exc:row.update(status="invalid",error=repr(exc));print("IR078A_ERROR",repr(exc),flush=True)
             finally:write(dest/"report.json",report)
         report["status"]="complete" if all(r["status"]=="complete" for r in report["rows"]) else "invalid"
