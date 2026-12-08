@@ -86,12 +86,28 @@ def setup(c):
     c.command('summon minecraft:pig 10 65 1 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["fc076_pig"]}')
     for sel in (A,B,C,PIG):
         assert read(c,f"data get entity {sel} Pos").startswith("["),sel
+def await_visible(c,sel,dimension,position):
+    # Native cross-level relocation has a short entity-index publication
+    # window; wait for the real destination entry, not a game tick.
+    start=previous.previous.clock(c)
+    deadline=time.monotonic()+10
+    query=f"execute in {dimension} positioned {position} store success score #ready fc_ir run execute if entity {sel[:-1]},distance=..1]"
+    while time.monotonic()<deadline:
+        c.command(query)
+        if prior.score(c,"#ready")==1:
+            raw=read(c,f"execute in {dimension} run data get entity {sel} Pos")
+            if raw.startswith("["):
+                assert previous.previous.clock(c)==start,"game time advanced during entity visibility wait"
+                return
+        time.sleep(.02)
+    raise AssertionError(("destination not visible",sel,dimension,position))
 def reset(c,n=3,gate=1):
     prior.reset(c,n,gate)
     c.command("kill @e[type=minecraft:marker,tag=!fc061_marker,tag=!fc076_nether]")
     for i,x in enumerate((1,4,7),1):
         sel=f"@e[tag=fc061_{i},limit=1]"
         c.command(f"execute in minecraft:overworld run tp {sel} {x}.0 64.0 1.0 {i*10} {i*5}")
+        await_visible(c,sel,"minecraft:overworld",f"{x}.0 64.0 1.0")
     c.command(f"execute in minecraft:overworld run tp {PIG} 10.0 65.0 1.0 0 0")
     c.command(f"data modify entity {PIG} Motion set value [0.2d,0.3d,0.4d]")
 def vec(raw):
@@ -166,6 +182,8 @@ def run(arm):
             reset(c)
             before=metrics(c) if arm!="native" else None
             invoke(c,name)
+            if name in ("cross_dimension","cross_destination"):
+                await_visible(c,A,"minecraft:the_nether","4.25 70 4.25")
             state=snap(c);r["cases"][name+"/full"]=state
             witness(name,state)
             if arm!="native":
