@@ -1,0 +1,110 @@
+name: IR-072 generalized scoreboard qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir072-scores.yml']
+permissions:
+  contents: read
+jobs:
+  differential:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [native, reentrant]
+    env:
+      ORG_GRADLE_PROJECT_fcIntegrationFixtures: ${{ matrix.suite == 'reentrant' && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Static contracts, build and JAR audit
+        run: |
+          python3 -m py_compile scripts/ci_typed_ir072_*.py
+          python3 -m unittest discover -s tests -p test_integration_001.py -v
+          python3 scripts/check_ir053_forwarding_contract.py
+          ./gradlew --no-daemon clean build
+          python3 scripts/check_compiler_jar.py ${{ matrix.suite == 'reentrant' && 'fixture' || 'production' }}
+      - name: Native differential and general score witnesses
+        run: python3 -u scripts/ci_typed_ir072_scores.py ${{ matrix.suite }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir072-${{ matrix.suite }}
+          path: build/reports/
+          if-no-files-found: warn
+          retention-days: 30
+  tag-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ORG_GRADLE_PROJECT_fcIntegrationFixtures: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build and audit production JAR
+        run: |
+          ./gradlew --no-daemon clean build
+          python3 scripts/check_compiler_jar.py production
+      - name: Inherited tag semantics and flag-off layout
+        run: python3 -u scripts/ci_typed_ir071_tags.py native
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir072-ir071-regression
+          path: build/reports/
+          if-no-files-found: warn
+          retention-days: 30
+  publishers:
+    needs: [differential, tag-regression]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: [blastback, veinminer, spawn-animations]
+    env:
+      ORG_GRADLE_PROJECT_fcIntegrationFixtures: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build and audit production JAR
+        run: |
+          ./gradlew --no-daemon clean build
+          python3 scripts/check_compiler_jar.py production
+      - name: Publisher completion and actual generalized score operations
+        run: |
+          if [ "${{ matrix.pack }}" = "spawn-animations" ]; then
+            python3 -u scripts/ci_typed_ir072_spawn_repeat.py
+          else
+            python3 -u scripts/ci_typed_ir072_publishers.py ${{ matrix.pack }}
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir072-publisher-${{ matrix.pack }}
+          path: build/reports/
+          if-no-files-found: warn
+          retention-days: 30
