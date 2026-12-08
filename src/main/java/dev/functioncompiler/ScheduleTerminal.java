@@ -104,7 +104,9 @@ final class ScheduleTerminal implements Command<CommandSourceStack> {
         var queue=source.getServer().getScheduledEvents();
         var function=resolved.getSecond().left();
         boolean tag=function.isEmpty();
-        if(!tag && function.get() instanceof MacroFunction<?>){
+        Object resolvedFunction=tag?null:function.get();
+        if(resolvedFunction instanceof ProbeFunctionWrapper<?> wrapper)resolvedFunction=wrapper.delegate();
+        if(!tag && resolvedFunction instanceof MacroFunction<?>){
             if(DIAGNOSTICS)MACRO.increment();
             throw ScheduleCommandAccessor.functionCompiler$macro().create();
         }
