@@ -19,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.commands.ArgProvider;
 import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.DataCommands;
+import net.fabricmc.loader.api.FabricLoader;
 import java.util.List;
 import java.util.Collections;
 import java.util.concurrent.atomic.LongAdder;
@@ -26,7 +27,16 @@ import java.util.concurrent.atomic.LongAdder;
 /** IR073: bind only immutable parsed operation descriptors. Live native
  * providers and native NbtPath own snapshots, copies, resolution and writes. */
 final class DataTerminal implements Command<CommandSourceStack> {
-    private static final boolean ENABLED=TypedCompilerConfiguration.flag("FC_TYPED_IR_DATA_TERMINALS");
+    private static final boolean REQUESTED=TypedCompilerConfiguration.flag("FC_TYPED_IR_DATA_TERMINALS");
+    // Bellows wraps native DataCommands invocation sites. Do not bypass them,
+    // including when its mutable runtime switches currently disable filtering.
+    private static final boolean BELLOWS=FabricLoader.getInstance().isModLoaded("bellows");
+    private static final boolean RESEARCH_BYPASS=Boolean.parseBoolean(System.getenv("FC_RESEARCH_ALLOW_BELLOWS_DATA_BYPASS"));
+    private static final boolean ENABLED=REQUESTED && (!BELLOWS || RESEARCH_BYPASS);
+    static String compatibilitySummary(){
+        return " typed_data_requested="+REQUESTED+" typed_data_enabled="+ENABLED
+            +" typed_data_bellows_present="+BELLOWS+" typed_data_research_bypass="+RESEARCH_BYPASS;
+    }
     private static final boolean DIAGNOSTICS=Boolean.parseBoolean(System.getenv("FC_TYPED_IR_DIAGNOSTICS"));
     private static final LongAdder LOWERED=new LongAdder(),ENTERED=new LongAdder(),FALLBACKS=new LongAdder(),
         QUEUED=new LongAdder(),SKIPPED=new LongAdder(),LEAF=new LongAdder(),SUCCESS=new LongAdder(),ERRORS=new LongAdder(),

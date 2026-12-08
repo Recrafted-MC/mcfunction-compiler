@@ -598,6 +598,9 @@ def main() -> int:
                 if os.environ.get("FC_IR078C0_DATA_ABLATION")=="true":
                     assert ir078b_arm=="D" and args.stack=="lb113"
                     environment["FC_TYPED_IR_DATA_TERMINALS"]="false"
+                if os.environ.get("FC_IR078C0A_RESEARCH_BYPASS")=="true":
+                    assert ir078b_arm=="D" and args.stack=="lb113"
+                    environment["FC_RESEARCH_ALLOW_BELLOWS_DATA_BYPASS"]="true"
                 if os.environ.get("FC_IR078C0_MECHANISM")=="true":
                     assert ir078b_metrics and args.stack=="lb113"
                     environment["FC_TYPED_IR_DIAGNOSTICS"]="true"
@@ -1113,6 +1116,7 @@ def main() -> int:
             "ir077_arm": ir077_arm, "ir077_allocation": ir077_allocation,
             "ir078b_arm": ir078b_arm, "ir078b_metrics": ir078b_metrics,
             "ir078c0_data_ablation":os.environ.get("FC_IR078C0_DATA_ABLATION")=="true",
+            "ir078c0a_typed_status":rcon.command("functioncompiler status") if ir078b_arm else None,
             "ir078c0_before":ir078c0_before,"ir078c0_after":ir078c0_after,
             "ir078_profile": ir078_profile,
             "datapack": "Vein Miner 5.3.0 (26.3)",

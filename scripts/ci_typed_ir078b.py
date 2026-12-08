@@ -21,7 +21,7 @@ def arm_flags(arm,metrics=False):
 def write(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(json.dumps(obj,indent=2)+"\n")
-def boot(arm,metric,dest,stack="fabric",data_ablation=False,interaction_mechanism=False):
+def boot(arm,metric,dest,stack="fabric",data_ablation=False,interaction_mechanism=False,research_bypass=False):
     dest.mkdir(parents=True,exist_ok=True)
     env={k:v for k,v in os.environ.items() if not k.startswith("FC_")}
     env.update(FC_IR077_RUN_ARM="ir076" if arm in ("B","D") else "native",
@@ -34,6 +34,9 @@ def boot(arm,metric,dest,stack="fabric",data_ablation=False,interaction_mechanis
     if data_ablation:
         assert arm=="D" and stack=="lb113"
         env["FC_IR078C0_DATA_ABLATION"]="true"
+    if research_bypass:
+        assert arm=="D" and stack=="lb113"
+        env["FC_IR078C0A_RESEARCH_BYPASS"]="true"
     if interaction_mechanism:
         assert metric=="mechanism" and stack=="lb113"
         env["FC_IR078C0_MECHANISM"]="true"

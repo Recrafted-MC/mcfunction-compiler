@@ -44,6 +44,7 @@ public final class TypedCompilerConfiguration {
                 + " typed_reentrant_safe=" + flag("FC_TYPED_IR_REENTRANT_SAFE")
                 + " typed_guard_reuse=" + flag("FC_TYPED_IR_GUARD_RUN_REUSE")
                 + " typed_preflight_reuse=" + flag("FC_TYPED_IR_GUARD_PREFLIGHT_REUSE")
+                + DataTerminal.compatibilitySummary()
                 + " fixture_build=" + CompilerFixtures.ENABLED;
     }
 }
