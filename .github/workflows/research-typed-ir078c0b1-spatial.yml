@@ -1,9 +1,6 @@
 name: IR-078C0B1 experimental Bellows native spatial routing
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir078c0b1-spatial.yml']
 permissions:
   contents: read
 jobs:
