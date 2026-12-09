@@ -31,6 +31,9 @@ def boot(arm,metric,dest,stack="fabric",data_ablation=False,interaction_mechanis
     if stack!="fabric":
         assert stack in ("lithium","lb113")
         env["FC_IR078C0_STACK"]=stack
+    if os.environ.get("FC_IR078C0B1_PATCH"):
+        assert stack=="lb113"
+        env["FC_IR078C0B1_PATCH"]=os.environ["FC_IR078C0B1_PATCH"]
     if data_ablation:
         assert arm=="D" and stack=="lb113"
         env["FC_IR078C0_DATA_ABLATION"]="true"

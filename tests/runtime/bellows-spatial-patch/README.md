@@ -1,0 +1,2 @@
+# Experimental Bellows 1.1.3 spatial routing
+Upstream https://github.com/Smithed-MC/Bellows/tree/7c53a5cde1baa8a3eccf1d208d0828a66b880965; source src/main/java/net/smithed/bellows/mixin/selector/EntitySelectorMixin.java; MIT license retained. One condition change. Research-only source/class replacement of a SHA256-pinned original release JAR; not an official release, not packaged in Function Compiler. No upstream write.

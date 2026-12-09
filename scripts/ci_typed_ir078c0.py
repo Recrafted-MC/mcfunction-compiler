@@ -50,10 +50,17 @@ def install_stack(work,stack):
     dest=Path(work)/"mods";dest.mkdir()
     for key in STACK_MODS[stack]:
         filename,_=MODS[key];verify_mod_jar(MODS_DIR/filename,key)
-        shutil.copy2(MODS_DIR/filename,dest/filename)
+        from ir078_bellows_spatial_artifact import selected,sha
+        source=selected(MODS_DIR/filename)
+        shutil.copy2(source,dest/filename)
+        assert sha(source)==sha(dest/filename)
 def verify_stack(c,stack,dest):
     version=c.command("bellows version")
     result={"stack":stack,"bellows_version_response":version}
+    if os.environ.get("FC_IR078C0B1_PATCH"):
+        from ir078_bellows_spatial_artifact import verify
+        assert stack=="lb113"
+        result["bellows_spatial_patch"]=verify(os.environ["FC_IR078C0B1_PATCH"])
     if stack=="lb113":
         assert "1.1.3" in version,version
         for name in ("nbt-optimizations","selector-optimizations","debug-mode","fix-block-access-forceload"):

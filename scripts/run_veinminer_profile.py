@@ -515,7 +515,10 @@ def main() -> int:
             mods_dir.mkdir()
             for key in STACK_MODS[args.stack]:
                 filename, _ = MODS[key]
-                shutil.copy2(MODS_DIR / filename, mods_dir / filename)
+                from ir078_bellows_spatial_artifact import selected
+                source=selected(MODS_DIR / filename)
+                shutil.copy2(source, mods_dir / filename)
+                assert sha256(source)==sha256(mods_dir/filename)
 
         (work / "eula.txt").write_text("eula=true\n", encoding="utf-8")
         properties = {
@@ -1138,7 +1141,7 @@ def main() -> int:
             "timing_instrumentation": timing_instrumentation,
             "stack": args.stack,
             "mods": {
-                key: {"file": MODS[key][0], "sha256": MODS[key][1]}
+                key: {"file": MODS[key][0], "sha256": sha256(work/"mods"/MODS[key][0])}
                 for key in STACK_MODS.get(args.stack, ())
             },
             "compiler_mode": args.compiler_mode if args.stack != "vanilla" else None,

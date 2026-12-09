@@ -122,6 +122,8 @@ def run_arm(arm,dest,root,agent,helper):
             assert "EntityLookup\tbellows_getTaggedEntities\t" in data["transforms"]
             assert "collection-iterator-next" in data["transforms"]
         if on:assert sum(r["visited"] for r in indexed)>0
+        if os.environ.get("FC_IR078C0B1_PATCH"):
+            assert not any(r["spatial"] for r in indexed),indexed[:5]
         return {"arm":arm,"status":"complete","ticks":e["ticks"],"health":data["health"],"rows":rows}
     finally:
         window.close()
@@ -208,8 +210,10 @@ def oracle_arm(arm,dest,agent_spec=None):
             box=[r for r in rows if "tag=fc078c0b_box," in r["selector"] and r["spatial"]]
             assert box and sum(r["predicates"] for r in box)>0,(arm,rows)
             indexed=[r for r in box if r["route"]=="indexed-collection"]
-            assert bool(indexed)==on,(arm,box)
-            if on:assert sum(r["visited"] for r in indexed)>0,box
+            patched=bool(os.environ.get("FC_IR078C0B1_PATCH"))
+            assert bool(indexed)==(on and not patched),(arm,box)
+            if on and not patched:assert sum(r["visited"] for r in indexed)>0,box
+            if patched:assert any(r["route"]=="indexed-collection" and not r["spatial"] and r["visited"]>0 for r in rows),rows
         return results
     finally:
         write(dest/"oracle.json",results)

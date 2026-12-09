@@ -116,3 +116,13 @@ if (providers.gradleProperty("fcSelectorAgentAudit").map { it.toBoolean() }.getO
         }
     }
 }
+
+// Compile only the disposable research mixin against the existing runtime.
+if (providers.gradleProperty("fcBellowsSpatialAudit").map { it.toBoolean() }.getOrElse(false)) {
+    tasks.register('compileIr078BellowsSpatial', JavaCompile) {
+        source fileTree('tests/runtime/bellows-spatial-patch') { include 'EntitySelectorMixin.java' }
+        classpath = files('references/real-world/mods-26.3/bellows-1.1.3.jar') + sourceSets.main.compileClasspath + sourceSets.main.runtimeClasspath
+        destinationDirectory = layout.buildDirectory.dir('bellows-spatial-class')
+        options.compilerArgs += ['-proc:none']
+    }
+}

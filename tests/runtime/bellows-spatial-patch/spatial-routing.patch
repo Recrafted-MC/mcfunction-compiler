@@ -1,0 +1,6 @@
+diff --git a/src/main/java/net/smithed/bellows/mixin/selector/EntitySelectorMixin.java b/src/main/java/net/smithed/bellows/mixin/selector/EntitySelectorMixin.java
+--- a/src/main/java/net/smithed/bellows/mixin/selector/EntitySelectorMixin.java
++++ b/src/main/java/net/smithed/bellows/mixin/selector/EntitySelectorMixin.java
+@@ -49,1 +49,1 @@
+-                if(absoluteAABB == null || !bellows_container.selectorTags.isEmpty()) {
++                if(absoluteAABB == null) {
