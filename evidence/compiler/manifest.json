@@ -1,5 +1,5 @@
 {
-  "source_plan": "f5934555f30d9cf2f4e45e2d00e61ae4d0b58c6c",
+  "source_plan": "c295dd1e2f456f58b66c862b15b02377b4cbbb58",
   "repository": "Recrafted-MC/mcfunction-compiler",
   "artifacts": [
     {
@@ -4137,6 +4137,30 @@
       "sha256": "e71672f2108d982f151100fbb71e1b230ccb06a5dd8427c268faed46ed1437b1",
       "path": "evidence/compiler/16230102264-ir078c0b-1.zip",
       "bytes": 93900
+    },
+    {
+      "run": 48194154685,
+      "id": 16232459135,
+      "name": "ir078c0b-summary",
+      "size": 229,
+      "digest": "sha256:2af5d870559285d95633f5959628b841a539fd11ae0385e2afdcc879699e5b95",
+      "expired": false,
+      "status": "archived",
+      "sha256": "2af5d870559285d95633f5959628b841a539fd11ae0385e2afdcc879699e5b95",
+      "path": "evidence/compiler/16232459135-ir078c0b-summary.zip",
+      "bytes": 229
+    },
+    {
+      "run": 48194154685,
+      "id": 16231494759,
+      "name": "ir078c0b-oracle",
+      "size": 81271,
+      "digest": "sha256:706ecd28e3ed3f0bbd919e49c71c5a61a8198db17dc2fe7a00eecc6a8dd5c277",
+      "expired": false,
+      "status": "archived",
+      "sha256": "706ecd28e3ed3f0bbd919e49c71c5a61a8198db17dc2fe7a00eecc6a8dd5c277",
+      "path": "evidence/compiler/16231494759-ir078c0b-oracle.zip",
+      "bytes": 81271
     }
   ]
 }
