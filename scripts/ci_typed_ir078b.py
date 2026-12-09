@@ -34,6 +34,8 @@ def boot(arm,metric,dest,stack="fabric",data_ablation=False,interaction_mechanis
     if os.environ.get("FC_IR078C0B1_PATCH"):
         assert stack=="lb113"
         env["FC_IR078C0B1_PATCH"]=os.environ["FC_IR078C0B1_PATCH"]
+    for key in ("FC_IR078C0B4_AGENT_WITNESS","FC_IR078C0_SELECTOR","FC_IR078C0_NBT","FC_IR078C0B3_FORCELOAD_FIX"):
+        if key in os.environ:env[key]=os.environ[key]
     if data_ablation:
         assert arm=="D" and stack=="lb113"
         env["FC_IR078C0_DATA_ABLATION"]="true"

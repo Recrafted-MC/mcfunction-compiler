@@ -1,7 +1,7 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "dec8473f8aaf2b090e4fda41e002ab31671046cc",
-  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join; all thirteen IR078C0 pilot originals; all fourteen IR078C0 targeted follow-up artifacts including failed mechanism and summary; three initial C0A fixture/summary artifacts; initial C0B ASM build failure summary artifact; all fourteen corrected C0A/C0B artifacts (including failed instrumentation); both C0B rate-limited preflight originals; four successful C0B census/oracle originals; both initial C0B1 ZIP reconstruction failure artifacts; both corrected C0B1 runtime discrepancy artifacts; five C0B2 spatial fallback diagnostic originals",
+  "checkpoint": "3b5b3bbd6d9c9875c0b9354af28042c8bb186dfb",
+  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join; all thirteen IR078C0 pilot originals; all fourteen IR078C0 targeted follow-up artifacts including failed mechanism and summary; three initial C0A fixture/summary artifacts; initial C0B ASM build failure summary artifact; all fourteen corrected C0A/C0B artifacts (including failed instrumentation); both C0B rate-limited preflight originals; four successful C0B census/oracle originals; both initial C0B1 ZIP reconstruction failure artifacts; both corrected C0B1 runtime discrepancy artifacts; five C0B2 spatial fallback diagnostic originals; all 15 C0B3 readiness/oracle originals",
   "artifacts": [
     {
       "run": 45306171166,
@@ -2873,6 +2873,126 @@
       "name": "ir078c0b2-C",
       "size": 310769,
       "digest": "sha256:ad7ce3fc757a663165c7e977946544b6ac715ceaa4a85f0d26b0bb9fde280f72",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16260720025,
+      "name": "ir078c0b3-C1-0",
+      "size": 319889,
+      "digest": "sha256:211db3b6efd9b6054ca8e9554421e6769a17e31e75a22bfc7fc0355737cc6dd5",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16260456034,
+      "name": "ir078c0b3-D0-1",
+      "size": 318159,
+      "digest": "sha256:6652f782b83b6ac19c6b8a3894eca22f0e16e29d4c801ff62fbb8fa15907a190",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16260196013,
+      "name": "ir078c0b3-B1-0",
+      "size": 320020,
+      "digest": "sha256:c4527a2ef15354961a6e76eb1ea603b32448ef43cf9dda9dc0ca123a3aa14960",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16260186121,
+      "name": "ir078c0b3-C0-1",
+      "size": 319874,
+      "digest": "sha256:0e09a7d577ddee337504843f439bd5cedad7fc2ecacdfe2ca299a7df632273b3",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16260041639,
+      "name": "ir078c0b3-C1-1",
+      "size": 320638,
+      "digest": "sha256:21e6931f80565c38c40164119b8ae0f3960bc2c4c4c94a340d03eb426a0d8020",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16260026407,
+      "name": "ir078c0b3-C0-0",
+      "size": 318696,
+      "digest": "sha256:55976482de2c0deee25e968d98ba8bcebdd7c4b6c516e73b7a36a3652017df25",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16259792305,
+      "name": "ir078c0b3-D1-1",
+      "size": 319825,
+      "digest": "sha256:a0a01114470fa351d61d8743162ec6e5899c526b1310f7fb307dbc570a51a369",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16259782030,
+      "name": "ir078c0b3-B0-1",
+      "size": 320835,
+      "digest": "sha256:d5e32bd0aef411de5429c996a799bbe636375dc652fc671684e70a4caefff6e7",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16259753620,
+      "name": "ir078c0b3-A-1",
+      "size": 299409,
+      "digest": "sha256:07bcf786300b045b7d372fc227e76b207db6810522de5c17319381d8e5bc8844",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16259739054,
+      "name": "ir078c0b3-D1-0",
+      "size": 318905,
+      "digest": "sha256:614c93c2fc20676fd3a16e6c1424ff637148ff123b2a778b786d874a1217cd22",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16259348191,
+      "name": "ir078c0b3-B1-1",
+      "size": 319055,
+      "digest": "sha256:a677fab5347f8eb93660fadaa72d52a410169aeda96c7e588e0b44a51f347875",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16259298183,
+      "name": "ir078c0b3-D0-0",
+      "size": 318826,
+      "digest": "sha256:98f01853c9d61cd7ccd9717ee076daea098a33869f95bc245b2098d58fd1e6cc",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16259198530,
+      "name": "ir078c0b3-summary",
+      "size": 800,
+      "digest": "sha256:9944c9e20ebe8633971e4fe0067e857e16115bbeec2fea0333c585651dbe23d3",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16258943897,
+      "name": "ir078c0b3-B0-0",
+      "size": 317552,
+      "digest": "sha256:9ccb5c301a7eb745cb1f8aac60a446bc1c6a52f8b90aa3c1b6e6aff758a4c434",
+      "expired": false
+    },
+    {
+      "run": 48253700745,
+      "id": 16258894550,
+      "name": "ir078c0b3-A-0",
+      "size": 298803,
+      "digest": "sha256:bfe7a4daa98a205ddc977045f733b4df201acd79a150794aafc5a99b1752d7d5",
       "expired": false
     }
   ]

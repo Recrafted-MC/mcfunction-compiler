@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
+import json
+import os
 
 
 def find_server_thread(launcher_pid: int, proc: Path = Path("/proc")) -> tuple[int,int]:
@@ -40,8 +42,22 @@ def find_server_thread(launcher_pid: int, proc: Path = Path("/proc")) -> tuple[i
         raise RuntimeError(
             f"Expected exactly one Minecraft Server thread beneath launcher "
             f"{launcher_pid}, found {matches}; visited={sorted(visited)[:40]}")
-    return matches[0]
+    pid,tid=matches[0]
+    if os.environ.get("FC_IR078C0B4_AGENT_WITNESS"):
+        verify_no_startup_agents(pid,proc)
+    return pid,tid
 
+
+def verify_no_startup_agents(pid:int,proc:Path=Path("/proc")):
+    """Research-only guard; inspect actual server startup, not launcher flags."""
+    argv=(proc/str(pid)/"cmdline").read_bytes().split(b"\0")
+    env=dict(v.split(b"=",1) for v in (proc/str(pid)/"environ").read_bytes().split(b"\0") if b"=" in v)
+    options=b" ".join(argv+[env.get(k,b"") for k in (b"JAVA_TOOL_OPTIONS",b"JDK_JAVA_OPTIONS",b"_JAVA_OPTIONS")])
+    assert not any(k in options for k in (b"-javaagent:",b"-agentlib:",b"-agentpath:",b"-XX:StartFlightRecording",b"IR078SelectorAgent")), "unexpected startup instrumentation"
+    assert env.get(b"FC_IR078C0B2_TRACE",b"false")!=b"true","selector trace enabled"
+    out=Path(os.environ["FC_IR078C0B4_AGENT_WITNESS"])
+    out.parent.mkdir(parents=True,exist_ok=True)
+    out.write_text(json.dumps({"server_pid":pid,"startup_agent_absent":True,"selector_trace_disabled":True,"checked":["cmdline","JAVA_TOOL_OPTIONS","JDK_JAVA_OPTIONS","_JAVA_OPTIONS","FC_IR078C0B2_TRACE"]},indent=2)+"\n")
 
 def read_thread_schedstat(pid: int, tid: int, proc: Path = Path("/proc")) -> dict:
     path=proc/str(pid)/"task"/str(tid)/"schedstat"

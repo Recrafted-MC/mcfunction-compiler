@@ -37,14 +37,16 @@ def switch(c,arm,on):
     raw=c.command("bellows selector-optimizations")
     assert ("enabled" if on else "disabled") in raw.lower(),raw
     return raw
-def run_cases(c,arm,on,label,names):
+def run_cases(c,arm,on,label,names,cases_spec=None):
+    cases_spec=prior.CASES if cases_spec is None else cases_spec
     start=tick(c);reply=switch(c,arm,on);before=witness(c)
     cases={}
     for name in names:
-        kind,tail,count,mask,order=prior.CASES[name]
+        kind,tail,count,mask,order=cases_spec[name]
         for k in ("#count","#mask","#order"):c.command("scoreboard players set "+k+" fc_ir 0")
         pos="0 64 1" if kind=="marker" else "0 65 0"
-        selector=f"@e[type=minecraft:{kind},{tail},tag=!fc078c0b3_{label}_{name},sort=nearest]"
+        sort="" if ",sort=" in tail else ",sort=nearest"
+        selector=f"@e[type=minecraft:{kind},{tail},tag=!fc078c0b3_{label}_{name}{sort}]"
         cmd=f"execute positioned {pos} as {selector} run function fc_ir:ir078c0b2_collect"
         raw=c.command(cmd)
         observed={k:score(c,"#"+k) for k in ("count","mask","order")}
@@ -116,12 +118,13 @@ def trace_check(r,rows):
                 assert r["polls"][-1]["enabled"]["cases"][n]["route"]["indexed"],n
                 for phase in ("on1","on2"):assert r["oracle"][phase]["cases"][n]["route"]["indexed"],(phase,n)
     r["trace_verified"]=True
-def main(cell,rep):
+def main(cell,rep,*,out=OUT,instrumented=True,extended=False):
     assert cell in CELLS and rep in (0,1)
     arm=cell[0];stack="lithium" if arm=="A" else "lb113"
-    dest=OUT/cell/str(rep);dest.mkdir(parents=True,exist_ok=True)
+    dest=out/cell/str(rep);dest.mkdir(parents=True,exist_ok=True)
     pilot.acquire()
-    os.environ.update(FC_IR078C0_STACK=stack,FC_IR078C0A_FIXTURE_STACK=stack,FC_IR078C0_SELECTOR="true",FC_IR078C0_NBT="false",FC_IR078C0B2_TRACE="true")
+    os.environ.update(FC_IR078C0_STACK=stack,FC_IR078C0A_FIXTURE_STACK=stack,FC_IR078C0_SELECTOR="true",FC_IR078C0_NBT="false")
+    if instrumented:os.environ["FC_IR078C0B2_TRACE"]="true"
     if arm!="A":os.environ["FC_IR078C0B3_FORCELOAD_FIX"]="true" if cell[1]=="1" else "false"
     if arm in "CD":
         patch=(PATCH_OUT/"delegate" if arm=="D" else PATCH_OUT)/"bellows-1.1.3-spatial-research.jar"
@@ -133,13 +136,15 @@ def main(cell,rep):
     r={"cell":cell,"replicate":rep,"forceload_fix":None if arm=="A" else cell[1]=="1","polls":[],"oracle":{},"gate_pass":False,"trace_verified":False,"status":"started","diagnostic_only":True}
     p=c=l=window=None;old=None
     with tempfile.TemporaryDirectory(prefix="ir078c0b3-") as tmp:
-        root=Path(tmp);agent,helper=census.build_agent(root);runtime=root/"runtime"
+        root=Path(tmp);runtime=root/"runtime"
         try:
-            old=census.activate_agent(runtime,agent,helper);window=census.Window(runtime,dest)
+            if instrumented:
+                agent,helper=census.build_agent(root)
+                old=census.activate_agent(runtime,agent,helper);window=census.Window(runtime,dest)
             p,c,l=base.start("native")
             r["stack"]=pilot.verify_stack(c,stack,dest)
             setup(c,r,dest)
-            window.start(find_server_thread(p.pid)[0])
+            if window:window.start(find_server_thread(p.pid)[0])
             r["poll_start_tick"]=tick(c);deadline=time.monotonic()+60;streak=[]
             for i in range(MAX_POLLS):
                 row={"index":i}
@@ -167,9 +172,29 @@ def main(cell,rep):
                     r["oracle"][phase]=run_cases(c,arm,on,phase,tuple(prior.CASES))
                     write(dest/"readiness.json",r)
                 r["final_native"]=run_cases(c,arm,False,"final_native",PROBES)
-            capture=window.finish();write(dest/"counters.json",capture)
-            assert (dest/"trace-dropped.txt").read_text()=="0"
-            trace_check(r,prior.trace_rows(dest/"query-trace.tsv"))
+            if extended and r["gate_pass"]:
+                switch(c,arm,True)
+                extra={}
+                def check(label,tail,expected):
+                    spec={label:("marker",tail,*expected)}
+                    extra[label]=run_cases(c,arm,True,label,(label,),spec)
+                    assert ready(extra[label],(label,)),extra[label]
+                check("furthest","tag=fc061_marker,limit=2,sort=furthest",(2,6,42))
+                check("negative","tag=fc061_marker,tag=!fc061_2",(2,5,14))
+                check("score_global","tag=fc061_marker,scores={fc_ir=2..}",(2,6,24))
+                check("empty_global","tag=fc061_marker,tag=fc078c0b3_missing",(0,0,0))
+                c.command("tag @e[tag=fc061_2,limit=1] add fc078c0b3_new")
+                check("tag_add","tag=fc061_marker,tag=fc078c0b3_new",(1,2,2))
+                c.command("tag @e[tag=fc061_2,limit=1] remove fc078c0b3_new")
+                check("tag_remove","tag=fc061_marker,tag=fc078c0b3_new",(0,0,0))
+                c.command("kill @e[tag=fc061_3,limit=1]")
+                check("after_kill","tag=fc061_marker",(2,3,12))
+                r["extended"]=extra
+            if window:
+                capture=window.finish();write(dest/"counters.json",capture)
+                assert (dest/"trace-dropped.txt").read_text()=="0"
+                assert capture["health"]["unmapped_queries"]==0 and capture["health"]["parser_errors"]=="0",capture["health"]
+                trace_check(r,prior.trace_rows(dest/"query-trace.tsv"))
             r["status"]="complete"
         except Exception as exc:
             r["error"]=repr(exc);raise
@@ -184,6 +209,7 @@ def main(cell,rep):
                 for k in ("FC_IR078C0B1_PATCH","FC_IR078C0B2_TRACE","FC_IR078C0B3_FORCELOAD_FIX"):os.environ.pop(k,None)
                 write(dest/"readiness.json",r)
     print("IR078C0B3_RESULT",json.dumps(compact(r)),flush=True)
+    return r
 def compact(r):
     first={}
     for mode,key in (("native","native_ready"),("enabled","index_ready")):
