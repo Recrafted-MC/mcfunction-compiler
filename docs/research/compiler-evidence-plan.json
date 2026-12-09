@@ -1,7 +1,7 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "1d00266433718ef1b6d4eea48b8520840b986fc0",
-  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join; all thirteen IR078C0 pilot originals; all fourteen IR078C0 targeted follow-up artifacts including failed mechanism and summary; three initial C0A fixture/summary artifacts; initial C0B ASM build failure summary artifact; all fourteen corrected C0A/C0B artifacts (including failed instrumentation); both C0B rate-limited preflight originals; four successful C0B census/oracle originals; both initial C0B1 ZIP reconstruction failure artifacts; both corrected C0B1 runtime discrepancy artifacts",
+  "checkpoint": "dec8473f8aaf2b090e4fda41e002ab31671046cc",
+  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join; all thirteen IR078C0 pilot originals; all fourteen IR078C0 targeted follow-up artifacts including failed mechanism and summary; three initial C0A fixture/summary artifacts; initial C0B ASM build failure summary artifact; all fourteen corrected C0A/C0B artifacts (including failed instrumentation); both C0B rate-limited preflight originals; four successful C0B census/oracle originals; both initial C0B1 ZIP reconstruction failure artifacts; both corrected C0B1 runtime discrepancy artifacts; five C0B2 spatial fallback diagnostic originals",
   "artifacts": [
     {
       "run": 45306171166,
@@ -2833,6 +2833,46 @@
       "name": "ir078c0b1-summary",
       "size": 625,
       "digest": "sha256:308d3847c5463f90e65c627c9064302d85cd792e2e2bd077685f5298f09d9fc4",
+      "expired": false
+    },
+    {
+      "run": 48231700323,
+      "id": 16250745382,
+      "name": "ir078c0b2-A",
+      "size": 292278,
+      "digest": "sha256:7cdab11d3c95dc49bc92c856b0838e830d8bf82f8bee7d832287e42587b660bf",
+      "expired": false
+    },
+    {
+      "run": 48231700323,
+      "id": 16250192461,
+      "name": "ir078c0b2-D",
+      "size": 310855,
+      "digest": "sha256:ae9c00626610e5241408ab0f671e3518a92b6b7d77dd238c26f4e546ee8a371a",
+      "expired": false
+    },
+    {
+      "run": 48231700323,
+      "id": 16250072828,
+      "name": "ir078c0b2-summary",
+      "size": 1008,
+      "digest": "sha256:035c8f41d589ccd9816364e52324bc58b586d47cff755d79118d8d468948ef5b",
+      "expired": false
+    },
+    {
+      "run": 48231700323,
+      "id": 16249029220,
+      "name": "ir078c0b2-B",
+      "size": 310899,
+      "digest": "sha256:1ba2116222df5cee24d148f6b9b4c05e685a2c6831e86c3c6b20c1da232eb62f",
+      "expired": false
+    },
+    {
+      "run": 48231700323,
+      "id": 16248679633,
+      "name": "ir078c0b2-C",
+      "size": 310769,
+      "digest": "sha256:ad7ce3fc757a663165c7e977946544b6ac715ceaa4a85f0d26b0bb9fde280f72",
       "expired": false
     }
   ]
