@@ -1,5 +1,5 @@
 {
-  "source_plan": "2f8cae1010ade4687374fbfd42fa6a190b416289",
+  "source_plan": "f5934555f30d9cf2f4e45e2d00e61ae4d0b58c6c",
   "repository": "Recrafted-MC/mcfunction-compiler",
   "artifacts": [
     {
@@ -3969,6 +3969,174 @@
       "sha256": "e98cdfa70cb4eef74155eff8cd09128b0d5861e706f2b89b161861450b4da11b",
       "path": "evidence/compiler/16229832384-ir078c0b-summary.zip",
       "bytes": 229
+    },
+    {
+      "run": 48188190910,
+      "id": 16232085587,
+      "name": "ir078c0a-mechanism-0",
+      "size": 138076,
+      "digest": "sha256:15582609176145d22b09664c3abe20991abbbb932ca93264ef97a3530e22def6",
+      "expired": false,
+      "status": "archived",
+      "sha256": "15582609176145d22b09664c3abe20991abbbb932ca93264ef97a3530e22def6",
+      "path": "evidence/compiler/16232085587-ir078c0a-mechanism-0.zip",
+      "bytes": 138076
+    },
+    {
+      "run": 48188190910,
+      "id": 16231820461,
+      "name": "ir078c0a-allocation-1",
+      "size": 174424,
+      "digest": "sha256:7cc8c5d54f2f370ae12584c1d3b311747a127e693973f4405d5f0a245c0851a7",
+      "expired": false,
+      "status": "archived",
+      "sha256": "7cc8c5d54f2f370ae12584c1d3b311747a127e693973f4405d5f0a245c0851a7",
+      "path": "evidence/compiler/16231820461-ir078c0a-allocation-1.zip",
+      "bytes": 174424
+    },
+    {
+      "run": 48188190910,
+      "id": 16231770309,
+      "name": "ir078c0a-allocation-0",
+      "size": 174370,
+      "digest": "sha256:70022a6018f6c92c1dc83ab6117e48a833e89edab37dae71d0550f47de86bb00",
+      "expired": false,
+      "status": "archived",
+      "sha256": "70022a6018f6c92c1dc83ab6117e48a833e89edab37dae71d0550f47de86bb00",
+      "path": "evidence/compiler/16231770309-ir078c0a-allocation-0.zip",
+      "bytes": 174370
+    },
+    {
+      "run": 48188190910,
+      "id": 16231765638,
+      "name": "ir078c0a-summary",
+      "size": 1471,
+      "digest": "sha256:a38066b4b16e15716911f6fac9b5a23cc46488917e45355aa788813bbd9bb996",
+      "expired": false,
+      "status": "archived",
+      "sha256": "a38066b4b16e15716911f6fac9b5a23cc46488917e45355aa788813bbd9bb996",
+      "path": "evidence/compiler/16231765638-ir078c0a-summary.zip",
+      "bytes": 1471
+    },
+    {
+      "run": 48188190910,
+      "id": 16231036292,
+      "name": "ir078c0a-cpu-0",
+      "size": 163064,
+      "digest": "sha256:91c0a2f883ab9b015bb12f15d72b938e43ca2a75f78a01e98f1cba7a25b4cd20",
+      "expired": false,
+      "status": "archived",
+      "sha256": "91c0a2f883ab9b015bb12f15d72b938e43ca2a75f78a01e98f1cba7a25b4cd20",
+      "path": "evidence/compiler/16231036292-ir078c0a-cpu-0.zip",
+      "bytes": 163064
+    },
+    {
+      "run": 48188190910,
+      "id": 16230611611,
+      "name": "ir078c0a-allocation-2",
+      "size": 174484,
+      "digest": "sha256:62a495eb85d64798be3bea8f416c0b3dda42c372ef46f7d298e5cbd93f037057",
+      "expired": false,
+      "status": "archived",
+      "sha256": "62a495eb85d64798be3bea8f416c0b3dda42c372ef46f7d298e5cbd93f037057",
+      "path": "evidence/compiler/16230611611-ir078c0a-allocation-2.zip",
+      "bytes": 174484
+    },
+    {
+      "run": 48188190910,
+      "id": 16230546670,
+      "name": "ir078c0a-cpu-1",
+      "size": 162521,
+      "digest": "sha256:302f52b65daf7e3d049df0e04464d8e659b23d30bd34e831376d14c79101e482",
+      "expired": false,
+      "status": "archived",
+      "sha256": "302f52b65daf7e3d049df0e04464d8e659b23d30bd34e831376d14c79101e482",
+      "path": "evidence/compiler/16230546670-ir078c0a-cpu-1.zip",
+      "bytes": 162521
+    },
+    {
+      "run": 48188190910,
+      "id": 16230406757,
+      "name": "ir078c0a-cpu-2",
+      "size": 162612,
+      "digest": "sha256:ac4d14f9be8a8dd250d0cd8cc892e7d9b6d7ccf978112157d0ce780ec8b8a1d4",
+      "expired": false,
+      "status": "archived",
+      "sha256": "ac4d14f9be8a8dd250d0cd8cc892e7d9b6d7ccf978112157d0ce780ec8b8a1d4",
+      "path": "evidence/compiler/16230406757-ir078c0a-cpu-2.zip",
+      "bytes": 162612
+    },
+    {
+      "run": 48188190910,
+      "id": 16229614340,
+      "name": "ir078c0a-parity-lb113",
+      "size": 97540,
+      "digest": "sha256:0bd3d0c05a517fcaf6b8a449471dfa5af4188ced2f47e11874ca8eb3ba4cbae6",
+      "expired": false,
+      "status": "archived",
+      "sha256": "0bd3d0c05a517fcaf6b8a449471dfa5af4188ced2f47e11874ca8eb3ba4cbae6",
+      "path": "evidence/compiler/16229614340-ir078c0a-parity-lb113.zip",
+      "bytes": 97540
+    },
+    {
+      "run": 48188190910,
+      "id": 16229099637,
+      "name": "ir078c0a-parity-lithium",
+      "size": 97659,
+      "digest": "sha256:bfddc534760e680fff955a9012d6eec2b94713fc77bc6410f7ddeb1358e7ea75",
+      "expired": false,
+      "status": "archived",
+      "sha256": "bfddc534760e680fff955a9012d6eec2b94713fc77bc6410f7ddeb1358e7ea75",
+      "path": "evidence/compiler/16229099637-ir078c0a-parity-lithium.zip",
+      "bytes": 97659
+    },
+    {
+      "run": 48188893698,
+      "id": 16231615269,
+      "name": "ir078c0b-0",
+      "size": 93896,
+      "digest": "sha256:bec8330ce94317e4657c38ec05261e20045e724f1190f321c92394f24f5f43d2",
+      "expired": false,
+      "status": "archived",
+      "sha256": "bec8330ce94317e4657c38ec05261e20045e724f1190f321c92394f24f5f43d2",
+      "path": "evidence/compiler/16231615269-ir078c0b-0.zip",
+      "bytes": 93896
+    },
+    {
+      "run": 48188893698,
+      "id": 16231405436,
+      "name": "ir078c0b-oracle",
+      "size": 91952,
+      "digest": "sha256:68aadd2b7cef94ca5e07e7ce7273ea615bf4e1c70950c33a38a54b8f4deaf112",
+      "expired": false,
+      "status": "archived",
+      "sha256": "68aadd2b7cef94ca5e07e7ce7273ea615bf4e1c70950c33a38a54b8f4deaf112",
+      "path": "evidence/compiler/16231405436-ir078c0b-oracle.zip",
+      "bytes": 91952
+    },
+    {
+      "run": 48188893698,
+      "id": 16230516660,
+      "name": "ir078c0b-summary",
+      "size": 628,
+      "digest": "sha256:71869e5c6d2ab78c982de1a4614eb3b852e6f20d10884252ce9d9fcb2c3b397f",
+      "expired": false,
+      "status": "archived",
+      "sha256": "71869e5c6d2ab78c982de1a4614eb3b852e6f20d10884252ce9d9fcb2c3b397f",
+      "path": "evidence/compiler/16230516660-ir078c0b-summary.zip",
+      "bytes": 628
+    },
+    {
+      "run": 48188893698,
+      "id": 16230102264,
+      "name": "ir078c0b-1",
+      "size": 93900,
+      "digest": "sha256:e71672f2108d982f151100fbb71e1b230ccb06a5dd8427c268faed46ed1437b1",
+      "expired": false,
+      "status": "archived",
+      "sha256": "e71672f2108d982f151100fbb71e1b230ccb06a5dd8427c268faed46ed1437b1",
+      "path": "evidence/compiler/16230102264-ir078c0b-1.zip",
+      "bytes": 93900
     }
   ]
 }
