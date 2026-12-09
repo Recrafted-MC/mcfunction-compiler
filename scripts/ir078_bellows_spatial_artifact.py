@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import zipfile
 from mod_artifacts import MODS,MODS_DIR,verify_mod_jar
 ROOT=Path(__file__).resolve().parents[1]
@@ -56,24 +57,27 @@ def replace_entry(original,target,entry,replacement):
         assert [n for n in a.namelist() if a.read(n)!=b.read(n)]==[entry]
     return original_class
 
-def build():
+def build(variant="manual"):
+    assert variant in ("manual","delegate"),variant
+    out=OUT if variant=="manual" else OUT/"delegate"
     verify_mod_jar(ORIGINAL,"bellows113")
     clazz=ROOT/"build/bellows-spatial-class"/CLASS;assert clazz.is_file(),clazz
     assert list((ROOT/"build/bellows-spatial-class").rglob("*.class"))==[clazz]
-    OUT.mkdir(parents=True,exist_ok=True)
-    target=OUT/"bellows-1.1.3-spatial-research.jar"
+    out.mkdir(parents=True,exist_ok=True)
+    target=out/"bellows-1.1.3-spatial-research.jar"
     original_hash=sha(ORIGINAL)
     original_class=replace_entry(ORIGINAL,target,CLASS,clazz.read_bytes())
     assert sha(ORIGINAL)==original_hash
-    manifest={"upstream_commit":UPSTREAM,"original_sha256":sha(ORIGINAL),"patched_sha256":sha(target),"original_class_sha256":hashlib.sha256(original_class).hexdigest(),"patched_class_sha256":sha(clazz),"changed_entry":CLASS}
-    (OUT/"patch.json").write_text(json.dumps(manifest,indent=2)+"\n")
+    manifest={"variant":variant,"upstream_commit":UPSTREAM,"original_sha256":sha(ORIGINAL),"patched_sha256":sha(target),"original_class_sha256":hashlib.sha256(original_class).hexdigest(),"patched_class_sha256":sha(clazz),"changed_entry":CLASS}
+    (out/"patch.json").write_text(json.dumps(manifest,indent=2)+"\n")
     verify(target)
     for label,jar in (("original",ORIGINAL),("patched",target)):
         result=subprocess.run(["javap","-p","-c","-s","-classpath",str(jar),CLASS.removesuffix(".class").replace("/",".")],capture_output=True,text=True,check=True)
-        (OUT/(label+".javap.txt")).write_text(result.stdout)
-    a=(OUT/"original.javap.txt").read_text();b=(OUT/"patched.javap.txt").read_text()
+        (out/(label+".javap.txt")).write_text(result.stdout)
+    a=(out/"original.javap.txt").read_text();b=(out/"patched.javap.txt").read_text()
     assert "isEmpty:()Z" in a and "isEmpty:()Z" not in b,(a,b)
-    assert "bellows_getEntities" in b and "ServerLevel.getEntities" in b,b
-    shutil.copy2(ROOT/"tests/runtime/bellows-spatial-patch/spatial-routing.patch",OUT/"spatial-routing.patch")
+    assert "bellows_getEntities" in b and ("ServerLevel.getEntities" in b)==(variant=="manual"),b
+    source="bellows-spatial-delegate" if variant=="delegate" else "bellows-spatial-patch"
+    shutil.copy2(ROOT/"tests/runtime"/source/"spatial-routing.patch",out/"spatial-routing.patch")
     print("IR078C0B1_PATCH",json.dumps(manifest),flush=True)
-if __name__=="__main__":build()
+if __name__=="__main__":build(sys.argv[1] if len(sys.argv)>1 else "manual")

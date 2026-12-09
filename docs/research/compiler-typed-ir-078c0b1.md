@@ -3,3 +3,6 @@ Status: implementation and launch; verification pending. Exact upstream Bellows 
 
 ## ZIP reconstruction correction
 Run 48219648550: modified mixin, production build and ASM relocation succeeded. Experimental JAR builder failed at original_class=a.read(CLASS), because ZipFile.writestr mutates the source ZipInfo header offsets. No runtime boots; downstream gates skipped. Copy each ZipInfo before writing, read original class first, preserve ZIP comment, validate original and patched CRCs, verify exactly one changed payload and unchanged source SHA-256. Standalone unit tests exercise shifted entry offsets, source preservation, metadata, identical replacement, same-path protection, signed and duplicate archive rejection; run before each campaign build. Two original artifacts registered. No change to routing patch, oracle or experimental design.
+
+## Runtime discrepancy (48224033784)
+Three ZIP unit tests, production build, replacement mixin compile, one-class archive and javap checks pass. Plain A/B pass 15 cases; manual C fails all five positive spatial cases (box, shifted, all, distance, score-box), other ten match. No performance runs. Original manual patch retained as rejected candidate; C0B2 targeted diagnostic compares original, manual and early-return delegate in same-world toggle cycles, plus Lithium control. No campaign promotion.

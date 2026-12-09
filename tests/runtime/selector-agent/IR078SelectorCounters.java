@@ -12,6 +12,9 @@ public final class IR078SelectorCounters {
     private static final Map<Class<?>,Field> READERS=new ConcurrentHashMap<>();
     private static final ThreadLocal<ArrayDeque<Query>> SCOPES=ThreadLocal.withInitial(ArrayDeque::new);
     private static final Map<Key,Totals> TOTALS=new HashMap<>();
+    private static final boolean TRACE="true".equals(System.getenv("FC_IR078C0B2_TRACE"));
+    private static final List<String> TRACES=new ArrayList<>();
+    private static long traceDropped;
     private static volatile boolean enabled;
     private static volatile int active;
     private static long parserErrors,scopeErrors;
@@ -28,13 +31,22 @@ public final class IR078SelectorCounters {
     private static final class Query implements Predicate<Object> {
         final Predicate<Object> delegate;final String selector;final boolean spatial;final int initial;
         long predicates,matched,collections,offered,visited,nativeCalls,indexRoutes;
+        final String box; final List<String> detail=TRACE?new ArrayList<>():null;
+        long spatialNative,spatialHandler;
         Query(Object selector,Object aabb,List<?> result,Predicate<Object> delegate){
             this.delegate=delegate;this.selector=SHAPES.getOrDefault(selector,"<unmapped>");
-            spatial=aabb!=null;initial=result.size();
+            spatial=aabb!=null;initial=result.size();box=TRACE?String.valueOf(aabb):"";
         }
-        public boolean test(Object entity){predicates++;boolean ok=delegate.test(entity);if(ok)matched++;return ok;}
+        public boolean test(Object entity){predicates++;boolean ok=delegate.test(entity);if(ok)matched++;if(TRACE&&detail.size()<128)detail.add(entityInfo(entity)+" match="+ok);return ok;}
         String route(){return collections>0?"indexed-collection":indexRoutes>0?(nativeCalls>0?"indexed-native-fallback":"indexed-no-collection"):"unindexed";}
     }
+    private static String entityInfo(Object entity){
+        try{
+            Class<?> type=entity.getClass();
+            return type.getMethod("getUUID").invoke(entity)+" pos="+type.getMethod("getX").invoke(entity)+","+type.getMethod("getY").invoke(entity)+","+type.getMethod("getZ").invoke(entity);
+        }catch(Exception e){return "reflection-error:"+e;}
+    }
+    private static String enc(String s){return Base64.getEncoder().encodeToString(s.getBytes(StandardCharsets.UTF_8));}
     private static Object reader(Object parser)throws Exception{
         Field f=READERS.get(parser.getClass());
         if(f==null){
@@ -74,9 +86,17 @@ public final class IR078SelectorCounters {
             if(SCOPES.get().peek()!=q){scopeErrors++;return;}
             SCOPES.get().pop();active--;
             TOTALS.computeIfAbsent(new Key(q.selector,q.spatial,q.route()),k->new Totals()).add(q,result.size()-q.initial);
+            if(TRACE){
+                if(TRACES.size()<4096){
+                    List<String> returned=new ArrayList<>();
+                    for(int i=q.initial;i<result.size()&&returned.size()<128;i++)returned.add(entityInfo(result.get(i)));
+                    TRACES.add(enc(q.selector)+"\t"+enc(q.box)+"\t"+q.route()+"\t"+q.spatialNative+"\t"+q.spatialHandler+"\t"+q.predicates+"\t"+q.matched+"\t"+(result.size()-q.initial)+"\t"+enc(String.join("\n",q.detail))+"\t"+enc(String.join("\n",returned)));
+                }else traceDropped++;
+            }
         }
     }
     private static Query current(){return Thread.currentThread().getName().equals("Server thread")?SCOPES.get().peek():null;}
+    public static void spatialCall(boolean handler){if(TRACE){Query q=current();if(q!=null){if(handler)q.spatialHandler++;else q.spatialNative++;}}}
     public static void route(boolean index){Query q=current();if(q!=null){if(index)q.indexRoutes++;else q.nativeCalls++;}}
     public static void collection(Collection<?> c){Query q=current();if(q!=null){q.collections++;q.offered+=c.size();}}
     public static void visit(){Query q=current();if(q!=null)q.visited++;}
@@ -102,6 +122,10 @@ public final class IR078SelectorCounters {
                          .append(t.earlyStop).append('\t').append(t.nativeCalls).append('\t').append(t.maxOffered).append('\t').append(t.maxPredicates).append('\n');
                     }
                     Files.writeString(root.resolve("queries.tsv"),b.toString());
+                    if(TRACE){
+                        Files.writeString(root.resolve("query-trace.tsv"),"selector_b64\tbox_b64\troute\tnative_spatial\thandler_spatial\tpredicates\tmatched\treturned\tcandidates_b64\treturned_b64\n"+String.join("\n",TRACES)+"\n");
+                        Files.writeString(root.resolve("trace-dropped.txt"),Long.toString(traceDropped));
+                    }
                     Files.writeString(root.resolve("counter-health.tsv"),"active\t"+active+"\nparser_errors\t"+parserErrors+"\nscope_errors\t"+scopeErrors+"\n");
                 }
                 Files.writeString(root.resolve("capture-done"),"done\n");

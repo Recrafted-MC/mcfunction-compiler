@@ -1,0 +1,26 @@
+diff --git a/src/main/java/net/smithed/bellows/mixin/selector/EntitySelectorMixin.java b/src/main/java/net/smithed/bellows/mixin/selector/EntitySelectorMixin.java
+--- a/src/main/java/net/smithed/bellows/mixin/selector/EntitySelectorMixin.java
++++ b/src/main/java/net/smithed/bellows/mixin/selector/EntitySelectorMixin.java
+@@ -46,11 +46,11 @@
+-        int i = this.getResultLimit();
+-        if (result.size() < i) {
+-            if(Bellows.CONFIG.entitySelectorOptimizations && level instanceof ServerLevelExtender extender) {
+-                if(absoluteAABB == null || !bellows_container.selectorTags.isEmpty()) {
+-                    extender.bellows_getEntities(this.type, predicate, result, i, bellows_container);
+-                } else {
+-                    level.getEntities(this.type, absoluteAABB, predicate, result, i);
+-                }
+-                ci.cancel();
+-            }
+-        }
++        // Spatial calls must execute the original method, not a copy of it.
++        if (absoluteAABB != null) {
++            return;
++        }
++        int i = this.getResultLimit();
++        if (result.size() < i) {
++            if(Bellows.CONFIG.entitySelectorOptimizations && level instanceof ServerLevelExtender extender) {
++                extender.bellows_getEntities(this.type, predicate, result, i, bellows_container);
++                ci.cancel();
++            }
++        }

@@ -1,7 +1,7 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "5f6cf63a5ef088eb07bc8ad00e4e845492f9ca84",
-  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join; all thirteen IR078C0 pilot originals; all fourteen IR078C0 targeted follow-up artifacts including failed mechanism and summary; three initial C0A fixture/summary artifacts; initial C0B ASM build failure summary artifact; all fourteen corrected C0A/C0B artifacts (including failed instrumentation); both C0B rate-limited preflight originals; four successful C0B census/oracle originals; both initial C0B1 ZIP reconstruction failure artifacts",
+  "checkpoint": "1d00266433718ef1b6d4eea48b8520840b986fc0",
+  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join; all thirteen IR078C0 pilot originals; all fourteen IR078C0 targeted follow-up artifacts including failed mechanism and summary; three initial C0A fixture/summary artifacts; initial C0B ASM build failure summary artifact; all fourteen corrected C0A/C0B artifacts (including failed instrumentation); both C0B rate-limited preflight originals; four successful C0B census/oracle originals; both initial C0B1 ZIP reconstruction failure artifacts; both corrected C0B1 runtime discrepancy artifacts",
   "artifacts": [
     {
       "run": 45306171166,
@@ -2817,6 +2817,22 @@
       "name": "ir078c0b1-summary",
       "size": 359,
       "digest": "sha256:c47769b195a29110d44149049dfcea1b38b8f678493995e1c1525576abbe6702",
+      "expired": false
+    },
+    {
+      "run": 48224033784,
+      "id": 16247690137,
+      "name": "ir078c0b1-oracle",
+      "size": 213742,
+      "digest": "sha256:2aff93ccfbe315f715c10096be62c729f4e429ae538ebbc3b38af6bf5ea372bf",
+      "expired": false
+    },
+    {
+      "run": 48224033784,
+      "id": 16246729206,
+      "name": "ir078c0b1-summary",
+      "size": 625,
+      "digest": "sha256:308d3847c5463f90e65c627c9064302d85cd792e2e2bd077685f5298f09d9fc4",
       "expired": false
     }
   ]

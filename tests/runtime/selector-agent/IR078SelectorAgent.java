@@ -30,7 +30,8 @@ public final class IR078SelectorAgent {
                             boolean routing=LOOKUP.equals(name)&&method.equals("bellows_getTaggedEntities");
                             boolean collection=LOOKUP.equals(name)&&method.equals("bellows_getEntities")&&desc.startsWith("(Ljava/util/Collection;");
                             boolean nativeRoute=LOOKUP.equals(name)&&method.equals("getEntities")&&desc.endsWith(")V");
-                            if(!query&&!parse&&!routing&&!collection&&!nativeRoute)return mv;
+                            boolean handler=SELECTOR.equals(name)&&method.contains("bellows")&&method.endsWith("$addEntities");
+                            if(!query&&!parse&&!routing&&!collection&&!nativeRoute&&!handler)return mv;
                             report.append(name).append('\t').append(method).append('\t').append(desc).append('\n');
                             return new MethodVisitor(Opcodes.ASM9,mv){
                                 void call(String method,String desc){super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER,method,desc,false);}
@@ -58,6 +59,10 @@ public final class IR078SelectorAgent {
                                     super.visitInsn(opcode);
                                 }
                                 @Override public void visitMethodInsn(int opcode,String owner,String m,String d,boolean itf){
+                                    if((query||handler)&&owner.equals("net/minecraft/server/level/ServerLevel")&&m.equals("getEntities")&&d.contains("Lnet/minecraft/world/phys/AABB;")){
+                                        super.visitInsn(handler?Opcodes.ICONST_1:Opcodes.ICONST_0);call("spatialCall","(Z)V");
+                                        report.append(name).append("\tspatial-callsite\t").append(method).append('\n');
+                                    }
                                     super.visitMethodInsn(opcode,owner,m,d,itf);
                                     if(collection&&m.equals("next")&&owner.equals("java/util/Iterator")&&d.equals("()Ljava/lang/Object;")){
                                         call("visit","()V");report.append(name).append("\tcollection-iterator-next\t").append(d).append('\n');
