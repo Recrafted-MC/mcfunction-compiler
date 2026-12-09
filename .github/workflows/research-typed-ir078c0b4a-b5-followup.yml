@@ -1,9 +1,6 @@
 name: IR-078C0B4A Vein correction and C0B5 Spawn selector census
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir078c0b4a-b5-followup.yml']
 permissions:
   contents: read
 jobs:
