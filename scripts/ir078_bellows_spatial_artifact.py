@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build/verify a research-only one-class replacement of pinned Bellows 1.1.3."""
+import copy
 import hashlib
 import json
 import os
@@ -30,17 +31,40 @@ def selected(original):
     if os.environ.get("FC_IR078C0B1_PATCH") and Path(original).name==MODS["bellows113"][0]:
         path=Path(os.environ["FC_IR078C0B1_PATCH"]);verify(path);return path
     return Path(original)
+def replace_entry(original,target,entry,replacement):
+    """Write a disposable copy; never mutate source ZipInfo objects."""
+    original,target=Path(original),Path(target)
+    assert original.resolve()!=target.resolve(),"source and target must differ"
+    with zipfile.ZipFile(original) as a:
+        names=a.namelist()
+        assert len(names)==len(set(names)) and entry in names
+        assert not any(n.upper().startswith("META-INF/") and n.upper().endswith((".SF",".RSA",".DSA",".EC")) for n in names),"signed release"
+        original_class=a.read(entry)
+        assert original_class!=replacement,"replacement is identical"
+        with zipfile.ZipFile(target,"w") as b:
+            b.comment=a.comment
+            for item in a.infolist():
+                payload=replacement if item.filename==entry else a.read(item)
+                b.writestr(copy.copy(item),payload)
+        # Re-read in the same open archive: detects mutated header offsets.
+        assert a.read(entry)==original_class
+        assert a.testzip() is None
+    with zipfile.ZipFile(original) as a,zipfile.ZipFile(target) as b:
+        assert a.namelist()==b.namelist()
+        assert b.testzip() is None
+        assert a.comment==b.comment
+        assert [n for n in a.namelist() if a.read(n)!=b.read(n)]==[entry]
+    return original_class
+
 def build():
     verify_mod_jar(ORIGINAL,"bellows113")
     clazz=ROOT/"build/bellows-spatial-class"/CLASS;assert clazz.is_file(),clazz
     assert list((ROOT/"build/bellows-spatial-class").rglob("*.class"))==[clazz]
     OUT.mkdir(parents=True,exist_ok=True)
     target=OUT/"bellows-1.1.3-spatial-research.jar"
-    with zipfile.ZipFile(ORIGINAL) as a,zipfile.ZipFile(target,"w") as b:
-        assert CLASS in a.namelist()
-        assert not any(n.upper().startswith("META-INF/") and n.upper().endswith((".SF",".RSA",".DSA",".EC")) for n in a.namelist()),"signed release"
-        for item in a.infolist():b.writestr(item,clazz.read_bytes() if item.filename==CLASS else a.read(item))
-        original_class=a.read(CLASS)
+    original_hash=sha(ORIGINAL)
+    original_class=replace_entry(ORIGINAL,target,CLASS,clazz.read_bytes())
+    assert sha(ORIGINAL)==original_hash
     manifest={"upstream_commit":UPSTREAM,"original_sha256":sha(ORIGINAL),"patched_sha256":sha(target),"original_class_sha256":hashlib.sha256(original_class).hexdigest(),"patched_class_sha256":sha(clazz),"changed_entry":CLASS}
     (OUT/"patch.json").write_text(json.dumps(manifest,indent=2)+"\n")
     verify(target)

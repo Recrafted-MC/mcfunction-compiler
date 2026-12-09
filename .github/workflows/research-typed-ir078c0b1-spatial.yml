@@ -1,6 +1,9 @@
-name: IR-078C0B1 experimental Bellows native spatial routing
+name: IR-078C0B1 experimental Bellows native spatial routing (ZIP correction)
 on:
   workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir078c0b1-spatial.yml']
 permissions:
   contents: read
 jobs:
@@ -21,6 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: |
           python3 -m py_compile scripts/ci_typed_ir078c0b1.py scripts/ir078_bellows_spatial_artifact.py scripts/ci_typed_ir078c0b.py scripts/run_veinminer_profile.py
+          python3 -m unittest discover -s tests -p test_ir078_bellows_spatial_artifact.py -v
           python3 -c 'import sys; sys.path.insert(0,"scripts"); import ci_typed_ir078c0 as p; p.acquire()'
           ./gradlew --no-daemon -PfcSelectorAgentAudit=true -PfcBellowsSpatialAudit=true clean build copyIr078SelectorAgentAsm compileIr078BellowsSpatial
           python3 scripts/relocate_selector_asm.py build/selector-agent-deps/runtime-asm.jar build/selector-agent-deps/selector-asm-relocated.jar
@@ -55,6 +59,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: |
           python3 -m py_compile scripts/ci_typed_ir078c0b1.py scripts/ir078_bellows_spatial_artifact.py scripts/ci_typed_ir078c0b.py scripts/run_veinminer_profile.py
+          python3 -m unittest discover -s tests -p test_ir078_bellows_spatial_artifact.py -v
           python3 -c 'import sys; sys.path.insert(0,"scripts"); import ci_typed_ir078c0 as p; p.acquire()'
           ./gradlew --no-daemon -PfcSelectorAgentAudit=true -PfcBellowsSpatialAudit=true clean build copyIr078SelectorAgentAsm compileIr078BellowsSpatial
           python3 scripts/relocate_selector_asm.py build/selector-agent-deps/runtime-asm.jar build/selector-agent-deps/selector-asm-relocated.jar
@@ -132,6 +137,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: |
           python3 -m py_compile scripts/ci_typed_ir078c0b1.py scripts/ir078_bellows_spatial_artifact.py scripts/ci_typed_ir078c0b.py scripts/run_veinminer_profile.py
+          python3 -m unittest discover -s tests -p test_ir078_bellows_spatial_artifact.py -v
           python3 -c 'import sys; sys.path.insert(0,"scripts"); import ci_typed_ir078c0 as p; p.acquire()'
           ./gradlew --no-daemon -PfcSelectorAgentAudit=true -PfcBellowsSpatialAudit=true clean build copyIr078SelectorAgentAsm compileIr078BellowsSpatial
           python3 scripts/relocate_selector_asm.py build/selector-agent-deps/runtime-asm.jar build/selector-agent-deps/selector-asm-relocated.jar
