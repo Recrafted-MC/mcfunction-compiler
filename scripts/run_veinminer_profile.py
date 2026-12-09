@@ -516,9 +516,9 @@ def main() -> int:
             for key in STACK_MODS[args.stack]:
                 filename, _ = MODS[key]
                 from ir078_bellows_spatial_artifact import selected
-                source=selected(MODS_DIR / filename)
-                shutil.copy2(source, mods_dir / filename)
-                assert sha256(source)==sha256(mods_dir/filename)
+                mod_source=selected(MODS_DIR / filename)
+                shutil.copy2(mod_source, mods_dir / filename)
+                assert sha256(mod_source)==sha256(mods_dir/filename)
 
         (work / "eula.txt").write_text("eula=true\n", encoding="utf-8")
         properties = {
