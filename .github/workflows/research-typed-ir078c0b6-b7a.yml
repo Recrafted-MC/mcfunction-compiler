@@ -1,9 +1,6 @@
 name: IR-078C0B6 Blastback stability and C0B7A crossover screen
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir078c0b6-b7a.yml']
 permissions:
   contents: read
 jobs:
