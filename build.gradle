@@ -1,3 +1,8 @@
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+
 plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
@@ -82,20 +87,32 @@ java {
     targetCompatibility = JavaVersion.VERSION_25
 }
 
-// Isolated dependency for the disposable selector diagnostic agent. Never
-// include the agent or its dependencies in the production mod jar.
+// Reuse the already-resolved runtime ASM core JAR. No new dependency,
+// repository, or configuration. Copy only for the disposable diagnostic agent;
+// the relocation step never modifies the original JAR or production classpath.
 if (providers.gradleProperty("fcSelectorAgentAudit").map { it.toBoolean() }.getOrElse(false)) {
-    repositories { mavenCentral() }
-    configurations {
-        ir078SelectorAgentAsm {
-            canBeConsumed = false
-            canBeResolved = true
-            transitive = false
+    tasks.register('copyIr078SelectorAgentAsm') {
+        doLast {
+            def matches = sourceSets.main.runtimeClasspath.files.findAll { file ->
+                file.isFile() && file.name ==~ /asm-[0-9][0-9A-Za-z.\-]*\.jar/
+            }
+            if (matches.size() != 1) {
+                throw new GradleException("Expected exactly one runtime ASM core JAR, got: " + matches)
+            }
+            def source = matches.iterator().next()
+            new ZipFile(source).withCloseable { zip ->
+                if (zip.getEntry('org/objectweb/asm/ClassReader.class') == null) {
+                    throw new GradleException("Runtime ASM core ClassReader missing from " + source)
+                }
+            }
+            def dest = layout.buildDirectory.file('selector-agent-deps/runtime-asm.jar').get().asFile
+            dest.parentFile.mkdirs()
+            Files.copy(source.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            def sha = MessageDigest.getInstance('SHA-256').digest(dest.bytes).encodeHex().toString()
+            logger.lifecycle("IR078_RUNTIME_ASM " + source.name + " sha256=" + sha)
+            def provenance = layout.buildDirectory.file('reports/COMPILER-IR-078C0B/runtime-asm-source.txt').get().asFile
+            provenance.parentFile.mkdirs()
+            provenance.text = "runtime_jar=" + source.name + "\nsha256=" + sha + "\n"
         }
-    }
-    dependencies { ir078SelectorAgentAsm 'org.ow2.asm:asm:9.9' }
-    tasks.register('copyIr078SelectorAgentAsm', Copy) {
-        from configurations.ir078SelectorAgentAsm
-        into layout.buildDirectory.dir('selector-agent-deps')
     }
 }
