@@ -30,12 +30,12 @@ def build_agent(root):
     src=ROOT/"tests/runtime/selector-agent"
     helper=root/"helper";helper.mkdir();agent=root/"agent";agent.mkdir()
     subprocess.run(["javac","-d",str(helper),str(src/"IR078SelectorCounters.java")],check=True)
-    asm=ROOT/"build/selector-agent-deps/asm-9.9.jar";assert asm.is_file(),asm
+    asm=ROOT/"build/selector-agent-deps/selector-asm-relocated.jar";assert asm.is_file(),asm
     shutil.copy2(asm,root/asm.name)
     subprocess.run(["javac","-cp",str(asm),"-d",str(agent),str(src/"IR078SelectorAgent.java")],check=True)
     helper_jar=root/"helper.jar";agent_jar=root/"agent.jar"
     subprocess.run(["jar","cf",str(helper_jar),"-C",str(helper),"."],check=True)
-    manifest=root/"manifest";manifest.write_text("Manifest-Version: 1.0\nPremain-Class: IR078SelectorAgent\nClass-Path: asm-9.9.jar\n\n")
+    manifest=root/"manifest";manifest.write_text("Manifest-Version: 1.0\nPremain-Class: IR078SelectorAgent\nClass-Path: selector-asm-relocated.jar\n\n")
     subprocess.run(["jar","cfm",str(agent_jar),str(manifest),"-C",str(agent),"."],check=True)
     return agent_jar,helper_jar
 def wait(path):
@@ -67,6 +67,8 @@ class Window:
                 rows.append(row)
         assert rows and sum(x["queries"] for x in rows)>0
         assert any(x["selector"]!="<unmapped>" for x in rows),"no parsed selector mapping"
+        health["unmapped_queries"]=sum(x["queries"] for x in rows if x["selector"]=="<unmapped>")
+        health["total_queries"]=sum(x["queries"] for x in rows)
         transforms=(self.runtime/"transforms.tsv").read_text()
         for key in ("EntitySelector\taddEntities\t","EntitySelectorParser\tparse\t","EntityLookup\tgetEntities\t"):
             assert key in transforms,key
@@ -83,14 +85,27 @@ def configure(arm):
     return stack,on
 def clean():
     for k in ("FC_IR078C0_STACK","FC_IR078C0_SELECTOR","FC_IR078C0_NBT","FC_IR078C0A_FIXTURE_STACK"):os.environ.pop(k,None)
+def retain_agent_diagnostics(root,dest):
+    target=dest/"agent-runtime"
+    if root.exists():
+        for path in root.rglob("*"):
+            if path.is_file():
+                out=target/path.relative_to(root);out.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(path,out)
+def activate_agent(root,agent,helper):
+    root.mkdir(parents=True,exist_ok=True)
+    old=os.environ.get("JAVA_TOOL_OPTIONS","")
+    assert "-javaagent:" not in old
+    os.environ["JAVA_TOOL_OPTIONS"]=(old+" -javaagent:"+str(agent)+"="+str(root)+";"+str(helper)).strip()
+    return old
+def restore_agent(old):
+    if old:os.environ["JAVA_TOOL_OPTIONS"]=old
+    else:os.environ.pop("JAVA_TOOL_OPTIONS",None)
 def run_arm(arm,dest,root,agent,helper):
     stack,on=configure(arm);base=coverage.base;base.OUT=pub.OUT=dest
     base.options=lambda _:flags("native","erb")
     assert hashlib.sha256(frozen.CENSUS.read_bytes()).hexdigest()==frozen.CENSUS_SHA
     reference=json.loads(frozen.CENSUS.read_bytes())["event"]["state"]
-    old=os.environ.get("JAVA_TOOL_OPTIONS","")
-    assert "-javaagent:" not in old
-    os.environ["JAVA_TOOL_OPTIONS"]=(old+" -javaagent:"+str(agent)+"="+str(root)+";"+str(helper)).strip()
+    old=activate_agent(root,agent,helper)
     p=c=l=None;window=Window(root,dest)
     try:
         p,c,l=base.launch("ir078c0b-"+arm);thread=find_server_thread(p.pid)
@@ -110,10 +125,10 @@ def run_arm(arm,dest,root,agent,helper):
         return {"arm":arm,"status":"complete","ticks":e["ticks"],"health":data["health"],"rows":rows}
     finally:
         window.close()
-        if p is not None:stop(p,c,l);pilot.verify_loaded(dest,stack)
-        if old:os.environ["JAVA_TOOL_OPTIONS"]=old
-        else:os.environ.pop("JAVA_TOOL_OPTIONS",None)
-        clean()
+        try:
+            if p is not None:stop(p,c,l);pilot.verify_loaded(dest,stack)
+        finally:
+            retain_agent_diagnostics(root,dest);restore_agent(old);clean()
 def run(block):
     dest=OUT/"census"/str(block);dest.mkdir(parents=True,exist_ok=True)
     pilot.acquire();pack=coverage.source("blastback")
@@ -124,7 +139,7 @@ def run(block):
         root=Path(tmp);agent,helper=build_agent(root)
         for i,arm in enumerate(ORDERS[block]):
             d=dest/(str(i)+"-"+arm);d.mkdir()
-            try:r=run_arm(arm,d,root,agent,helper)
+            try:r=run_arm(arm,d,root/("runtime-"+arm),agent,helper)
             except Exception as exc:r={"arm":arm,"status":"invalid","error":repr(exc)}
             result["rows"].append(r);write(dest/"census.json",result)
             if r["status"]=="complete":
@@ -133,7 +148,7 @@ def run(block):
                 print("IR078C0B_ARM",json.dumps({"arm":arm,"totals":totals,"routes":routes,"top_shapes":sorted(rows,key=lambda x:x["predicates"],reverse=True)[:10],"health":r["health"]}),flush=True)
             else:print("IR078C0B_ERROR",json.dumps(r),flush=True)
     assert all(r["status"]=="complete" for r in result["rows"])
-def oracle_arm(arm,dest):
+def oracle_arm(arm,dest,agent_spec=None):
     stack,on=configure(arm);os.environ["FC_IR078C0A_FIXTURE_STACK"]=stack
     base=fixture.base;dest.mkdir(parents=True,exist_ok=True);base.OUT=dest
     base.FUNCTIONS={"ir078c0b_collect":[
@@ -142,38 +157,86 @@ def oracle_arm(arm,dest):
       "scoreboard players operation #order fc_ir *= #ten fc_ir",
       "scoreboard players operation #order fc_ir += @s fc_ir"]}
     base.options=lambda _:flags("native","fc_ir")
-    p,c,l=base.start("native");results={}
+    p=c=l=None;results={};window=None;old=None
     try:
+        if agent_spec:
+            root,agent,helper=agent_spec;old=activate_agent(root,agent,helper);window=Window(root,dest)
+        p,c,l=base.start("native")
         pilot.verify_stack(c,stack,dest);fixture.establish(c)
         c.command("scoreboard players set #ten fc_ir 10")
         for i in range(1,4):c.command(f"scoreboard players set @e[tag=fc061_{i},limit=1] fc_ir {2**(i-1)}")
-        def query(label,tail,order=False):
+        # Use nonzero-size stationary armor stands for positive spatial cases.
+        c.command("kill @e[tag=fc078c0b_box]")
+        for i,x in enumerate((1,4,7),1):
+            c.command(f'summon minecraft:armor_stand {x} 66 1 {{NoGravity:1b,Tags:["fc078c0b_box","fc078c0b_box_{i}"]}}')
+            sel=f"@e[type=minecraft:armor_stand,tag=fc078c0b_box_{i},limit=1]"
+            deadline=time.monotonic()+15
+            while True:
+                c.command("scoreboard players set #ready fc_ir 0")
+                c.command(f"execute as {sel} run scoreboard players set #ready fc_ir 1")
+                if fixture.score(c,"#ready")==1:break
+                if time.monotonic()>deadline:raise AssertionError("armor stand not visible")
+                time.sleep(.1)
+            c.command(f"scoreboard players set {sel} fc_ir {2**(i-1)}")
+        if window:window.start(find_server_thread(p.pid)[0])
+        def query(label,tail,order=False,spatial=False):
             for k in ("#count","#mask","#order"):c.command("scoreboard players set "+k+" fc_ir 0")
-            cmd="execute positioned 0 64 1 as @e[type=minecraft:marker,tag=fc061_marker"+tail+"] run function fc_ir:ir078c0b_collect"
+            prefix=("execute positioned 0 65 0 as @e[type=minecraft:armor_stand,tag=fc078c0b_box" if spatial else "execute positioned 0 64 1 as @e[type=minecraft:marker,tag=fc061_marker")
+            cmd=prefix+tail+"] run function fc_ir:ir078c0b_collect"
             c.command(cmd)
             results[label]={"count":fixture.score(c,"#count"),"mask":fixture.score(c,"#mask")}
             if order:results[label]["order"]=fixture.score(c,"#order")
-        query("all",",sort=nearest",True);query("box",",dx=2,dy=1,dz=1,sort=nearest",True)
-        query("box_shifted",",x=3,y=64,z=1,dx=2,dy=1,dz=1,sort=nearest",True)
+        query("all",",sort=nearest",True)
+        query("box",",dx=2,dy=3,dz=2,sort=nearest",True,spatial=True)
+        query("box_shifted",",x=3,y=65,z=0,dx=2,dy=3,dz=2,sort=nearest",True,spatial=True)
+        query("box_all",",dx=8,dy=3,dz=2,sort=nearest",True,spatial=True)
+        query("box_empty",",x=10,y=65,z=0,dx=2,dy=3,dz=2,sort=nearest",True,spatial=True)
         query("distance",",distance=..3,sort=nearest",True)
         query("nearest",",sort=nearest,limit=1",True);query("furthest",",sort=furthest,limit=2",True)
         query("negative",",tag=!fc061_2,sort=nearest",True);query("score",",scores={fc_ir=2..},sort=nearest",True)
-        query("score_box",",dx=5,dy=1,dz=1,scores={fc_ir=2..},sort=nearest",True)
+        query("score_box",",dx=5,dy=3,dz=2,scores={fc_ir=2..},sort=nearest",True,spatial=True)
         query("empty",",tag=fc078c0b_missing")
         c.command("tag @e[tag=fc061_2,limit=1] add fc078c0b_new");query("tag_add",",tag=fc078c0b_new")
         c.command("tag @e[tag=fc061_2,limit=1] remove fc078c0b_new");query("tag_remove",",tag=fc078c0b_new")
         c.command("kill @e[tag=fc061_3,limit=1]");query("after_kill",",sort=nearest",True)
-        assert results["all"]=={"count":3,"mask":7,"order":124},results
+        expected={"all":(3,7,124),"box":(1,1,1),"box_shifted":(1,2,2),"box_all":(3,7,124),"box_empty":(0,0,0),"score_box":(1,2,2)}
+        for name,(count,mask,order) in expected.items():
+            assert results[name]=={"count":count,"mask":mask,"order":order},(arm,name,results[name])
+        if window:
+            capture=window.finish();write(dest/"preflight-counters.json",capture)
+            rows=capture["rows"]
+            box=[r for r in rows if "tag=fc078c0b_box," in r["selector"] and r["spatial"]]
+            assert box and sum(r["predicates"] for r in box)>0,(arm,rows)
+            indexed=[r for r in box if r["route"]=="indexed-collection"]
+            assert bool(indexed)==on,(arm,box)
+            if on:assert sum(r["visited"] for r in indexed)>0,box
         return results
     finally:
-        write(dest/"oracle.json",results);stop(p,c,l);clean()
+        write(dest/"oracle.json",results)
+        try:
+            if window:window.close()
+            if p is not None:stop(p,c,l);pilot.verify_loaded(dest,stack)
+        finally:
+            if agent_spec:retain_agent_diagnostics(agent_spec[0],dest)
+            if old is not None:restore_agent(old)
+            clean()
 def oracle():
     pilot.acquire();dest=OUT/"oracle";rows={}
     for a in "NOS":rows[a]=oracle_arm(a,dest/a)
     diff={a:[k for k in rows["N"] if rows[a][k]!=rows["N"][k]] for a in "OS"}
-    write(dest/"parity.json",{"rows":rows,"differences":diff})
-    print("IR078C0B_ORACLE",json.dumps({"differences":diff,"rows":rows}),flush=True)
+    result={"rows":rows,"differences":diff,"instrumented":{},"instrumented_differences":{},"preflight_pass":False}
+    write(dest/"parity.json",result)
     assert not any(diff.values()),diff
+    with tempfile.TemporaryDirectory(prefix="ir078c0b-preflight-") as tmp:
+        root=Path(tmp);agent,helper=build_agent(root)
+        for a in "NOS":
+            observed=oracle_arm(a,dest/("instrumented-"+a),(root/("runtime-"+a),agent,helper))
+            result["instrumented"][a]=observed
+            result["instrumented_differences"][a]=[k for k in rows[a] if observed.get(k)!=rows[a][k]]
+            write(dest/"parity.json",result)
+            assert not result["instrumented_differences"][a],result
+    result["preflight_pass"]=True;write(dest/"parity.json",result)
+    print("IR078C0B_ORACLE",json.dumps(result),flush=True)
 def summary(root):
     reports=[json.loads(p.read_text()) for p in Path(root).rglob("census.json")]
     oracles=[json.loads(p.read_text()) for p in Path(root).rglob("parity.json")]
@@ -192,7 +255,7 @@ def summary(root):
     write(OUT/"summary.json",result)
     for b in result["blocks"]:
         print("IR078C0B_SUMMARY",json.dumps({"block":b["block"],"arms":{a:{**v,"shapes":v.get("shapes",[])[:10]} for a,v in b["arms"].items()}}),flush=True)
-    assert len(reports)==2 and len(oracles)==1 and not any(oracles[0]["differences"].values()) and all(r["status"]=="complete" for rep in reports for r in rep["rows"])
+    assert len(reports)==2 and len(oracles)==1 and oracles[0]["preflight_pass"] and not any(oracles[0]["differences"].values()) and not any(oracles[0]["instrumented_differences"].values()) and all(r["status"]=="complete" for rep in reports for r in rep["rows"])
 if __name__=="__main__":
     for k in list(os.environ):
         if k.startswith("FC_"):del os.environ[k]
