@@ -1,9 +1,6 @@
 name: IR-078C0B4 native delegation performance qualification
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir078c0b4-delegation.yml']
 permissions:
   contents: read
 jobs:
