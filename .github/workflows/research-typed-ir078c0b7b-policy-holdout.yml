@@ -1,9 +1,6 @@
 name: IR-078C0B7B policy evaluation and independent holdout
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir078c0b7b-policy-holdout.yml']
 permissions:
   contents: read
 jobs:
