@@ -1,5 +1,5 @@
 {
-  "source_plan": "32eeeda1f9ce596b8df811f846fa651ba8801e5a",
+  "source_plan": "696ae7c9136e89b4d23bc59591f53862a5559b98",
   "repository": "Recrafted-MC/mcfunction-compiler",
   "artifacts": [
     {
@@ -4809,6 +4809,102 @@
       "sha256": "2bb2b377631170a77f3e8cdfc740a13f272301c5c9aec73d3cbb621232eeec1e",
       "path": "evidence/compiler/16334679817-ir078c0b4a-cpu-0.zip",
       "bytes": 246603
+    },
+    {
+      "run": 48423115075,
+      "id": 16344227647,
+      "name": "ir078c0b6-1",
+      "size": 224700,
+      "digest": "sha256:663c98448f33db84513ee9bd2600f41b98a7ec822dd1ccf2995b54ae52016270",
+      "expired": false,
+      "status": "archived",
+      "sha256": "663c98448f33db84513ee9bd2600f41b98a7ec822dd1ccf2995b54ae52016270",
+      "path": "evidence/compiler/16344227647-ir078c0b6-1.zip",
+      "bytes": 224700
+    },
+    {
+      "run": 48423115075,
+      "id": 16344181002,
+      "name": "ir078c0b7a-census-1",
+      "size": 190472,
+      "digest": "sha256:b48da353c77112819cf79e8276a68f3361987341243f0e49657ecd90b94ebdea",
+      "expired": false,
+      "status": "archived",
+      "sha256": "b48da353c77112819cf79e8276a68f3361987341243f0e49657ecd90b94ebdea",
+      "path": "evidence/compiler/16344181002-ir078c0b7a-census-1.zip",
+      "bytes": 190472
+    },
+    {
+      "run": 48423115075,
+      "id": 16344092995,
+      "name": "ir078c0b6-0",
+      "size": 224746,
+      "digest": "sha256:c435dd12912e40ce9effdc51848ed7d0cce041631310b4cb6e186c001abcd9b4",
+      "expired": false,
+      "status": "archived",
+      "sha256": "c435dd12912e40ce9effdc51848ed7d0cce041631310b4cb6e186c001abcd9b4",
+      "path": "evidence/compiler/16344092995-ir078c0b6-0.zip",
+      "bytes": 224746
+    },
+    {
+      "run": 48423115075,
+      "id": 16344086205,
+      "name": "ir078c0b7a-census-0",
+      "size": 190448,
+      "digest": "sha256:771dccc8b2001250cffa734705ef902e4e2e6a6893d0d73f60c034cd27aca491",
+      "expired": false,
+      "status": "archived",
+      "sha256": "771dccc8b2001250cffa734705ef902e4e2e6a6893d0d73f60c034cd27aca491",
+      "path": "evidence/compiler/16344086205-ir078c0b7a-census-0.zip",
+      "bytes": 190448
+    },
+    {
+      "run": 48423115075,
+      "id": 16344056245,
+      "name": "ir078c0b7a-timing-1",
+      "size": 100785,
+      "digest": "sha256:c6c911e259d5a123294a0bf69642002cf17d258ecb846f4153861d484daaba97",
+      "expired": false,
+      "status": "archived",
+      "sha256": "c6c911e259d5a123294a0bf69642002cf17d258ecb846f4153861d484daaba97",
+      "path": "evidence/compiler/16344056245-ir078c0b7a-timing-1.zip",
+      "bytes": 100785
+    },
+    {
+      "run": 48423115075,
+      "id": 16343768552,
+      "name": "ir078c0b6-summary",
+      "size": 3215,
+      "digest": "sha256:5c42c6e9bbab7a45ca48df162f84096c2647cd630a90dcc6baf92308f0a68598",
+      "expired": false,
+      "status": "archived",
+      "sha256": "5c42c6e9bbab7a45ca48df162f84096c2647cd630a90dcc6baf92308f0a68598",
+      "path": "evidence/compiler/16343768552-ir078c0b6-summary.zip",
+      "bytes": 3215
+    },
+    {
+      "run": 48423115075,
+      "id": 16343364142,
+      "name": "ir078c0b7a-summary",
+      "size": 5284,
+      "digest": "sha256:3199373274420e0012b6359396d126d9870eca69f031d5fac8dc7b9dd4484e54",
+      "expired": false,
+      "status": "archived",
+      "sha256": "3199373274420e0012b6359396d126d9870eca69f031d5fac8dc7b9dd4484e54",
+      "path": "evidence/compiler/16343364142-ir078c0b7a-summary.zip",
+      "bytes": 5284
+    },
+    {
+      "run": 48423115075,
+      "id": 16342063630,
+      "name": "ir078c0b7a-timing-0",
+      "size": 100614,
+      "digest": "sha256:dc0ec1377070c0e23988d7c99bbaafa344c9e6d2530a6f3c67031a2d2b051f31",
+      "expired": false,
+      "status": "archived",
+      "sha256": "dc0ec1377070c0e23988d7c99bbaafa344c9e6d2530a6f3c67031a2d2b051f31",
+      "path": "evidence/compiler/16342063630-ir078c0b7a-timing-0.zip",
+      "bytes": 100614
     }
   ]
 }
