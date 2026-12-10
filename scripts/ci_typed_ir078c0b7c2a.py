@@ -18,7 +18,7 @@ OUT=pilot.ROOT/"build/reports/COMPILER-IR-078C0B7C2A"
 SRC=pilot.ROOT/"tests/runtime/selector-traversal-agent"
 KEYS=("class_collections","class_offered","native_visits","type_tests","type_passed",
       "aabb_tests","aabb_passed","consumer_calls","abort_tests","aborts",
-      "class_cache_builds","class_cache_visits")
+      "class_cache_builds","class_cache_visits","native_early_stop_queries")
 COUNTS=("queries","predicates","matched","returned","offered","visited",*prior.EXTRA,*KEYS)
 ORDERS=("early","late","mixed")
 CASES={
@@ -46,6 +46,7 @@ def validate_row(r):
     assert r["aabb_passed"]<=r["aabb_tests"],r
     assert r["consumer_calls"]==r["aabb_passed"]==r["abort_tests"],r
     assert r["aborts"]<=r["native_sections"] and r["aborts"]<=r["abort_tests"],r
+    assert r["native_early_stop_queries"]<=min(r["queries"],r["aborts"]),r
     # Other consumer filters may suppress the selector predicate. Do not
     # equate nonspatial/indexed invocations with typed spatial work.
     if r["spatial"] and r["route"]=="unindexed":
@@ -79,7 +80,7 @@ def oracle_expect(order,case,v):
         assert v["aborts"]==n,v
     else:
         assert v["native_visits"]==v["class_offered"],v
-        assert v["aborts"]==0,v
+        assert v["aborts"]==v["native_early_stop_queries"]==0,v
         assert v["type_passed"]==65*n,v
     wanted=CASES[case][1]*n
     # All 65 markers fall within wide radius; only target in tiny radius.
@@ -150,6 +151,9 @@ def controlled(stack,dest,root,agent,helper):
             v=selected(data["rows"],q["selector"])
             report["oracles"].append({**q,**v});write(dest/"traversal.json",report)
             oracle_expect(q["order"],q["case"],v)
+        # At least one actual skipped suffix in the oracle, not just a
+        # continuation abort at the final candidate. Do not assume order.
+        assert any(q["native_early_stop_queries"]>0 for q in report["oracles"]),report["oracles"]
         report["status"]="complete"
     except Exception as exc:report["error"]=repr(exc);raise
     finally:

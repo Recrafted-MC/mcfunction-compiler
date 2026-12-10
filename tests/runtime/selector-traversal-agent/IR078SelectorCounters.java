@@ -22,13 +22,14 @@ public final class IR078SelectorCounters {
     private static long parserErrors,scopeErrors;
     private record Key(String selector,boolean spatial,String route){}
     private static final class Totals {
-        long queries,predicates,matched,returned,collections,offered,visited,earlyStop,nativeCalls,maxOffered,maxPredicates,sections,sectionPopulation,storageWalks,classCollections,classOffered,nativeVisits,typeTests,typePassed,boxTests,boxPassed,consumerCalls,abortTests,aborts,cacheBuilds,cacheVisits;
+        long queries,predicates,matched,returned,collections,offered,visited,earlyStop,nativeCalls,maxOffered,maxPredicates,sections,sectionPopulation,storageWalks,classCollections,classOffered,nativeVisits,typeTests,typePassed,boxTests,boxPassed,consumerCalls,abortTests,aborts,cacheBuilds,cacheVisits,nativeEarlyStop;
         void add(Query q,int added){
             queries++;predicates+=q.predicates;matched+=q.matched;returned+=added;
             collections+=q.collections;offered+=q.offered;visited+=q.visited;nativeCalls+=q.nativeCalls;
             sections+=q.sections;sectionPopulation+=q.sectionPopulation;storageWalks+=q.storageWalks;
             classCollections+=q.classCollections;classOffered+=q.classOffered;nativeVisits+=q.nativeVisits;typeTests+=q.typeTests;typePassed+=q.typePassed;boxTests+=q.boxTests;boxPassed+=q.boxPassed;consumerCalls+=q.consumerCalls;abortTests+=q.abortTests;aborts+=q.aborts;cacheBuilds+=q.cacheBuilds;cacheVisits+=q.cacheVisits;
             if(q.visited<q.offered)earlyStop++;
+            if(q.nativeVisits<q.classOffered&&q.aborts>0)nativeEarlyStop++;
             maxOffered=Math.max(maxOffered,q.offered);maxPredicates=Math.max(maxPredicates,q.predicates);
         }
     }
@@ -142,14 +143,14 @@ public final class IR078SelectorCounters {
                 synchronized(TOTALS){enabled=false;}
                 for(int i=0;i<200&&active!=0;i++)Thread.sleep(25);
                 synchronized(TOTALS){
-                    StringBuilder b=new StringBuilder("selector_b64\tspatial\troute\tqueries\tpredicates\tmatched\treturned\tcollections\toffered\tvisited\tearly_stop_queries\tnative_lookup_calls\tmax_offered\tmax_predicates\tnative_sections\tsection_population_sum\tstorage_walks\tclass_collections\tclass_offered\tnative_visits\ttype_tests\ttype_passed\taabb_tests\taabb_passed\tconsumer_calls\tabort_tests\taborts\tclass_cache_builds\tclass_cache_visits\n");
+                    StringBuilder b=new StringBuilder("selector_b64\tspatial\troute\tqueries\tpredicates\tmatched\treturned\tcollections\toffered\tvisited\tearly_stop_queries\tnative_lookup_calls\tmax_offered\tmax_predicates\tnative_sections\tsection_population_sum\tstorage_walks\tclass_collections\tclass_offered\tnative_visits\ttype_tests\ttype_passed\taabb_tests\taabb_passed\tconsumer_calls\tabort_tests\taborts\tclass_cache_builds\tclass_cache_visits\tnative_early_stop_queries\n");
                     for(var entry:TOTALS.entrySet()){
                         Key k=entry.getKey();Totals t=entry.getValue();
                         b.append(Base64.getEncoder().encodeToString(k.selector.getBytes(StandardCharsets.UTF_8))).append('\t')
                          .append(k.spatial).append('\t').append(k.route).append('\t').append(t.queries).append('\t')
                          .append(t.predicates).append('\t').append(t.matched).append('\t').append(t.returned).append('\t')
                          .append(t.collections).append('\t').append(t.offered).append('\t').append(t.visited).append('\t')
-                         .append(t.earlyStop).append('\t').append(t.nativeCalls).append('\t').append(t.maxOffered).append('\t').append(t.maxPredicates).append('\t').append(t.sections).append('\t').append(t.sectionPopulation).append('\t').append(t.storageWalks).append('\t').append(t.classCollections).append('\t').append(t.classOffered).append('\t').append(t.nativeVisits).append('\t').append(t.typeTests).append('\t').append(t.typePassed).append('\t').append(t.boxTests).append('\t').append(t.boxPassed).append('\t').append(t.consumerCalls).append('\t').append(t.abortTests).append('\t').append(t.aborts).append('\t').append(t.cacheBuilds).append('\t').append(t.cacheVisits).append('\n');
+                         .append(t.earlyStop).append('\t').append(t.nativeCalls).append('\t').append(t.maxOffered).append('\t').append(t.maxPredicates).append('\t').append(t.sections).append('\t').append(t.sectionPopulation).append('\t').append(t.storageWalks).append('\t').append(t.classCollections).append('\t').append(t.classOffered).append('\t').append(t.nativeVisits).append('\t').append(t.typeTests).append('\t').append(t.typePassed).append('\t').append(t.boxTests).append('\t').append(t.boxPassed).append('\t').append(t.consumerCalls).append('\t').append(t.abortTests).append('\t').append(t.aborts).append('\t').append(t.cacheBuilds).append('\t').append(t.cacheVisits).append('\t').append(t.nativeEarlyStop).append('\n');
                     }
                     Files.writeString(root.resolve("queries.tsv"),b.toString());
                     StringBuilder life=new StringBuilder("phase\tmethod\tentries\n");
