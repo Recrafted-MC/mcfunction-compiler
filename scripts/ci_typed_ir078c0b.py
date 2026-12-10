@@ -26,8 +26,8 @@ ARMS={"N":("lithium",False),"O":("lb113",False),"S":("lb113",True)}
 ORDERS=("NOS","SON")
 NUMERIC=("queries","predicates","matched","returned","collections","offered","visited","early_stop_queries","native_lookup_calls","max_offered","max_predicates")
 def write(p,x):pilot.write(p,x)
-def build_agent(root):
-    src=ROOT/"tests/runtime/selector-agent"
+def build_agent(root,src=None):
+    src=ROOT/"tests/runtime/selector-agent" if src is None else Path(src)
     helper=root/"helper";helper.mkdir();agent=root/"agent";agent.mkdir()
     subprocess.run(["javac","-d",str(helper),str(src/"IR078SelectorCounters.java")],check=True)
     asm=ROOT/"build/selector-agent-deps/selector-asm-relocated.jar";assert asm.is_file(),asm
