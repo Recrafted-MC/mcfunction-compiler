@@ -1,0 +1,34 @@
+name: IR-078C0B7C2B1 standalone index cost screen
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir078c0b7c2b1-cost.yml']
+permissions:
+  contents: read
+jobs:
+  screen:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        density: [256, 1024, 4096]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: mvn -B -f research/index-cost/pom.xml package
+      - run: |
+          mkdir -p results
+          java -jar research/index-cost/target/index-cost-1.jar '.*lookup' -p density=${{ matrix.density }} -prof gc -rf json -rff results/lookup.json
+          java -jar research/index-cost/target/index-cost-1.jar '.*Pair' -p density=${{ matrix.density }} -p shape=tiny -prof gc -rf json -rff results/mutation.json
+          java -cp research/index-cost/target/index-cost-1.jar research.IndexCost > results/heap.txt
+          java -version 2> results/java.txt
+          lscpu > results/cpu.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078c0b7c2b1-cost-${{ matrix.density }}
+          path: results/
