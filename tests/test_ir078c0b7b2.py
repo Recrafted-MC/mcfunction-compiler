@@ -24,10 +24,17 @@ class HeldoutTest(unittest.TestCase):
                     if "fc7_target" not in t or extra is not None and "fc7_second" not in t:continue
                     x,y,z=p[0]-.5,p[1]-65,p[2]-.5
                     if shape in m.BOXES:
-                        dx,dy,dz=m.BOXES[shape];inside=0<=x<=dx+1 and 0<=y<=dy+1 and 0<=z<=dz+1
+                        inside=m.inside_marker_box(p[:3],m.BOXES[shape])
                     else:inside=x*x+y*y+z*z<=radius*radius
                     if inside:selected.append(p)
                 self.assertEqual(m.expected(layout,shape),len(selected) if limit is None else min(limit,len(selected)))
+    def test_marker_aabb_strict_faces(self):
+        from ci_typed_ir078c0b7b2a import boundary_points
+        for shape,extents in m.BOXES.items():
+            for name,point,expected in boundary_points(extents):
+                self.assertEqual(m.inside_marker_box(point,extents),expected,(shape,name,point))
+        self.assertTrue(m.inside_marker_box((.7,65.5,.75),(3,2,2)))
+        self.assertFalse(m.inside_marker_box((.7,65,.5),(3,2,2)))
     def test_policy_bound_and_guards(self):
         self.assertEqual(m.index_bound("m6_large_other"),43)
         self.assertEqual(route("cap8",m.index_bound("m6_large_other"),12,False),"native")

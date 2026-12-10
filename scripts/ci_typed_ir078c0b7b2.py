@@ -10,7 +10,7 @@ import ci_typed_ir061_compositional as fixture
 from ci_typed_ir077_measurement import flags
 from ci_server_event_cpu import find_server_thread,read_thread_schedstat,cgroup_throttle_count,event_cpu_delta
 from ci_typed_ir013 import stop
-OUT=pilot.ROOT/"build/reports/COMPILER-IR-078C0B7B2"
+OUT=pilot.ROOT/"build/reports/COMPILER-IR-078C0B7B2A"
 # Held-out fixtures are fixed before any measurements. Unlike A/A1/A2:
 # unseen cardinalities/densities, distinct target coordinates, skewed and
 # interleaved arrangements, and optional second positive tag.
@@ -54,6 +54,11 @@ SHAPES={
  "wide_box_all":(40,"arbitrary",None),
 }
 BOXES={"tiny_box_one":(3,2,2),"wide_box_all":(79,7,15)}
+ORIGIN=(.5,65,.5)
+def inside_marker_box(point,extents,origin=ORIGIN):
+    """Strict intersection for zero-volume markers, nonnegative dx/dy/dz."""
+    assert all(d>=0 for d in extents)
+    return all(o<x<o+d+1 for x,o,d in zip(point,origin,extents))
 def shapes_for(layout):return tuple(SHAPES)
 def condition_count():return len(LAYOUTS)*len(SHAPES)
 def second_count(layout):
@@ -99,7 +104,7 @@ def expected(layout,shape):
     return local if limit is None else min(local,limit)
 def positions(layout):
     total,local,decoys,dist,creation,extra=LAYOUTS[layout]
-    targets=[(round(.7+i*.35,2),65,.5,True,True) for i in range(local)]
+    targets=[(round(.7+i*.35,2),65.5,.75,True,True) for i in range(local)]
     targets += [(97+16*(i%2),65,1+16*((i//2)%4),True,False) for i in range(total-local)]
     if dist=="compact":unrelated=[(1,65,1,False,False)]*decoys
     elif dist=="skew":unrelated=[(2+(i%3)*16,65+8*((i//9)%2),34+8*((i//3)%2),False,False) for i in range(decoys)]
@@ -209,7 +214,7 @@ def gate(c,layout,dest):
     for i in range(1,local+1):c.command(f"scoreboard players set @e[type=minecraft:marker,tag=fc7_id{i}] fc_ir {i}")
     assert readiness.tick(c)==tick
     return tick
-def preflight(c,layout,shape):
+def preflight(c,layout,shape,*,witness=None):
     wanted=expected(layout,shape);rows={}
     for route in ("native","indexed"):
         switch(c,route)
@@ -218,6 +223,8 @@ def preflight(c,layout,shape):
         setscore(c,"#wrong",0)
         c.command(f"execute positioned 0.5 65 0.5 as {sel} unless entity @s[tag=fc7_local] run scoreboard players add #wrong fc_ir 1")
         wrong=score(c,"#wrong")
+        if witness is not None:
+            witness.update(route=route,selector=sel,expected=wanted,count=n,nonlocal_count=wrong)
         assert n==wanted and wrong==0,(layout,shape,route,n,wanted,wrong)
         setscore(c,"#absent",0)
         c.command(f"execute positioned 0.5 65 0.5 unless entity {sel} run scoreboard players set #absent fc_ir 1")
@@ -281,7 +288,7 @@ def run(mode,rep,shard):
     base=fixture.base;base.OUT=dest;base.FUNCTIONS=functions(mode,shard);base.options=lambda _:flags("native","fc_ir")
     p=c=l=window=None;old=None
     report={"mode":mode,"replicate":rep,"shard":shard,"layouts":{},"status":"started","no_promotion":True}
-    with tempfile.TemporaryDirectory(prefix="ir078c0b7b2-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="ir078c0b7b2a-") as tmp:
         root=Path(tmp);runtime=root/"runtime"
         try:
             if mode=="census":
@@ -305,7 +312,7 @@ def run(mode,rep,shard):
                     # native lookup section visits or native predicate counts.
                     if shape in BOXES:
                         dx,dy,dz=BOXES[shape]
-                        inside=[p for p in pts if 0<=p[0]-.5<=dx+1 and 0<=p[1]-65<=dy+1 and 0<=p[2]-.5<=dz+1]
+                        inside=[p for p in pts if inside_marker_box(p[:3],(dx,dy,dz))]
                         box=inside
                     else:
                         inside=[p for p in pts if (p[0]-.5)**2+(p[1]-65)**2+(p[2]-.5)**2<=radius**2]
@@ -363,7 +370,7 @@ def run(mode,rep,shard):
                 census.clean()
                 for k in ("FC_IR078C0B3_FORCELOAD_FIX","FC_IR078C0B4_AGENT_WITNESS"):os.environ.pop(k,None)
                 write(dest/"crossover.json",report)
-    print("IR078C0B7B2_COMPLETE",mode,rep,shard,len(report["layouts"]),flush=True)
+    print("IR078C0B7B2A_COMPLETE",mode,rep,shard,len(report["layouts"]),flush=True)
 def holdout_gate(cases,policy):
     selected=[c for c in cases if policy_route(policy,c["n"],c["extent"],c["early"])=="indexed"]
     q=[c for c in selected if all(t["quality"] for t in c["timing"])]
@@ -408,7 +415,7 @@ def summary(root):
         result["order_differences"]={s:sum(c["order_differences"] for c in result["cases"] if c["shape"]==s) for s in SHAPES}
         result["gate_failures"]={str(rep):{k:sum(not c["timing"][rep]["gates"][k] for c in result["cases"]) for k in ("duration","host","repeatability")} for rep in (0,1)}
     write(OUT/"summary.json",result)
-    print("IR078C0B7B2_SUMMARY",json.dumps({k:v for k,v in result.items() if k!="cases"}),flush=True)
+    print("IR078C0B7B2A_SUMMARY",json.dumps({k:v for k,v in result.items() if k!="cases"}),flush=True)
     assert complete,"incomplete heldout matrix"
 if __name__=="__main__":
     for k in list(os.environ):
