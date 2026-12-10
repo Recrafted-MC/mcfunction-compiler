@@ -1,7 +1,7 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "3b01393543b9e53c13827c30cdfe0e89edda7799",
-  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join; all thirteen IR078C0 pilot originals; all fourteen IR078C0 targeted follow-up artifacts including failed mechanism and summary; three initial C0A fixture/summary artifacts; initial C0B ASM build failure summary artifact; all fourteen corrected C0A/C0B artifacts (including failed instrumentation); both C0B rate-limited preflight originals; four successful C0B census/oracle originals; both initial C0B1 ZIP reconstruction failure artifacts; both corrected C0B1 runtime discrepancy artifacts; five C0B2 spatial fallback diagnostic originals; all 15 C0B3 readiness/oracle originals; all 18 C0B4 delegation campaign originals including invalid Vein blocks; all eight successful C0B4A/B5 originals; all eight C0B6/C0B7A stability and crossover originals; all nine C0B7A1 rare-tag crossover originals; all seventeen C0B7A2 boundary and termination originals; all eighteen B1/B2 policy and failed rectangular holdout originals",
+  "checkpoint": "460e764ebfa675a6b8241c3e3830e179b44c80c9",
+  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join; all thirteen IR078C0 pilot originals; all fourteen IR078C0 targeted follow-up artifacts including failed mechanism and summary; three initial C0A fixture/summary artifacts; initial C0B ASM build failure summary artifact; all fourteen corrected C0A/C0B artifacts (including failed instrumentation); both C0B rate-limited preflight originals; four successful C0B census/oracle originals; both initial C0B1 ZIP reconstruction failure artifacts; both corrected C0B1 runtime discrepancy artifacts; five C0B2 spatial fallback diagnostic originals; all 15 C0B3 readiness/oracle originals; all 18 C0B4 delegation campaign originals including invalid Vein blocks; all eight successful C0B4A/B5 originals; all eight C0B6/C0B7A stability and crossover originals; all nine C0B7A1 rare-tag crossover originals; all seventeen C0B7A2 boundary and termination originals; all eighteen B1/B2 policy and failed rectangular holdout originals; all nineteen corrected B2A holdout and boundary originals",
   "artifacts": [
     {
       "run": 45306171166,
@@ -3617,6 +3617,158 @@
       "name": "ir078c0b7b2-timing-0-0",
       "size": 86814,
       "digest": "sha256:697d76287f835e6c74675112ed17503c8990a2148341f4a2e98193cada339ccf",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16369535199,
+      "name": "ir078c0b7b2a-timing-1-2",
+      "size": 109650,
+      "digest": "sha256:3596b8bc9257b7dc39eec311f8178c799fc44f3f47db217ac467325bcd59cb41",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16369411604,
+      "name": "ir078c0b7b2a-census-0-3",
+      "size": 193112,
+      "digest": "sha256:48ee018b988f1db6630671822ee8563b8a576ebf6b0bcb5acdf7e188827023fe",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16369361812,
+      "name": "ir078c0b7b2a-census-0-2",
+      "size": 192981,
+      "digest": "sha256:2a8d99cfd190840af6d55eb5ba228c36346132073ece76dd7cb2e586ae62ea4a",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16369307071,
+      "name": "ir078c0b7b2a-summary",
+      "size": 31176,
+      "digest": "sha256:a45ec45a5ae6eaec1f76bd5f6508019a4c3ca5f4264aba50a2f0ace417acba68",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16369287034,
+      "name": "ir078c0b7b2a-census-1-2",
+      "size": 192926,
+      "digest": "sha256:5e4033da051ca365c0390b31d2e5bfe26e0498336e4ef883093d1e440e48d38d",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16369266942,
+      "name": "ir078c0b7b2a-census-0-1",
+      "size": 193306,
+      "digest": "sha256:6771ce5542962b6b770cea01a25f6ba5ff3474709ae07d0f09feede882b386fa",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16369112057,
+      "name": "ir078c0b7b2a-timing-0-0",
+      "size": 108644,
+      "digest": "sha256:18f752d43840fc1af68f6a8ed77187e09980e44085f4c477d4515cb44cd63e4f",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16369022542,
+      "name": "ir078c0b7b2a-census-1-3",
+      "size": 193091,
+      "digest": "sha256:ce4ee648a56126dd7359378ded4e901a965f2796a3d7e1ac242e42f147abe153",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16368873151,
+      "name": "ir078c0b7b2a-census-1-0",
+      "size": 192972,
+      "digest": "sha256:0d1794252b3abe9f7e1773b5f0e3a2b654c676ef18aad5108eb2c47152c450e7",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16368872838,
+      "name": "ir078c0b7b2a-timing-1-3",
+      "size": 109968,
+      "digest": "sha256:f4f1c57680033e370b6de684289436f8651f145165a64e7ee41b90b12568a012",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16368856329,
+      "name": "ir078c0b7b2a-boundary-lb113",
+      "size": 87921,
+      "digest": "sha256:70b563d829baacaf11b230634dbe4bd3ca1a410780a4832ae23d024eb636de7f",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16368791880,
+      "name": "ir078c0b7b2a-census-0-0",
+      "size": 192878,
+      "digest": "sha256:a70ea0d280712ed2ee60c4fb1d451476cdd56c67d2498e4ec43cf913d7af7d7d",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16368651858,
+      "name": "ir078c0b7b2a-timing-1-1",
+      "size": 109019,
+      "digest": "sha256:346e1d097d7a5301181dd3ef4098eaf5d51d07ef7a5ab4f6d137a8c44b09de2d",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16368577071,
+      "name": "ir078c0b7b2a-timing-0-2",
+      "size": 109130,
+      "digest": "sha256:39f5e8a5f90bcd011b8781429e00551ff63c02364a85acc439f6ea753736496e",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16368313309,
+      "name": "ir078c0b7b2a-census-1-1",
+      "size": 193299,
+      "digest": "sha256:bafa95cbdc947a33c3b0b20e0f29c4323da1a08af1bff7132fe79f7689a9ed12",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16367628429,
+      "name": "ir078c0b7b2a-timing-0-1",
+      "size": 109364,
+      "digest": "sha256:527bd501c5ab81a793495970cffe010b86d61a8dc5467d43146a6defc1277bd8",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16367453490,
+      "name": "ir078c0b7b2a-boundary-lithium",
+      "size": 85608,
+      "digest": "sha256:cdc6c6048f21c52c77bebf458ba22c588e6e7567ae5580b81447c94bcbfffce7",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16367378935,
+      "name": "ir078c0b7b2a-timing-0-3",
+      "size": 109126,
+      "digest": "sha256:13ef1f7ad828379d09817e440d57bc068734589e4eddaeb7c95551d0e123086c",
+      "expired": false
+    },
+    {
+      "run": 48477058625,
+      "id": 16367294105,
+      "name": "ir078c0b7b2a-timing-1-0",
+      "size": 109248,
+      "digest": "sha256:1fed49ccee36c584535556227f9a1fb7ff722d7dd003fc7a503776d6a958e19b",
       "expired": false
     }
   ]
