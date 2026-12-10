@@ -94,7 +94,11 @@ def lifecycle(c,stack,window,dest):
         setphase(window,name)
         responses=[c.command(cmd) for cmd in commands]
         for query,wanted in checks:wait_count(c,query,wanted)
-        result["phases"].append({"name":name,"commands":commands,"responses":responses,"checks":checks})
+        if stack=="lb113":
+            switch(c,stack,"indexed")
+            for query,wanted in checks:assert holdout.read_count(c,query)==wanted,(name,query,wanted)
+            switch(c,stack,"native")
+        result["phases"].append({"name":name,"commands":commands,"responses":responses,"checks":checks,"indexed_checks":stack=="lb113"})
         write(dest/"lifecycle-witness.json",result)
     stage("create",[f'summon minecraft:marker 1.0 65.5 1.0 {{Tags:["fc7_life","fc7_base"]}}' for _ in range(n)],[(sel,n),(near,n)])
     stage("tag_add",["tag "+sel+" add fc7_mut"],[(mut,n)])
@@ -115,13 +119,14 @@ def lifecycle(c,stack,window,dest):
         assert time.monotonic()<deadline,"remote chunk load timeout";time.sleep(.1)
     c.command('summon minecraft:marker 1025.0 65.5 1025.0 {Tags:["fc7_chunk"]}')
     chunk="@e[type=minecraft:marker,tag=fc7_chunk]"
-    wait_count(c,chunk,1);uuid=c.command("data get entity @e[tag=fc7_chunk,limit=1] UUID")
+    spatial_chunk="@e[type=minecraft:marker,tag=fc7_chunk,x=1025,y=65.5,z=1025,distance=..2]"
+    wait_count(c,chunk,1);wait_count(c,spatial_chunk,1);uuid=c.command("data get entity @e[tag=fc7_chunk,limit=1] UUID")
     setphase(window,"chunk_unforce");c.command("forceload remove 1024 1024")
     deadline=time.monotonic()+35;observations=[]
     while True:
-        row={"tick":readiness.tick(c),"loaded":loaded(),"native":holdout.read_count(c,chunk)}
+        row={"tick":readiness.tick(c),"loaded":loaded(),"native":holdout.read_count(c,chunk),"native_spatial":holdout.read_count(c,spatial_chunk)}
         if stack=="lb113":
-            switch(c,stack,"indexed");row["indexed"]=holdout.read_count(c,chunk);switch(c,stack,"native")
+            switch(c,stack,"indexed");row["indexed"]=holdout.read_count(c,chunk);row["indexed_spatial"]=holdout.read_count(c,spatial_chunk);switch(c,stack,"native")
         observations.append(row)
         if not row["loaded"] and not row["native"] or time.monotonic()>=deadline:break
         time.sleep(.25)
@@ -131,12 +136,12 @@ def lifecycle(c,stack,window,dest):
     deadline=time.monotonic()+60
     while not loaded():
         assert time.monotonic()<deadline,"remote chunk reload timeout";time.sleep(.1)
-    wait_count(c,chunk,1)
+    wait_count(c,chunk,1);wait_count(c,spatial_chunk,1)
     after=c.command("data get entity @e[tag=fc7_chunk,limit=1] UUID")
     assert uuid==after,(uuid,after)
     result["reload"]={"uuid_before":uuid,"uuid_after":after,"same_uuid":True}
     if stack=="lb113":
-        switch(c,stack,"indexed");assert holdout.read_count(c,chunk)==1;switch(c,stack,"native")
+        switch(c,stack,"indexed");assert holdout.read_count(c,chunk)==1 and holdout.read_count(c,spatial_chunk)==1;switch(c,stack,"native")
     c.command("kill "+chunk);wait_count(c,chunk,0);c.command("forceload remove 1024 1024")
     write(dest/"lifecycle-witness.json",result)
     return result
@@ -203,6 +208,7 @@ def controlled(stack,dest,root,agent,helper):
         report["classes"]=audit(dest,data["rows"],stack)
         report["query_rows"]=verify_query_rows(data["rows"],requests)
         report["events"]=read_events(dest);report["health"]=data["health"]
+        for phase in report["lifecycle"]["phases"]:report["events"].setdefault(phase["name"],{})
         e=report["events"]
         # Entry counts are not successful writes; assert nonzero expected
         # witnesses, not exact global counts contaminated by other entities.
