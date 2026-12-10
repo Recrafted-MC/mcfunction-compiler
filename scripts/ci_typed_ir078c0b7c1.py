@@ -232,6 +232,8 @@ def publisher(arm,dest,root,agent,helper):
     # Same original Blastback reference restoration and capture as C0B.
     report={"kind":"blastback","arm":arm,"stack":census.ARMS[arm][0],"status":"started"}
     try:
+        pack=census.coverage.source("blastback")
+        report["publisher_sha256"]=pack.sha256
         r=census.run_arm(arm,dest,root,agent,helper)
         report["classes"]=audit(dest,r["rows"],report["stack"])
         assert r["health"]["parser_errors"]=="0" and r["health"]["unmapped_queries"]==0,r["health"]
@@ -258,8 +260,16 @@ def summary(root):
     write(OUT/"summary.json",result)
     print("IR078C0B7C1_SUMMARY",json.dumps({"complete":complete,"reports":[{k:v for k,v in r.items() if k not in ("rows","lifecycle","query_rows","classes")} for r in rows]}),flush=True)
     assert complete
+def publisher_summary(root):
+    rows=[json.loads(p.read_text()) for p in Path(root).rglob("architecture.json")]
+    complete=len(rows)==2 and all(r["status"]=="complete" and r["kind"]=="blastback" for r in rows) and {r["arm"] for r in rows}=={"N","S"}
+    result={"complete":complete,"diagnostic_only":True,"reports":rows,"controlled_source_run":48479183187}
+    write(OUT/"publisher-summary.json",result)
+    print("IR078C0B7C1A_SUMMARY",json.dumps({"complete":complete,"reports":[{k:v for k,v in r.items() if k not in ("rows","classes")} for r in rows]}),flush=True)
+    assert complete
 if __name__=="__main__":
     for k in list(os.environ):
         if k.startswith("FC_"):del os.environ[k]
     if sys.argv[1]=="summary":summary(sys.argv[2])
+    elif sys.argv[1]=="publisher-summary":publisher_summary(sys.argv[2])
     else:pilot.acquire();run(sys.argv[1],sys.argv[2])

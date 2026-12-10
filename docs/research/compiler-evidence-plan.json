@@ -1,7 +1,7 @@
 {
   "repository": "Recrafted-MC/mcfunction-compiler",
-  "checkpoint": "460e764ebfa675a6b8241c3e3830e179b44c80c9",
-  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join; all thirteen IR078C0 pilot originals; all fourteen IR078C0 targeted follow-up artifacts including failed mechanism and summary; three initial C0A fixture/summary artifacts; initial C0B ASM build failure summary artifact; all fourteen corrected C0A/C0B artifacts (including failed instrumentation); both C0B rate-limited preflight originals; four successful C0B census/oracle originals; both initial C0B1 ZIP reconstruction failure artifacts; both corrected C0B1 runtime discrepancy artifacts; five C0B2 spatial fallback diagnostic originals; all 15 C0B3 readiness/oracle originals; all 18 C0B4 delegation campaign originals including invalid Vein blocks; all eight successful C0B4A/B5 originals; all eight C0B6/C0B7A stability and crossover originals; all nine C0B7A1 rare-tag crossover originals; all seventeen C0B7A2 boundary and termination originals; all eighteen B1/B2 policy and failed rectangular holdout originals; all nineteen corrected B2A holdout and boundary originals",
+  "checkpoint": "c2c82207fb21bb9569ebd251ba7b1de6895e84c2",
+  "scope": "IR037–047 selected native and CPU studies, failed attempts, original IR042 census and first integration matrix; earlier historical artifacts not exhaustively archived; qualified integration rerun 45919681014; complete final consolidation matrix 45930919331, including four unqualified CPU experiments; bounded controlled placement retry 45934828312; authorized additional mixed-only hosted attempt 45942387217; IR048 native census all three attempts; all IR077 CPU/allocation and summary artifacts (performance not qualified); IR078A initial all nine artifacts including CPU loss failures and anomalous allocation weights; all six corrected IR078A artifacts including unresolved CPU and allocation diagnostics; complete IR078B factorial, all ten original artifacts including summary; IR078C1 native witnesses and effective bytecode retained despite failed census join; all thirteen IR078C0 pilot originals; all fourteen IR078C0 targeted follow-up artifacts including failed mechanism and summary; three initial C0A fixture/summary artifacts; initial C0B ASM build failure summary artifact; all fourteen corrected C0A/C0B artifacts (including failed instrumentation); both C0B rate-limited preflight originals; four successful C0B census/oracle originals; both initial C0B1 ZIP reconstruction failure artifacts; both corrected C0B1 runtime discrepancy artifacts; five C0B2 spatial fallback diagnostic originals; all 15 C0B3 readiness/oracle originals; all 18 C0B4 delegation campaign originals including invalid Vein blocks; all eight successful C0B4A/B5 originals; all eight C0B6/C0B7A stability and crossover originals; all nine C0B7A1 rare-tag crossover originals; all seventeen C0B7A2 boundary and termination originals; all eighteen B1/B2 policy and failed rectangular holdout originals; all nineteen corrected B2A holdout and boundary originals; all five C1 initial architecture artifacts, including two successful controlled and two invalid publisher launches",
   "artifacts": [
     {
       "run": 45306171166,
@@ -3769,6 +3769,46 @@
       "name": "ir078c0b7b2a-timing-1-0",
       "size": 109248,
       "digest": "sha256:1fed49ccee36c584535556227f9a1fb7ff722d7dd003fc7a503776d6a958e19b",
+      "expired": false
+    },
+    {
+      "run": 48479183187,
+      "id": 16370385483,
+      "name": "ir078c0b7c1-summary",
+      "size": 4024,
+      "digest": "sha256:fd0259939d6a79f458762c5908715858dd93886fa64801218957e0d39b2e5d4c",
+      "expired": false
+    },
+    {
+      "run": 48479183187,
+      "id": 16370285421,
+      "name": "ir078c0b7c1-blastback-S",
+      "size": 81839,
+      "digest": "sha256:ab4f5f69132d8fd45c85d009a332f83acd08e24cab98d621cc2b171007eab3be",
+      "expired": false
+    },
+    {
+      "run": 48479183187,
+      "id": 16369479559,
+      "name": "ir078c0b7c1-controlled-lithium",
+      "size": 869856,
+      "digest": "sha256:02a32a88b87c5c46d4af263dd72a2753dfbcdfaf7c37fd35818c40822c780322",
+      "expired": false
+    },
+    {
+      "run": 48479183187,
+      "id": 16369389665,
+      "name": "ir078c0b7c1-blastback-N",
+      "size": 81837,
+      "digest": "sha256:4a6743c2865866933bdf2c8b85e7ee13d71bcbd62290df89776861bafaa49aba",
+      "expired": false
+    },
+    {
+      "run": 48479183187,
+      "id": 16369334747,
+      "name": "ir078c0b7c1-controlled-lb113",
+      "size": 915822,
+      "digest": "sha256:375998108b9ccd4768e33c784ee6af5b5e5135c5f35d6b0fe95e619b3e65023f",
       "expired": false
     }
   ]

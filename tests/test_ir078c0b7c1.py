@@ -22,4 +22,16 @@ class ArchitectureCensusTest(unittest.TestCase):
             for shape in m.SHAPES:
                 for route in ("native","indexed"):selectors.append(m.holdout.selector(layout,shape,route))
         self.assertEqual(len(selectors),32);self.assertEqual(len(set(selectors)),32)
+    def test_publisher_acquires_pinned_source_before_launch(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as d:
+            calls=[]
+            def acquire(name):
+                calls.append(("source",name));return SimpleNamespace(sha256="pinned")
+            def launch(*args):
+                calls.append(("launch",args[0]));raise RuntimeError("stop after launch")
+            with patch.object(m.census.coverage,"source",side_effect=acquire),patch.object(m.census,"run_arm",side_effect=launch):
+                with self.assertRaisesRegex(RuntimeError,"stop after launch"):m.publisher("N",Path(d),None,None,None)
+            self.assertEqual(calls,[("source","blastback"),("launch","N")])
 if __name__=="__main__":unittest.main()
