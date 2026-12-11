@@ -1,0 +1,90 @@
+name: IR-078C0B7C2B2 mixed index costs
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir078c0b7c2b2-cost.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: research/index-cost/pom.xml
+      - name: Build once with pinned Maven lifecycle plugins
+        run: |
+          set -o pipefail
+          mkdir -p packaged
+          mvn -B -f research/index-cost/pom.xml package 2>&1 | tee packaged/build.log
+          cp research/index-cost/target/index-cost-1.jar packaged/benchmark.jar
+          cd packaged
+          sha256sum benchmark.jar > SHA256SUMS
+          java -jar benchmark.jar -l | tee benchmark-list.txt
+          grep -q research.MixedIndexCost.replay benchmark-list.txt
+          grep -q research.IndexCost.lookup benchmark-list.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078c0b7c2b2-packaged
+          path: packaged/
+  compatibility:
+    needs: package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ir078c0b7c2b2-packaged
+          path: packaged
+      - run: |
+          mkdir -p results
+          (cd packaged && sha256sum -c SHA256SUMS)
+          cp packaged/SHA256SUMS results/
+          java -version 2> results/java.txt
+          lscpu > results/cpu.txt
+          java -cp packaged/benchmark.jar research.IndexCost > results/heap.txt
+          java -jar packaged/benchmark.jar 'research.IndexCost.lookup' -p density=256 -prof gc -foe true -rf json -rff results/lookup.json
+          java -jar packaged/benchmark.jar 'research.IndexCost.*Pair' -p density=256 -p shape=tiny -prof gc -foe true -rf json -rff results/mutation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078c0b7c2b2-compatibility-256
+          path: results/
+  mixed:
+    needs: package
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [sparse16, sparse64, low256, dense1024, dense4096, rareWide, absentTag, absentType]
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ir078c0b7c2b2-packaged
+          path: packaged
+      - run: |
+          mkdir -p results
+          (cd packaged && sha256sum -c SHA256SUMS)
+          cp packaged/SHA256SUMS results/
+          java -version 2> results/java.txt
+          lscpu > results/cpu.txt
+          java -cp packaged/benchmark.jar research.MixedIndexCost ${{ matrix.scenario }} > results/heap.txt
+          java -jar packaged/benchmark.jar 'research.MixedIndexCost.replay' -p scenario=${{ matrix.scenario }} -prof gc -foe true -rf json -rff results/mixed.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078c0b7c2b2-mixed-${{ matrix.scenario }}
+          path: results/
