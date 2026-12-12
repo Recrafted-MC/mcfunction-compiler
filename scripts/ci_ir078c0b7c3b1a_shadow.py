@@ -86,7 +86,8 @@ def run(stack):
     result={"stack":stack,"pins":pins,"health":h,"rows":rows,"status":"captured","lifecycle":r["lifecycle"],"native_health":r["health"]}
     write(dest/"shadow-a.json",result)
     for k in ("errors","false_rejection","valid_query_mismatch","valid_mutation_mismatch"):assert h.get(k,0)==0,(k,h,(dest/"shadow-errors.txt").read_text())
-    for k in ("typed_sections","exact_sections","oracle_absent","materialized","tracked_mutations","base_add","base_remove","unsupported_test","fixture_complete","fixture_duplicate_failed_remove","fixture_raw_same_size","fixture_raw_typed","fixture_array_replace","fixture_function_replace","fixture_exception_replace"):assert h.get(k,0)>0,(k,h)
+    for k in ("typed_sections","exact_sections","oracle_absent","materialized","tracked_mutations","base_add","base_remove","fixture_complete","fixture_duplicate_failed_remove","fixture_raw_same_size","fixture_raw_typed","fixture_array_replace","fixture_function_replace","fixture_exception_replace"):assert h.get(k,0)>0,(k,h)
+    assert h["typed_sections"]==h.get("unsupported_test",0)+h["exact_sections"],h
     assert h["exact_sections"]==sum(h.get(k,0) for k in ("valid_sections","fallback_sections","unsupported_entity")),h
     assert h.get("safe_rejections",0)<=h["oracle_absent"]
     assert not (dest/"shadow-errors.txt").read_text()
