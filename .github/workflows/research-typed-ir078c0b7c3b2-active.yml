@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir078c0b7c3b2-active.yml', 'scripts/ci_ir078c0b7c3b2_active.py', 'tests/runtime/selector-active-agent/Active.inc', 'scripts/ir078c0b7c3b2_agent.py']
+    paths: ['.github/workflows/research-typed-ir078c0b7c3b2-active.yml', 'scripts/ci_ir078c0b7c3b2_active.py', 'scripts/ir078c0b7c3b2_*.py', 'tests/runtime/selector-active-agent/Active.inc']
 permissions:
   contents: read
 jobs:
