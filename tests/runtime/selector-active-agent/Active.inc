@@ -10,14 +10,13 @@
         static final Map<String,Map<String,Long>> rows=new TreeMap<>();
         static final List<String> decisions=new ArrayList<>();
         static final List<String> errors=new ArrayList<>();
-        static final Map<Object,java.lang.ref.WeakReference<Object>> samples=new IdentityHashMap<>();
+        static final Map<Object,Object> samples=new IdentityHashMap<>();
         static long nextId;
         static boolean registryReady,identityScanDone,playerAttempted,playerCreated,detachedDone;
         static ClassLoader runtimeLoader;
         static java.lang.ref.WeakReference<Object> noQueryMap,bypassMap,bypassEntity;
         static java.lang.ref.WeakReference<Object> markerSample;
         static final List<String> mutations=new ArrayList<>();
-        static final List<Object> sampleKeepAlive=new ArrayList<>();
         static Object fakePlayer,fakePlayerLevel,fakePlayerList;
         static java.util.List<?> fakePlayers;
         static java.util.List<?> fakeLevelPlayers;
@@ -239,7 +238,7 @@
                     metric("native_observe_valid");
                 }
                 if(s.counts!=null&&!s.dirty){
-                    for(Object e:actual){Object t=type(e);samples.putIfAbsent(t,new java.lang.ref.WeakReference<>(e));
+                    for(Object e:actual){Object t=type(e);samples.putIfAbsent(t,e);
                         try{
                             Object tags=entityTags(e);
                             if(tags instanceof Set<?> set&&set.contains("fc_c3b2_target")){
@@ -298,8 +297,7 @@
                 Class<?> ec=entityClass(map.getClass().getClassLoader());
                 java.util.List<?> typed=typedRaw(map,ec);
                 if(phase.equals("active_bypass_typed")&&!metrics.containsKey("bypass_injected")&&typed!=null){
-                    java.lang.ref.WeakReference<Object> ref=samples.get(test);
-                    Object sample=ref==null?null:ref.get();
+                    Object sample=samples.get(test);
                     if(sample==null&&markerSample!=null)sample=markerSample.get();
                     if(sample!=null&&s.counts.getOrDefault(test,0)==0){
                         ((java.util.List)typed).add(sample);
@@ -455,8 +453,7 @@
                         made++;
                         Object actual=type(e);
                         if(actual!=t)throw new AssertionError("factory instance type identity mismatch");
-                        samples.putIfAbsent(actual,new java.lang.ref.WeakReference<>(e));
-                        sampleKeepAlive.add(e);
+                        samples.putIfAbsent(actual,e);
                         Object old=first.putIfAbsent(e.getClass(),t);
                         if(old!=null&&old!=t){metric("same_java_class_distinct_types");decisions.add("registry-same-class\t"+e.getClass().getName()+"\t"+String.valueOf(old)+"\t"+String.valueOf(t));break;}
                     }catch(Throwable ignored){}
@@ -516,7 +513,7 @@
             try{
                 if(samples.size()<2){metric("detached_fixture_skipped");return;}
                 Object[] types=samples.keySet().toArray();
-                Object a=samples.get(types[0]).get(),b=samples.get(types[1]).get();
+                Object a=samples.get(types[0]),b=samples.get(types[1]);
                 if(a==null||b==null){metric("detached_fixture_skipped");return;}
                 ClassLoader loader=level.getClass().getClassLoader();
                 Class<?> multi=Class.forName(MULTI,false,loader);
