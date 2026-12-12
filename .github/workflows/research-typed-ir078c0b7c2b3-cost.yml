@@ -1,0 +1,106 @@
+name: IR-078C0B7C2B3 controlled hybrid crossover
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir078c0b7c2b3-cost.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: research/index-cost/pom.xml
+      - name: Build and smoke-test exact oracle
+        run: |
+          set -o pipefail
+          mkdir -p packaged
+          mvn -B -f research/index-cost/pom.xml package 2>&1 | tee packaged/build.log
+          cp research/index-cost/target/index-cost-1.jar packaged/benchmark.jar
+          cd packaged
+          sha256sum benchmark.jar > SHA256SUMS
+          java -jar benchmark.jar -l | tee benchmark-list.txt
+          grep -q research.HybridIndexCost.replay benchmark-list.txt
+          java -cp benchmark.jar research.HybridIndexCost d64 N,T0,G0,T1A,G1A,S4A,S2A,S1A,S4H,S2H,S1H,S4J,S2J,S1J mixed balanced > smoke.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078c0b7c2b3-packaged
+          path: packaged/
+  benchmark:
+    needs: package
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {scenario: d16, group: density}
+          - {scenario: d64, group: density}
+          - {scenario: d256, group: density}
+          - {scenario: d1024, group: density}
+          - {scenario: d4096, group: density}
+          - {scenario: rareWide, group: control}
+          - {scenario: absentTag, group: control}
+          - {scenario: absentType, group: control}
+          - {scenario: uniform1024, group: holdout}
+          - {scenario: cluster1024, group: holdout}
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ir078c0b7c2b3-packaged
+          path: packaged
+      - name: Audit exact identities, lifecycle, routes; then time uninstrumented replay
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+          GROUP: ${{ matrix.group }}
+        run: |
+          mkdir -p results
+          (cd packaged && sha256sum -c SHA256SUMS)
+          cp packaged/SHA256SUMS results/
+          java -version 2> results/java.txt
+          lscpu > results/cpu.txt
+          full=N,T0,G0,T1A,G1A,S4A,S2A,S1A,S4H,S2H,S1H,S4J,S2J,S1J
+          control=N,T0,G0,T1A,G1A,S4H,S2H,S1H
+          run_set() {
+            java -cp packaged/benchmark.jar research.HybridIndexCost "$SCENARIO" "$1" "$2" "$3" > "results/audit-$4.csv"
+            java -jar packaged/benchmark.jar 'research.HybridIndexCost.replay' -p scenario="$SCENARIO" -p structure="$1" -p geometry="$2" -p workload="$3" -prof gc -foe true -rf json -rff "results/timing-$4.json"
+          }
+          case "$GROUP" in
+            density)
+              run_set "$full" tiny,mixed queryHeavy,balanced,mutationHeavy queries
+              run_set "$full" mixed noQuery maintenance
+              ;;
+            control) run_set "$control" mixed queryHeavy,balanced,mutationHeavy,noQuery control ;;
+            holdout) run_set "$full" tiny,mixed queryHeavy,balanced holdout ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078c0b7c2b3-${{ matrix.scenario }}
+          path: results/
+  summary:
+    needs: [package, benchmark]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ir078c0b7c2b3-*
+          path: inputs
+      - run: python3 scripts/ci_ir078c0b7c2b3.py inputs summary
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078c0b7c2b3-summary
+          path: summary/
