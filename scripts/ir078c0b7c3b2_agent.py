@@ -7,7 +7,7 @@ def prepare(root,src):
     helper=(arch/"IR078SelectorCounters.java").read_text()
     helper=helper.replace('private static String phase="capture";','private static volatile String phase="capture";')
     helper=helper.replace('TRACES.add(enc(q.selector)+',r'TRACES.add(phase+"\t"+enc(q.selector)+')
-    helper=helper.replace(r'new StringBuilder("selector_b64\tspatial',r'new StringBuilder("phase\tselector_b64\tspatial')
+    helper=helper.replace(r'new StringBuilder("selector_b64\tbox_b64',r'new StringBuilder("phase\tselector_b64\tbox_b64')
     helper=helper.replace('SCOPES.get().pop();active--;','Active.queryEnd();SCOPES.get().pop();active--;')
     done=r'Files.writeString(root.resolve("capture-done"),"done\n");'
     if done not in helper: raise AssertionError("counter completion hook missing")
