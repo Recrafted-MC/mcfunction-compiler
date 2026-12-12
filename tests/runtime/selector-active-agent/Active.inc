@@ -139,7 +139,7 @@
         static int multiplicity(Iterable<?> list,Object target){
             int n=0;for(Object x:list)if(x==target)n++;return n;
         }
-        static void expose(Object map,String method){
+        public static synchronized void expose(Object map,String method){
             try{
                 S s=state(map);s.exposed=true;dirty(s,"raw_exposure");
                 metric("exposure_"+method);
