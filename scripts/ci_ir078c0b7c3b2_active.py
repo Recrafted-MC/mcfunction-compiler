@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run the IR-078C0B7C3B2 active rejection qualification on one pinned stack."""
-import json,os,sys,tempfile
+import json,os,shutil,sys,tempfile
 from pathlib import Path
 
 import ci_ir078c0b7c3b1a_shadow as previous
@@ -38,7 +38,9 @@ def run(stack):
 
     prior.lifecycle=lifecycle
     os.environ["FC_IR078C0B2_TRACE"]="true"
-    report=prior.controlled(stack,dest,ROOT,agent,helper)
+    agent_root=ROOT/"build"/"ir078c0b7c3b2-agent-runtime"/stack
+    shutil.rmtree(agent_root,ignore_errors=True)
+    report=prior.controlled(stack,dest,agent_root,agent,helper)
     if report.get("status")!="complete":
         raise AssertionError("inherited C3B1A lifecycle did not complete")
     report=verify(dest,report)

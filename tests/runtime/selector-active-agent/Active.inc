@@ -34,6 +34,7 @@
             Query q=current();
             if(q!=null)rows.computeIfAbsent(phase+"\t"+enc(q.selector),x->new TreeMap<>()).merge(key,1L,Long::sum);
         }
+        static boolean campaignPhase(){return phase.startsWith("native_")||phase.startsWith("active_")||phase.startsWith("move_")||phase.startsWith("unload_")||phase.equals("no_query_spawn");}
         static void metric(String key,long value){
             metrics.merge(key,value,Long::sum);
             Query q=current();
@@ -141,12 +142,14 @@
             int n=0;for(Object x:list)if(x==target)n++;return n;
         }
         public static synchronized void expose(Object map,String method){
+            if(!campaignPhase())return;
             try{
                 S s=state(map);s.exposed=true;dirty(s,"raw_exposure");
                 metric("exposure_"+method);
             }catch(Throwable e){fail("expose",e);}
         }
         public static synchronized void beginMutation(Object map,Object entity,String op){
+            if(!campaignPhase())return;
             try{
                 S s=states.get(map);
                 if(s==null){
@@ -167,6 +170,7 @@
             }catch(Throwable e){S s=states.get(map);if(s!=null)dirty(s,"mutation_begin_error");fail("beginMutation",e);}
         }
         public static synchronized void endMutation(boolean returned,Object map,Object entity,String op){
+            if(!campaignPhase())return;
             try{
                 S s=states.get(map);
                 if(s==null||s.counts==null||s.exposed||s.dirty)return;
@@ -202,11 +206,12 @@
             }catch(Throwable e){S s=states.get(map);if(s!=null)dirty(s,"mutation_end_error");fail("endMutation",e);}
         }
         public static synchronized void abortMutation(Object map,Object entity,String op){
+            if(!campaignPhase())return;
             S s=states.get(map);
             if(s!=null&&s.busy){s.busy=false;s.pendingEntity=null;s.pendingType=null;s.pendingOp=null;dirty(s,"mutation_exception");}
         }
         public static synchronized void observe(Collection<?> actual,Object section,Object map,Object test){
-            if(current()==null)return;
+            if(!campaignPhase()||current()==null)return;
             try{
                 runtimeLoader=map.getClass().getClassLoader();
                 if(!exactTest(test)){metric("observe_non_exact");return;}
@@ -308,13 +313,14 @@
                 fail("tryReject",e);recordDecision(s,test,-1,-1,"native","exception",-1);return false;
             }
         }
-        public static void nativeFind(){metric("native_find_calls");}
-        public static void nativeTryCast(){metric("native_try_cast_calls");}
-        public static void nativeAabb(){metric("native_aabb_calls");}
-        public static void nativeAccept(){metric("native_consumer_calls");}
-        public static void nativeAbortCheck(){metric("native_abort_checks");}
-        public static void nativeNext(){metric("native_iterator_next");}
+        public static void nativeFind(){if(campaignPhase())metric("native_find_calls");}
+        public static void nativeTryCast(){if(campaignPhase())metric("native_try_cast_calls");}
+        public static void nativeAabb(){if(campaignPhase())metric("native_aabb_calls");}
+        public static void nativeAccept(){if(campaignPhase())metric("native_consumer_calls");}
+        public static void nativeAbortCheck(){if(campaignPhase())metric("native_abort_checks");}
+        public static void nativeNext(){if(campaignPhase())metric("native_iterator_next");}
         public static void beforeQuery(Object level){
+            if(!campaignPhase())return;
             runtimeLoader=level.getClass().getClassLoader();
             if(phase.equals("native_player_setup")&&!playerAttempted){
                 playerAttempted=true;
@@ -542,6 +548,7 @@
             }catch(Throwable e){fail("weakKeyFixture",e);}
         }
         public static synchronized void queryEnd(){
+            if(bypassMap==null)return;
             try{
                 Object map=bypassMap==null?null:bypassMap.get();
                 Object entity=bypassEntity==null?null:bypassEntity.get();
