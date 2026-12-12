@@ -32,7 +32,22 @@ def setup_gate(c,stack,layout,dest):
         assert time.monotonic()<deadline,"chunks unavailable"
         time.sleep(.1)
     assert prior.holdout.forced(c)==len(prior.holdout.CHUNKS)
-    c.command("function fc_ir:fc7_setup_"+layout)
+    setup_name="fc7_setup_"+layout
+    setup_lines=base.FUNCTIONS.get(setup_name)
+    assert setup_lines and len(setup_lines)>1,{"missing_setup_function":setup_name,"keys":sorted(k for k in base.FUNCTIONS if k.startswith("fc7_setup_"))}
+    prior.setphase(window,"active_setup")
+    setup_response=c.command("function fc_ir:"+setup_name)
+    setup_all=prior.holdout.read_count(c,"@e[type=minecraft:marker,tag=fc7_all]")
+    setup_tagged=prior.holdout.read_count(c,"@e[type=minecraft:marker,tag=fc7_target]")
+    diagnostic={"function":setup_name,"function_lines":setup_lines,"function_response":setup_response,
+                "after_setup":{"all":setup_all,"tagged":setup_tagged}}
+    if setup_all==0:
+        direct_response=c.command('summon minecraft:marker 0.5 65.5 0.5 {Tags:["fc7_probe"]}')
+        direct_count=prior.holdout.read_count(c,"@e[type=minecraft:marker,tag=fc7_probe]")
+        diagnostic["direct_summon"]={"response":direct_response,"count":direct_count}
+        c.command("kill @e[tag=fc7_probe]")
+    prior.write(dest/"c3b2-setup-diagnostic.json",diagnostic)
+    assert setup_all>0,diagnostic
     total,local,decoys,_,_,_=prior.holdout.LAYOUTS[layout]
     selector=prior.holdout.selector(layout,"near_all","readiness")
     deadline=time.monotonic()+60
