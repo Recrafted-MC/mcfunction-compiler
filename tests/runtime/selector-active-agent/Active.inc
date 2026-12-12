@@ -15,6 +15,7 @@
         static boolean registryReady,identityScanDone,playerAttempted,playerCreated,detachedDone;
         static ClassLoader runtimeLoader;
         static java.lang.ref.WeakReference<Object> noQueryMap,bypassMap,bypassEntity;
+        static java.lang.ref.WeakReference<Object> markerSample;
         static final List<String> mutations=new ArrayList<>();
         static final List<Object> sampleKeepAlive=new ArrayList<>();
         static Object fakePlayer,fakePlayerLevel,fakePlayerList;
@@ -90,6 +91,10 @@
             Object base=test.getClass().getMethod("getBaseClass").invoke(test);
             return base==entityClass(loader);
         }
+        static Object entityTags(Object e)throws Exception{
+            try{return e.getClass().getMethod("entityTags").invoke(e);}
+            catch(NoSuchMethodException legacy){return e.getClass().getMethod("getTags").invoke(e);}
+        }
         static Object type(Object entity)throws Exception{
             ClassLoader loader=entity.getClass().getClassLoader();
             Class<?> ec=entityClass(loader);
@@ -156,7 +161,7 @@
                 S s=states.get(map);
                 if(s==null){
                     metric("mutation_without_summary");
-                    try{Object tags=entity.getClass().getMethod("getTags").invoke(entity);if(tags instanceof Set<?> set&&set.contains("fc_c3b2_noquery")){noQueryMap=new java.lang.ref.WeakReference<>(map);metric("no_query_untracked_add");}}catch(Throwable ignored){}
+                    try{Object tags=entityTags(entity);if(tags instanceof Set<?> set&&set.contains("fc_c3b2_noquery")){noQueryMap=new java.lang.ref.WeakReference<>(map);metric("no_query_untracked_add");}}catch(Throwable ignored){}
                     return;
                 }
                 if(s.counts==null||s.exposed||s.dirty)return;
@@ -236,10 +241,11 @@
                 if(s.counts!=null&&!s.dirty){
                     for(Object e:actual){Object t=type(e);samples.putIfAbsent(t,new java.lang.ref.WeakReference<>(e));
                         try{
-                            Object tags;
-                            try{tags=e.getClass().getMethod("entityTags").invoke(e);}
-                            catch(NoSuchMethodException legacy){tags=e.getClass().getMethod("getTags").invoke(e);}
-                            if(tags instanceof Set<?> set&&set.contains("fc_c3b2_target"))s.targetEntity=new java.lang.ref.WeakReference<>(e);
+                            Object tags=entityTags(e);
+                            if(tags instanceof Set<?> set&&set.contains("fc_c3b2_target")){
+                                s.targetEntity=new java.lang.ref.WeakReference<>(e);
+                                markerSample=new java.lang.ref.WeakReference<>(e);
+                            }
                         }catch(Throwable ignored){}
                     }
                 }
@@ -294,6 +300,7 @@
                 if(phase.equals("active_bypass_typed")&&!metrics.containsKey("bypass_injected")&&typed!=null){
                     java.lang.ref.WeakReference<Object> ref=samples.get(test);
                     Object sample=ref==null?null:ref.get();
+                    if(sample==null&&markerSample!=null)sample=markerSample.get();
                     if(sample!=null&&s.counts.getOrDefault(test,0)==0){
                         ((java.util.List)typed).add(sample);
                         bypassMap=new java.lang.ref.WeakReference<>(map);
