@@ -22,7 +22,7 @@ def prepare(root,src):
     flags="""                            boolean mapType=name.equals("net/minecraft/util/ClassInstanceMultiMap");
                             boolean mapExposure=mapType&&(method.equals("getAllInstances")||method.equals("lithium$getOrCreateAllOfTypeRaw")||method.equals("lithium$replaceCollectionAndGet"));
                             boolean mapHook=mapExposure;
-                            boolean sectionMutation=name.equals(SECTION)&&((method.equals("add")&&desc.equals("(Lnet/minecraft/world/level/entity/EntityAccess;)V"))||(method.equals("remove")&&desc.equals("(Lnet/minecraft/world/level/entity/EntityAccess;)Z"));
+                            boolean sectionMutation=name.equals(SECTION)&&((method.equals("add")&&desc.equals("(Lnet/minecraft/world/level/entity/EntityAccess;)V"))||(method.equals("remove")&&desc.equals("(Lnet/minecraft/world/level/entity/EntityAccess;)Z")));
 """
     agent=agent.replace(guard,flags+guard.replace("&&!lifecycle","&&!lifecycle&&!mapHook&&!sectionMutation"))
 
