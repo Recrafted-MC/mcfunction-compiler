@@ -39,6 +39,7 @@ def semantics(prior,c,window):
     pairs.append(pair(prior,c,window,"any_entity","@e[x=200,y=72,z=200,dx=17,dy=2,dz=2]"))
     pairs.append(pair(prior,c,window,"nonspatial_exact","@e[type=minecraft:marker,tag=fc_c3b2_target]",expected=1))
     player_sel="@e[type=minecraft:player,x=199,y=71,z=199,dx=3,dy=3,dz=3]"
+    c.command("tick freeze")
     setphase(prior,window,"native_player_setup")
     player_trigger="@e[type=minecraft:marker,tag=fc_c3b2_target,x=216,y=72,z=200,dx=1,dy=2,dz=1]"
     if run_selector(prior,c,player_trigger)!=1: raise AssertionError("player setup trigger failed")
@@ -50,6 +51,7 @@ def semantics(prior,c,window):
     setphase(prior,window,"active_player_cleanup")
     run_selector(prior,c,narrow)
     if read_count(c,"@e[type=minecraft:player]")!=0: raise AssertionError("synthetic player cleanup failed")
+    c.command("tick unfreeze")
     pairs.append(pair(prior,c,window,"visibility_hidden",narrow,expected=0,native_phase="native_visibility_hide",active_phase="active_visibility_hide"))
     pairs.append(pair(prior,c,window,"visibility_restored",narrow,expected=1,native_phase="native_visibility_show",active_phase="active_visibility_show"))
     return {"pairs":pairs,"wide_selector":wide,"narrow_selector":narrow,"chunks":sorted(chunks)}

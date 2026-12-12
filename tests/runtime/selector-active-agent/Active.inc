@@ -503,7 +503,7 @@
                 mutateDetached(m,a,"add",add);if(s.counts.getOrDefault(type(a),0)!=3)throw new AssertionError("duplicate add not counted");
                 mutateDetached(m,a,"remove",remove);if(s.counts.getOrDefault(type(a),0)!=2)throw new AssertionError("remove not counted");
                 mutateDetached(m,a,"remove",remove);mutateDetached(m,a,"remove",remove);
-                boolean failed=!mutateDetached(m,a,"remove",remove);
+                boolean failed=mutateDetached(m,a,"remove",remove);
                 mutateDetached(m,b,"remove",remove);
                 if(failed||!s.counts.isEmpty()||s.dirty)throw new AssertionError("failed remove/underflow");
                 metric("detached_duplicate_and_failed_remove");
