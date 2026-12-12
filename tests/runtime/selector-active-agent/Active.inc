@@ -357,10 +357,28 @@
             fakePlayer=p;fakePlayerLevel=level;playerCreated=true;
             level.getClass().getMethod("addNewPlayer",sp).invoke(level,p);
             Object pl=server.getClass().getMethod("getPlayerList").invoke(server);
+            java.util.List<Object> mutable=null;
             Object list=pl.getClass().getMethod("getPlayers").invoke(pl);
-            if(!(list instanceof java.util.List<?>))throw new IllegalStateException("PlayerList.getPlayers is not a List");
-            @SuppressWarnings("unchecked") java.util.List<Object> mutable=(java.util.List<Object>)list;
-            if(!mutable.contains(p))mutable.add(p);
+            if(list instanceof java.util.List<?> returned){
+                @SuppressWarnings("unchecked") java.util.List<Object> candidate=(java.util.List<Object>)returned;
+                try{if(!candidate.contains(p))candidate.add(p);mutable=candidate;}catch(UnsupportedOperationException ignored){}
+            }
+            if(mutable==null){
+                for(java.lang.reflect.Field field:pl.getClass().getDeclaredFields()){
+                    if(!java.util.List.class.isAssignableFrom(field.getType()))continue;
+                    if(!field.getGenericType().getTypeName().contains("ServerPlayer"))continue;
+                    try{
+                        field.setAccessible(true);
+                        Object value=field.get(pl);
+                        if(value instanceof java.util.List<?> raw){
+                            @SuppressWarnings("unchecked") java.util.List<Object> candidate=(java.util.List<Object>)raw;
+                            if(!candidate.contains(p))candidate.add(p);
+                            mutable=candidate;break;
+                        }
+                    }catch(Throwable ignored){}
+                }
+            }
+            if(mutable==null)throw new IllegalStateException("mutable PlayerList ServerPlayer collection unavailable");
             fakePlayerList=pl;fakePlayers=mutable;
             metric("fake_player_created");
         }
