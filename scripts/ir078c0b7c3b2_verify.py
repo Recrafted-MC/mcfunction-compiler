@@ -68,6 +68,20 @@ def verify(dest,report):
         rows_for_phase=[m for (ph,sel),m in rowmap.items() if ph==phase]
         if not rows_for_phase or sum(x.get("active_rejections",0) for x in rows_for_phase):
             raise AssertionError("unsupported selector was actively rejected: "+phase)
+    marker_sel=next(p["selector"] for p in pairs if p["name"]=="marker_mixed")
+    native_marker=rowmap.get(("native_marker_mixed",marker_sel),{})
+    active_marker=rowmap.get(("active_marker_mixed",marker_sel),{})
+    if active_marker.get("active_rejections",0)<1 or active_marker.get("native_find_calls",0)<1:
+        raise AssertionError("mixed-section query did not both reject absent and traverse present section")
+    if native_marker.get("native_consumer_calls",0)!=active_marker.get("native_consumer_calls",0):
+        raise AssertionError("active rejection changed matching consumer invocations")
+    limit_sel=next(p["selector"] for p in pairs if p["name"]=="marker_limit1")
+    limit_decisions=[]
+    for d in tsv(dest/"active-decisions.tsv"):
+        if d["phase"]=="active_marker_limit1" and base64.b64decode(d["selector_b64"]).decode()==limit_sel:
+            limit_decisions.append(d["reason"])
+    if "exact_absent" not in limit_decisions or "present" not in limit_decisions or limit_decisions.index("exact_absent")>limit_decisions.index("present"):
+        raise AssertionError("limit=1 did not continue from an absent section to the later present section: "+repr(limit_decisions))
     for phase in ("active_nonspatial_exact","active_player_nonspatial","active_player_all","active_player_nearest"):
         rows_for_phase=[m for (ph,sel),m in rowmap.items() if ph==phase]
         if sum(x.get("active_section_calls",0) for x in rows_for_phase):
