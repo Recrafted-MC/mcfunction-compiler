@@ -14,6 +14,7 @@
         static long nextId;
         static boolean registryReady,identityScanDone,playerAttempted,playerCreated,detachedDone;
         static ClassLoader runtimeLoader;
+        static java.lang.ref.WeakReference<Object> noQueryMap,bypassMap,bypassEntity;
         static final List<String> mutations=new ArrayList<>();
         static Object fakePlayer,fakePlayerLevel,fakePlayerList;
         static java.util.List<?> fakePlayers;
@@ -148,7 +149,11 @@
         public static synchronized void beginMutation(Object map,Object entity,String op){
             try{
                 S s=states.get(map);
-                if(s==null){metric("mutation_without_summary");return;}
+                if(s==null){
+                    metric("mutation_without_summary");
+                    try{Object tags=entity.getClass().getMethod("getTags").invoke(entity);if(tags instanceof Set<?> set&&set.contains("fc_c3b2_noquery")){noQueryMap=new java.lang.ref.WeakReference<>(map);metric("no_query_untracked_add");}}catch(Throwable ignored){}
+                    return;
+                }
                 if(s.counts==null||s.exposed||s.dirty)return;
                 if(s.busy||Thread.currentThread()!=s.owner){dirty(s,"thread_or_reentry");return;}
                 java.util.List<?> b=base(map);
@@ -271,6 +276,16 @@
                 java.util.List<?> b=base(map);
                 Class<?> ec=entityClass(map.getClass().getClassLoader());
                 java.util.List<?> typed=typedRaw(map,ec);
+                if(phase.equals("active_bypass_typed")&&!metrics.containsKey("bypass_injected")&&typed!=null){
+                    java.lang.ref.WeakReference<Object> ref=samples.get(test);
+                    Object sample=ref==null?null:ref.get();
+                    if(sample!=null&&s.counts.getOrDefault(test,0)==0){
+                        ((java.util.List)typed).add(sample);
+                        bypassMap=new java.lang.ref.WeakReference<>(map);
+                        bypassEntity=new java.lang.ref.WeakReference<>(sample);
+                        metric("bypass_injected");
+                    }
+                }
                 if(typed==null||s.baseRef.get()!=b||s.typedRef.get()!=typed||s.sectionRef!=null&&s.sectionRef.get()!=section||
                    byClass(map).get(baseClass(map))!=b){
                     dirty(s,"query_alias");metric("fallback_alias");recordDecision(s,test,-1,-1,"native","alias",-1);return false;
@@ -306,6 +321,10 @@
                 try{createFakePlayer(level);}catch(Throwable e){fail("createFakePlayer",e);}
             }
             if(phase.equals("active_player_cleanup"))removeFakePlayer();
+            if(phase.equals("native_noquery_probe")){
+                Object map=noQueryMap==null?null:noQueryMap.get();
+                if(map!=null&&states.get(map)==null)metric("no_query_control_pass");else metric("no_query_control_fail");
+            }
             if(phase.equals("native_identity_scan"))identityRegistryScan(level);
             if(phase.equals("native_detached_fixtures")&&!detachedDone){detachedDone=true;detachedFixtures(level);}
             if(phase.endsWith("visibility_hide"))setVisibility("HIDDEN");
@@ -499,7 +518,18 @@
                 if(ref.get()==null)metric("weak_key_collected");else metric("weak_key_gc_inconclusive");
             }catch(Throwable e){fail("weakKeyFixture",e);}
         }
-        public static synchronized void queryEnd(){ }
+        public static synchronized void queryEnd(){
+            try{
+                Object map=bypassMap==null?null:bypassMap.get();
+                Object entity=bypassEntity==null?null:bypassEntity.get();
+                if(map!=null&&entity!=null){
+                    java.util.List<?> typed=typedRaw(map,entityClass(map.getClass().getClassLoader()));
+                    if(typed!=null)((java.util.List)typed).remove(entity);
+                    metric("bypass_restored");
+                }
+            }catch(Throwable e){fail("bypassRestore",e);}
+            finally{bypassMap=null;bypassEntity=null;}
+        }
         public static synchronized void dump(Path root)throws Exception{
             removeFakePlayer();
             if(runtimeLoader!=null)weakKeyFixture(runtimeLoader);
