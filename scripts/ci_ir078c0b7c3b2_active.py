@@ -15,6 +15,15 @@ OUT=ROOT/"build/reports/COMPILER-IR-078C0B7C3B2"
 prior=previous.prior
 base_lifecycle=previous.lifecycle
 
+def lifecycle(c,stack_name,window,dest):
+    result=base_lifecycle(c,stack_name,window,dest)
+    prior.switch(c,stack_name,"native")
+    c.command("tick unfreeze")
+    sem=semantics(prior,c,window)
+    mut=mutations(prior,c,window,sem)
+    result["active"]={"pairs":sem["pairs"]+mut["pairs"],"semantics":sem,"mutations":mut}
+    return result
+
 def controlled(stack,dest,root,agent,helper):
     os.environ.update(FC_IR078C0A_FIXTURE_STACK=stack,FC_IR078C0_STACK=stack,
         FC_IR078C0_SELECTOR="true",FC_IR078C0_NBT="true",FC_IR078C0B3_FORCELOAD_FIX="true")
@@ -78,19 +87,6 @@ def run(stack):
     src=Path(tempfile.mkdtemp(prefix="ir078c0b7c3b2-agent-"))
     (src/"Active.inc").write_text((ROOT/"tests/runtime/selector-active-agent/Active.inc").read_text())
     agent,helper=prepare(ROOT,src)
-
-    def lifecycle(c,stack_name,window,unused):
-        result=base_lifecycle(c,stack_name,window,unused)
-        prior.switch(c,stack_name,"native")
-        c.command("tick unfreeze")
-        sem=semantics(prior,c,window)
-        mut=mutations(prior,c,window,sem)
-        result["active"]={
-            "pairs":sem["pairs"]+mut["pairs"],
-            "semantics":sem,
-            "mutations":mut
-        }
-        return result
 
     prior.lifecycle=lifecycle
     os.environ["FC_IR078C0B2_TRACE"]="true"
