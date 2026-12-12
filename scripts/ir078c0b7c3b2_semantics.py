@@ -19,7 +19,7 @@ def semantics(prior,c,window):
     for x,y,z,label in anchors:
         c.command(f'summon minecraft:armor_stand {x} {y} {z} {{NoGravity:1b,Invulnerable:1b,Tags:["fc_c3b2","fc_c3b2_anchor_{label}"]}}')
     c.command('summon minecraft:marker 216.5 72.5 200.5 {Tags:["fc_c3b2","fc_c3b2_target"]}')
-    c.command('summon minecraft:zombie 200.5 72.5 200.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["fc_c3b2","fc_c3b2_undead"]}')
+    c.command('summon minecraft:zombie 232.5 72.5 200.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:["fc_c3b2","fc_c3b2_undead"]}')
     if read_count(c,"@e[type=minecraft:marker,tag=fc_c3b2_target]")!=1: raise AssertionError("target marker setup failed")
     narrow="@e[type=minecraft:marker,tag=fc_c3b2_target,x=200,y=72,z=200,dx=17,dy=2,dz=2]"
     wide="@e[type=minecraft:marker,tag=fc_c3b2_target,x=-16,y=-32,z=-16,dx=240,dy=160,dz=240]"
@@ -34,12 +34,14 @@ def semantics(prior,c,window):
     pairs.append(pair(prior,c,window,"marker_nearest",narrow[:-1]+",sort=nearest,limit=1]",expected=1))
     pairs.append(pair(prior,c,window,"marker_furthest",narrow[:-1]+",sort=furthest,limit=1]",expected=1))
     pairs.append(pair(prior,c,window,"negative_type","@e[type=!minecraft:marker,x=200,y=72,z=200,dx=17,dy=2,dz=2]"))
-    pairs.append(pair(prior,c,window,"entity_type_tag","@e[type=#minecraft:undead,x=200,y=72,z=200,dx=17,dy=2,dz=2]"))
+    pairs.append(pair(prior,c,window,"entity_type_tag","@e[type=#minecraft:undead,x=232,y=72,z=200,dx=2,dy=2,dz=2]"))
     if pairs[-1]["native_count"]<1: raise AssertionError("undead tag did not select zombie")
     pairs.append(pair(prior,c,window,"any_entity","@e[x=200,y=72,z=200,dx=17,dy=2,dz=2]"))
     pairs.append(pair(prior,c,window,"nonspatial_exact","@e[type=minecraft:marker,tag=fc_c3b2_target]",expected=1))
     player_sel="@e[type=minecraft:player,x=199,y=71,z=199,dx=3,dy=3,dz=3]"
     setphase(prior,window,"native_player_setup")
+    player_trigger="@e[type=minecraft:marker,tag=fc_c3b2_target,x=216,y=72,z=200,dx=1,dy=2,dz=1]"
+    if run_selector(prior,c,player_trigger)!=1: raise AssertionError("player setup trigger failed")
     if run_selector(prior,c,player_sel)!=1: raise AssertionError("synthetic ServerPlayer setup failed")
     pairs.append(pair(prior,c,window,"player_spatial",player_sel,expected=1))
     pairs.append(pair(prior,c,window,"player_nonspatial","@e[type=minecraft:player]",expected=1))

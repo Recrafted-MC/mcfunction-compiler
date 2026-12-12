@@ -16,6 +16,7 @@
         static ClassLoader runtimeLoader;
         static java.lang.ref.WeakReference<Object> noQueryMap,bypassMap,bypassEntity;
         static final List<String> mutations=new ArrayList<>();
+        static final List<Object> sampleKeepAlive=new ArrayList<>();
         static Object fakePlayer,fakePlayerLevel,fakePlayerList;
         static java.util.List<?> fakePlayers;
         static final class S {
@@ -236,6 +237,9 @@
                         try{Object tags=e.getClass().getMethod("getTags").invoke(e);if(tags instanceof Set<?> set&&set.contains("fc_c3b2_target"))s.targetEntity=new java.lang.ref.WeakReference<>(e);}catch(Throwable ignored){}
                     }
                 }
+            }catch(UnsupportedOperationException e){
+                S s=states.get(map);if(s!=null)dirty(s,"unsupported_entity_type");
+                metric("fallback_unsupported_entity_type");
             }catch(Throwable e){S s=states.get(map);if(s!=null)dirty(s,"observe_error");fail("observe",e);}
         }
         static int oracleCount(Object test,Iterable<?> actual)throws Exception{
@@ -423,6 +427,8 @@
                         made++;
                         Object actual=type(e);
                         if(actual!=t)throw new AssertionError("factory instance type identity mismatch");
+                        samples.putIfAbsent(actual,new java.lang.ref.WeakReference<>(e));
+                        sampleKeepAlive.add(e);
                         Object old=first.putIfAbsent(e.getClass(),t);
                         if(old!=null&&old!=t){metric("same_java_class_distinct_types");decisions.add("registry-same-class\t"+e.getClass().getName()+"\t"+String.valueOf(old)+"\t"+String.valueOf(t));break;}
                     }catch(Throwable ignored){}
