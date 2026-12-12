@@ -1,9 +1,6 @@
 name: IR-078C0B7C2B3 independent summary verification
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir078c0b7c2b3-verify.yml']
 permissions:
   contents: read
   actions: read
