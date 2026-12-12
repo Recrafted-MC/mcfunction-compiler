@@ -1,9 +1,6 @@
 name: IR-078C0B7C3B1A live mutation coverage closure
 on:
   workflow_dispatch:
-  push:
-    branches: [work/compiler-ir048]
-    paths: ['.github/workflows/research-typed-ir078c0b7c3b1a-shadow.yml']
 permissions:
   contents: read
 jobs:
