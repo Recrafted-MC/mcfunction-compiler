@@ -24,6 +24,35 @@ def lifecycle(c,stack_name,window,dest):
     result["active"]={"pairs":sem["pairs"]+mut["pairs"],"semantics":sem,"mutations":mut}
     return result
 
+def setup_gate(c,stack,layout,dest):
+    c.command("tick unfreeze")
+    prior.switch(c,stack,"native")
+    deadline=time.monotonic()+60
+    while prior.holdout.loaded(c)!=len(prior.holdout.CHUNKS):
+        assert time.monotonic()<deadline,"chunks unavailable"
+        time.sleep(.1)
+    assert prior.holdout.forced(c)==len(prior.holdout.CHUNKS)
+    c.command("function fc_ir:fc7_setup_"+layout)
+    total,local,decoys,_,_,_=prior.holdout.LAYOUTS[layout]
+    selector=prior.holdout.selector(layout,"near_all","readiness")
+    deadline=time.monotonic()+60
+    samples=[]
+    while True:
+        row={"loaded":prior.holdout.loaded(c),
+             "all":prior.read_count(c,"@e[tag=fc7_all]"),
+             "tagged":prior.read_count(c,"@e[tag=fc7_target]"),
+             "local":prior.read_count(c,selector)}
+        row["ready"]=row["loaded"]==len(prior.holdout.CHUNKS) and row["all"]==total+decoys and row["tagged"]==total and row["local"]==local
+        samples.append(row)
+        if row["ready"]:break
+        assert time.monotonic()<deadline,{"setup_not_ready":row}
+        time.sleep(.1)
+    prior.write(dest/"c3b2-setup-readiness.json",samples)
+    c.command("tick freeze")
+    tick=prior.readiness.tick(c)
+    time.sleep(.15)
+    assert prior.readiness.tick(c)==tick,"tick freeze failed"
+
 def controlled(stack,dest,root,agent,helper):
     os.environ.update(FC_IR078C0A_FIXTURE_STACK=stack,FC_IR078C0_STACK=stack,
         FC_IR078C0_SELECTOR="true",FC_IR078C0_NBT="true",FC_IR078C0B3_FORCELOAD_FIX="true")
@@ -45,7 +74,7 @@ def controlled(stack,dest,root,agent,helper):
         window.start(prior.find_server_thread(p.pid)[0])
         # Reuse the already-qualified sparse setup gate, without rerunning
         # the full C3B1A selector matrix and its tight visibility deadline.
-        prior.gate(c,stack,"s3_sparse",dest)
+        setup_gate(c,stack,"s3_sparse",dest)
         # The C3B1A query-fixture gate was already green on both stacks in
         # run 49001129899. Reuse that qualification rather than rerunning its
         # tight 200-tick visibility deadline under the larger C3B2 agent.
