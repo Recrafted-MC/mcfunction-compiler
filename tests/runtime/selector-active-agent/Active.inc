@@ -364,8 +364,9 @@
             }
             if(p==null)throw new IllegalStateException("ServerPlayer constructor not found");
             p.getClass().getMethod("setPos",double.class,double.class,double.class).invoke(p,200.5,72.5,200.5);
-            fakePlayer=p;fakePlayerLevel=level;playerCreated=true;
-            level.getClass().getMethod("addNewPlayer",sp).invoke(level,p);
+            // Player-only selectors enumerate PlayerList directly. Keep this synthetic
+            // ServerPlayer out of world tracking: without a real network connection,
+            // ChunkMap would attempt to send packets through a null connection.
             Object pl=server.getClass().getMethod("getPlayerList").invoke(server);
             java.util.List<Object> mutable=null;
             Object list=pl.getClass().getMethod("getPlayers").invoke(pl);
@@ -389,17 +390,13 @@
                 }
             }
             if(mutable==null)throw new IllegalStateException("mutable PlayerList ServerPlayer collection unavailable");
-            fakePlayerList=pl;fakePlayers=mutable;
+            fakePlayer=p;fakePlayerLevel=level;fakePlayerList=pl;fakePlayers=mutable;playerCreated=true;
             metric("fake_player_created");
         }
         static void removeFakePlayer(){
             if(!playerCreated)return;
             try{
                 if(fakePlayers!=null)fakePlayers.remove(fakePlayer);
-                ClassLoader loader=fakePlayer.getClass().getClassLoader();
-                Class<?> reason=Class.forName("net.minecraft.world.entity.Entity$RemovalReason",false,loader);
-                Object discarded=Enum.valueOf((Class)reason,"DISCARDED");
-                fakePlayerLevel.getClass().getMethod("removePlayerImmediately",fakePlayer.getClass(),reason).invoke(fakePlayerLevel,fakePlayer,discarded);
                 metric("fake_player_removed");
             }catch(Throwable e){fail("removeFakePlayer",e);}
             finally{fakePlayer=null;fakePlayerLevel=null;fakePlayerList=null;fakePlayers=null;playerCreated=false;}
