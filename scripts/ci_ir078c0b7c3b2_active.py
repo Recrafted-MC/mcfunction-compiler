@@ -24,7 +24,7 @@ def lifecycle(c,stack_name,window,dest):
     result["active"]={"pairs":sem["pairs"]+mut["pairs"],"semantics":sem,"mutations":mut}
     return result
 
-def setup_gate(c,stack,layout,dest):
+def setup_gate(c,stack,layout,dest,window):
     base=prior.fixture.base
     c.command("tick unfreeze")
     prior.switch(c,stack,"native")
@@ -90,7 +90,7 @@ def controlled(stack,dest,root,agent,helper):
         window.start(prior.find_server_thread(p.pid)[0])
         # Reuse the already-qualified sparse setup gate, without rerunning
         # the full C3B1A selector matrix and its tight visibility deadline.
-        setup_gate(c,stack,"s3_sparse",dest)
+        setup_gate(c,stack,"s3_sparse",dest,window)
         # The C3B1A query-fixture gate was already green on both stacks in
         # run 49001129899. Reuse that qualification rather than rerunning its
         # tight 200-tick visibility deadline under the larger C3B2 agent.
