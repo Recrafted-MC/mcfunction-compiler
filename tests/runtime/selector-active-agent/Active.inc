@@ -472,6 +472,12 @@
                 }
             }
         }
+        static boolean mutateDetached(Object map,Object entity,String op,java.lang.reflect.Method method)throws Exception{
+            beginMutation(map,entity,op);
+            boolean returned=(Boolean)method.invoke(map,entity);
+            endMutation(returned,map,entity,op);
+            return returned;
+        }
         static void detachedFixtures(Object level){
             try{
                 if(samples.size()<2){metric("detached_fixture_skipped");return;}
@@ -488,11 +494,11 @@
                 Object m=ctor.newInstance(entityAccess);add.invoke(m,a);add.invoke(m,b);add.invoke(m,a);
                 Collection<?> actual=(Collection<?>)find.invoke(m,ec);
                 S s=state(m);s.counts=count(actual);s.owner=Thread.currentThread();s.baseRef=new java.lang.ref.WeakReference<>(base(m));s.typedRef=new java.lang.ref.WeakReference<>(typedRaw(m,ec));
-                add.invoke(m,a);if(s.counts.getOrDefault(type(a),0)!=3)throw new AssertionError("duplicate add not counted");
-                remove.invoke(m,a);if(s.counts.getOrDefault(type(a),0)!=2)throw new AssertionError("remove not counted");
-                remove.invoke(m,a);remove.invoke(m,a);
-                boolean failed=(Boolean)remove.invoke(m,a);
-                remove.invoke(m,b);
+                mutateDetached(m,a,"add",add);if(s.counts.getOrDefault(type(a),0)!=3)throw new AssertionError("duplicate add not counted");
+                mutateDetached(m,a,"remove",remove);if(s.counts.getOrDefault(type(a),0)!=2)throw new AssertionError("remove not counted");
+                mutateDetached(m,a,"remove",remove);mutateDetached(m,a,"remove",remove);
+                boolean failed=!mutateDetached(m,a,"remove",remove);
+                mutateDetached(m,b,"remove",remove);
                 if(failed||!s.counts.isEmpty()||s.dirty)throw new AssertionError("failed remove/underflow");
                 metric("detached_duplicate_and_failed_remove");
                 states.remove(m);
@@ -523,7 +529,7 @@
                 metric("detached_exception_replace_fallback");states.remove(fn);
                 Object tm=ctor.newInstance(entityAccess);add.invoke(tm,a);Collection<?> tma=(Collection<?>)find.invoke(tm,ec);
                 S tms=state(tm);tms.counts=count(tma);tms.owner=Thread.currentThread();tms.baseRef=new java.lang.ref.WeakReference<>(base(tm));tms.typedRef=new java.lang.ref.WeakReference<>(typedRaw(tm,ec));
-                Thread worker=new Thread(()->{try{add.invoke(tm,b);}catch(Throwable ex){fail("offThreadAdd",ex);}},"C3B2 unsupported mutation thread");
+                Thread worker=new Thread(()->{try{mutateDetached(tm,b,"add",add);}catch(Throwable ex){fail("offThreadAdd",ex);}},"C3B2 unsupported mutation thread");
                 worker.start();worker.join();
                 if(!tms.dirty)throw new AssertionError("off-thread mutation did not invalidate");
                 metric("detached_off_thread_fallback");states.remove(tm);

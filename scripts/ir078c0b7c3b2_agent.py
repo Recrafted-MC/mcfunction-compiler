@@ -20,11 +20,11 @@ def prepare(root,src):
     guard='                            if(!query&&!parse&&!routing&&!collection&&!nativeRoute&&!handler&&!section&&!walk&&!lifecycle)return mv;'
     if guard not in agent: raise AssertionError("agent method filter changed")
     flags="""                            boolean mapType=name.equals("net/minecraft/util/ClassInstanceMultiMap");
-                            boolean mapMutation=mapType&&(method.equals("add")||method.equals("remove"))&&desc.equals("(Ljava/lang/Object;)Z");
                             boolean mapExposure=mapType&&(method.equals("getAllInstances")||method.equals("lithium$getOrCreateAllOfTypeRaw")||method.equals("lithium$replaceCollectionAndGet"));
-                            boolean mapHook=mapMutation||mapExposure;
+                            boolean mapHook=mapExposure;
+                            boolean sectionMutation=name.equals(SECTION)&&((method.equals("add")&&desc.equals("(Lnet/minecraft/world/level/entity/EntityAccess;)V"))||(method.equals("remove")&&desc.equals("(Lnet/minecraft/world/level/entity/EntityAccess;)Z"));
 """
-    agent=agent.replace(guard,flags+guard.replace("&&!lifecycle","&&!lifecycle&&!mapHook"))
+    agent=agent.replace(guard,flags+guard.replace("&&!lifecycle","&&!lifecycle&&!mapHook&&!sectionMutation"))
 
     # Inject the level-aware control hook before the existing selector scope begins.
     vc=agent.index("@Override public void visitCode()")
@@ -62,14 +62,15 @@ def prepare(root,src):
     pos=agent.index(walk)
     map_code="""                                    if(mapHook){
                                         super.visitVarInsn(Opcodes.ALOAD,0);
-                                        if(mapMutation){
-                                            super.visitVarInsn(Opcodes.ALOAD,1);
-                                            super.visitLdcInsn(method);
-                                            super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","beginMutation","(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V",false);
-                                        }else{
-                                            super.visitLdcInsn(method);
-                                            super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","expose","(Ljava/lang/Object;Ljava/lang/String;)V",false);
-                                        }
+                                        super.visitLdcInsn(method);
+                                        super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","expose","(Ljava/lang/Object;Ljava/lang/String;)V",false);
+                                    }
+                                    if(sectionMutation){
+                                        super.visitVarInsn(Opcodes.ALOAD,0);
+                                        super.visitFieldInsn(Opcodes.GETFIELD,SECTION,"storage","Lnet/minecraft/util/ClassInstanceMultiMap;");
+                                        super.visitVarInsn(Opcodes.ALOAD,1);
+                                        super.visitLdcInsn(method);
+                                        super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","beginMutation","(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V",false);
                                     }
 """
     agent=agent[:pos]+map_code+agent[pos:]
@@ -77,15 +78,25 @@ def prepare(root,src):
     insn=agent.index("@Override public void visitInsn(int opcode){")
     insn_end=insn+len("@Override public void visitInsn(int opcode){")
     mutation_code="""
-                                    if(mapMutation&&opcode==Opcodes.IRETURN){
-                                        super.visitInsn(Opcodes.DUP);
+                                    if(sectionMutation&&method.equals("add")&&opcode==Opcodes.RETURN){
+                                        super.visitInsn(Opcodes.ICONST_1);
                                         super.visitVarInsn(Opcodes.ALOAD,0);
+                                        super.visitFieldInsn(Opcodes.GETFIELD,SECTION,"storage","Lnet/minecraft/util/ClassInstanceMultiMap;");
                                         super.visitVarInsn(Opcodes.ALOAD,1);
                                         super.visitLdcInsn(method);
                                         super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","endMutation","(ZLjava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V",false);
                                     }
-                                    if(mapMutation&&opcode==Opcodes.ATHROW){
+                                    if(sectionMutation&&method.equals("remove")&&opcode==Opcodes.IRETURN){
+                                        super.visitInsn(Opcodes.DUP);
                                         super.visitVarInsn(Opcodes.ALOAD,0);
+                                        super.visitFieldInsn(Opcodes.GETFIELD,SECTION,"storage","Lnet/minecraft/util/ClassInstanceMultiMap;");
+                                        super.visitVarInsn(Opcodes.ALOAD,1);
+                                        super.visitLdcInsn(method);
+                                        super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","endMutation","(ZLjava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V",false);
+                                    }
+                                    if(sectionMutation&&opcode==Opcodes.ATHROW){
+                                        super.visitVarInsn(Opcodes.ALOAD,0);
+                                        super.visitFieldInsn(Opcodes.GETFIELD,SECTION,"storage","Lnet/minecraft/util/ClassInstanceMultiMap;");
                                         super.visitVarInsn(Opcodes.ALOAD,1);
                                         super.visitLdcInsn(method);
                                         super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","abortMutation","(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V",false);
