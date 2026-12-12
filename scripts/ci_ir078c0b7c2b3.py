@@ -47,11 +47,18 @@ for s,keys in expected.items():
         alloc=row["secondaryMetrics"].get("gc.alloc.rate.norm",{}).get("score")
         rows.append(dict(zip(["scenario","structure","geometry","workload"],key),ns_per_op=metric["score"],score_error=metric.get("scoreError"),speedup=base/metric["score"],bytes_per_op=alloc))
         audit_rows.append(a)
-# Positive and negative witnesses: dense tiny must enter spatial route, dense mixed must fall back at least once.
+# Positive and negative witnesses: all hybrids index dense tiny and fall back on sparse sections.
+# Dense S4J may legitimately use every one of the 64 cells (cap 128).
 for structure in ["S4H","S2H","S1H","S4J","S2J","S1J"]:
     tiny=next(a for a in audit_rows if (a["scenario"],a["structure"],a["geometry"],a["workload"])==("d4096",structure,"tiny","queryHeavy"))
     mixed=next(a for a in audit_rows if (a["scenario"],a["structure"],a["geometry"],a["workload"])==("d4096",structure,"mixed","queryHeavy"))
-    assert int(tiny["indexSections"])>0 and int(mixed["fallbackSections"])>0,structure
+    sparse=next(a for a in audit_rows if (a["scenario"],a["structure"],a["geometry"],a["workload"])==("d16",structure,"mixed","queryHeavy"))
+    assert int(tiny["indexSections"])>0,structure
+    assert int(sparse["fallbackSections"])>0 and int(sparse["indexSections"])==0,structure
+    if structure=="S4J":
+        assert int(mixed["fallbackSections"])==0 and int(mixed["indexSections"])>0,structure
+    else:
+        assert int(mixed["fallbackSections"])>0,structure
 out=pathlib.Path(sys.argv[2]);out.mkdir(parents=True,exist_ok=True)
 for name,records in [("timing.csv",rows),("audit.csv",audit_rows)]:
     with (out/name).open("w") as f:
