@@ -36,11 +36,11 @@ jobs:
           python3 scripts/relocate_selector_asm.py build/selector-agent-deps/runtime-asm.jar build/selector-agent-deps/selector-asm-relocated.jar
           python3 scripts/check_compiler_jar.py production
       - name: Run active qualification
-        run: python3 -u scripts/ci_ir078c0b7c3b2_active.py \${{ matrix.stack }}
+        run: python3 -u scripts/ci_ir078c0b7c3b2_active.py ${{ matrix.stack }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ir078c0b7c3b2-controlled-\${{ matrix.stack }}
+          name: ir078c0b7c3b2-controlled-${{ matrix.stack }}
           path: build/reports/COMPILER-IR-078C0B7C3B2/
           retention-days: 30
   summary:
