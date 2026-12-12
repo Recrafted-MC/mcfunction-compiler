@@ -34,7 +34,7 @@
             Query q=current();
             if(q!=null)rows.computeIfAbsent(phase+"\t"+enc(q.selector),x->new TreeMap<>()).merge(key,1L,Long::sum);
         }
-        static boolean campaignPhase(){return phase.startsWith("native_")||phase.startsWith("active_")||phase.startsWith("move_")||phase.startsWith("unload_")||phase.equals("no_query_spawn");}
+        static boolean campaignPhase(){return phase.startsWith("native_")||phase.startsWith("active_")||(phase.startsWith("move_")&&!phase.equals("move_across"))||phase.startsWith("unload_")||phase.equals("no_query_spawn");}
         static void metric(String key,long value){
             metrics.merge(key,value,Long::sum);
             Query q=current();

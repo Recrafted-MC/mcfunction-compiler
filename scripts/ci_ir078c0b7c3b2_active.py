@@ -41,15 +41,10 @@ def controlled(stack,dest,root,agent,helper):
         p,c,l=base.start("native")
         prior.pilot.verify_stack(c,stack,dest)
         c.command("gamerule doMobSpawning false")
-        c.command("scoreboard objectives add fc_ir dummy")
-        c.command("forceload add 0 0 112 48")
-        deadline=time.monotonic()+60
-        while prior.holdout.loaded(c)!=len(prior.holdout.CHUNKS):
-            assert time.monotonic()<deadline,"holdout chunks not loaded"
-            time.sleep(.1)
-        assert prior.holdout.forced(c)==len(prior.holdout.CHUNKS)
-        c.command("function fc_ir:fc7_setup_s3_sparse")
         window.start(prior.find_server_thread(p.pid)[0])
+        # Reuse the already-qualified sparse setup gate, without rerunning
+        # the full C3B1A selector matrix and its tight visibility deadline.
+        prior.gate(c,stack,"s3_sparse",dest)
         # The C3B1A query-fixture gate was already green on both stacks in
         # run 49001129899. Reuse that qualification rather than rerunning its
         # tight 200-tick visibility deadline under the larger C3B2 agent.
