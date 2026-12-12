@@ -19,6 +19,7 @@
         static final List<Object> sampleKeepAlive=new ArrayList<>();
         static Object fakePlayer,fakePlayerLevel,fakePlayerList;
         static java.util.List<?> fakePlayers;
+        static java.util.List<?> fakeLevelPlayers;
         static final class S {
             final long id=++nextId;
             IdentityHashMap<Object,Integer> counts;
@@ -403,15 +404,21 @@
             }
             if(mutable==null)throw new IllegalStateException("mutable PlayerList ServerPlayer collection unavailable");
             fakePlayer=p;fakePlayerLevel=level;fakePlayerList=pl;fakePlayers=mutable;playerCreated=true;
+            Object levelList=level.getClass().getMethod("players").invoke(level);
+            if(!(levelList instanceof java.util.List<?> rawLevelPlayers))throw new IllegalStateException("ServerLevel.players() is not mutable List");
+            @SuppressWarnings("unchecked") java.util.List<Object> mutableLevelPlayers=(java.util.List<Object>)rawLevelPlayers;
+            if(!mutableLevelPlayers.contains(p))mutableLevelPlayers.add(p);
+            fakeLevelPlayers=mutableLevelPlayers;
             metric("fake_player_created");
         }
         static void removeFakePlayer(){
             if(!playerCreated)return;
             try{
                 if(fakePlayers!=null)fakePlayers.remove(fakePlayer);
+                if(fakeLevelPlayers!=null)fakeLevelPlayers.remove(fakePlayer);
                 metric("fake_player_removed");
             }catch(Throwable e){fail("removeFakePlayer",e);}
-            finally{fakePlayer=null;fakePlayerLevel=null;fakePlayerList=null;fakePlayers=null;playerCreated=false;}
+            finally{fakePlayer=null;fakePlayerLevel=null;fakePlayerList=null;fakePlayers=null;fakeLevelPlayers=null;playerCreated=false;}
         }
         static void identityRegistryScan(Object level){
             if(identityScanDone)return;identityScanDone=true;
