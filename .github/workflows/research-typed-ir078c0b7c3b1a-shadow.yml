@@ -1,0 +1,63 @@
+name: IR-078C0B7C3B1A live mutation coverage closure
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir078c0b7c3b1a-shadow.yml']
+permissions:
+  contents: read
+jobs:
+  controlled:
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [lithium, lb113]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      ORG_GRADLE_PROJECT_fcIntegrationFixtures: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: gradle/actions/setup-gradle@v6
+      - run: |
+          python3 -m py_compile scripts/ci_ir078c0b7c3b1a_shadow.py
+          python3 -m unittest discover -s tests -p test_ir078c0b7c2a.py -v
+          python3 -m unittest discover -s tests -p test_ir078c0b7c1.py -v
+          python3 -c 'import sys; sys.path.insert(0,"scripts"); import ci_typed_ir078c0 as p; p.acquire()'
+          ./gradlew --no-daemon -PfcSelectorAgentAudit=true clean build copyIr078SelectorAgentAsm
+          python3 scripts/relocate_selector_asm.py build/selector-agent-deps/runtime-asm.jar build/selector-agent-deps/selector-asm-relocated.jar
+          python3 scripts/check_compiler_jar.py production
+      - run: python3 -u scripts/ci_ir078c0b7c3b1a_shadow.py ${{ matrix.stack }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078c0b7c3b1a-controlled-${{ matrix.stack }}
+          path: build/reports/
+          retention-days: 30
+  summary:
+    if: always()
+    needs: [controlled]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ir078c0b7c3b1a-controlled-*
+          path: raw
+      - run: python3 scripts/ci_ir078c0b7c3b1a_shadow.py summary raw
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078c0b7c3b1a-summary
+          path: build/reports/
+          retention-days: 30
