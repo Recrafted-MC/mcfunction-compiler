@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run the IR-078C0B7C3B2 active rejection qualification on one pinned stack."""
-import json,os,shutil,sys,tempfile
+import json,os,shutil,sys,tempfile,time
 from pathlib import Path
 
 import ci_ir078c0b7c3b1a_shadow as previous
@@ -41,7 +41,14 @@ def controlled(stack,dest,root,agent,helper):
         p,c,l=base.start("native")
         prior.pilot.verify_stack(c,stack,dest)
         c.command("gamerule doMobSpawning false")
+        c.command("scoreboard objectives add fc_ir dummy")
         c.command("forceload add 0 0 112 48")
+        deadline=time.monotonic()+60
+        while prior.holdout.loaded(c)!=len(prior.holdout.CHUNKS):
+            assert time.monotonic()<deadline,"holdout chunks not loaded"
+            time.sleep(.1)
+        assert prior.holdout.forced(c)==len(prior.holdout.CHUNKS)
+        c.command("function fc_ir:fc7_setup_s3_sparse")
         window.start(prior.find_server_thread(p.pid)[0])
         # The C3B1A query-fixture gate was already green on both stacks in
         # run 49001129899. Reuse that qualification rather than rerunning its
