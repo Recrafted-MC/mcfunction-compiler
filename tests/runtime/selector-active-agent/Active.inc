@@ -12,13 +12,16 @@
         static final List<String> errors=new ArrayList<>();
         static final Map<Object,java.lang.ref.WeakReference<Object>> samples=new IdentityHashMap<>();
         static long nextId;
-        static boolean registryReady,identityScanDone,playerAttempted,playerCreated;
+        static boolean registryReady,identityScanDone,playerAttempted,playerCreated,detachedDone;
+        static ClassLoader runtimeLoader;
+        static final List<String> mutations=new ArrayList<>();
         static Object fakePlayer,fakePlayerLevel,fakePlayerList;
         static java.util.List<?> fakePlayers;
         static final class S {
             final long id=++nextId;
             IdentityHashMap<Object,Integer> counts;
-            java.lang.ref.WeakReference<Object> baseRef,typedRef,sectionRef;
+            java.lang.ref.WeakReference<Object> baseRef,typedRef,sectionRef,targetEntity;
+            String visibilityOriginal;
             Thread owner;
             boolean exposed,dirty,busy;
             Object pendingEntity,pendingType;
@@ -145,7 +148,8 @@
         public static synchronized void beginMutation(Object map,Object entity,String op){
             try{
                 S s=states.get(map);
-                if(s==null||s.counts==null||s.exposed||s.dirty)return;
+                if(s==null){metric("mutation_without_summary");return;}
+                if(s.counts==null||s.exposed||s.dirty)return;
                 if(s.busy||Thread.currentThread()!=s.owner){dirty(s,"thread_or_reentry");return;}
                 java.util.List<?> b=base(map);
                 Class<?> ec=entityClass(map.getClass().getClassLoader());
@@ -178,6 +182,7 @@
                 }
                 metric("tracked_mutations");
                 metric(op+"_returned_"+returned);
+                mutations.add(phase+"\t"+s.id+"\t"+String.valueOf(s.pendingType)+"\t"+bd+"\t"+td+"\t"+returned+"\t"+(!s.dirty));
                 if(isEntity&&td!=0){
                     Object t=s.pendingType;
                     if(t==null){dirty(s,"mutation_type");return;}
@@ -198,6 +203,7 @@
         public static synchronized void observe(Collection<?> actual,Object section,Object map,Object test){
             if(current()==null)return;
             try{
+                runtimeLoader=map.getClass().getClassLoader();
                 if(!exactTest(test)){metric("observe_non_exact");return;}
                 S s=state(map);
                 if(s.exposed||s.dirty||s.busy){metric("observe_invalid");return;}
@@ -216,7 +222,9 @@
                     metric("native_observe_valid");
                 }
                 if(s.counts!=null&&!s.dirty){
-                    for(Object e:actual){Object t=type(e);samples.putIfAbsent(t,new java.lang.ref.WeakReference<>(e));}
+                    for(Object e:actual){Object t=type(e);samples.putIfAbsent(t,new java.lang.ref.WeakReference<>(e));
+                        try{Object tags=e.getClass().getMethod("getTags").invoke(e);if(tags instanceof Set<?> set&&set.contains("fc_c3b2_target"))s.targetEntity=new java.lang.ref.WeakReference<>(e);}catch(Throwable ignored){}
+                    }
                 }
             }catch(Throwable e){S s=states.get(map);if(s!=null)dirty(s,"observe_error");fail("observe",e);}
         }
@@ -292,10 +300,16 @@
         public static void nativeAbortCheck(){metric("native_abort_checks");}
         public static void nativeNext(){metric("native_iterator_next");}
         public static void beforeQuery(Object level){
+            runtimeLoader=level.getClass().getClassLoader();
             if(phase.equals("native_player_setup")&&!playerAttempted){
                 playerAttempted=true;
                 try{createFakePlayer(level);}catch(Throwable e){fail("createFakePlayer",e);}
             }
+            if(phase.equals("active_player_cleanup"))removeFakePlayer();
+            if(phase.equals("native_identity_scan"))identityRegistryScan(level);
+            if(phase.equals("native_detached_fixtures")&&!detachedDone){detachedDone=true;detachedFixtures(level);}
+            if(phase.endsWith("visibility_hide"))setVisibility("HIDDEN");
+            if(phase.endsWith("visibility_show"))visibilityControl();
         }
         static void createFakePlayer(Object level)throws Exception{
             ClassLoader loader=level.getClass().getClassLoader();
@@ -377,9 +391,10 @@
             try{
                 for(S s:states.values()){
                     Object section=s.sectionRef==null?null:s.sectionRef.get();
-                    if(section==null||s.counts==null||s.counts.isEmpty())continue;
+                    Object target=s.targetEntity==null?null:s.targetEntity.get();
+                    if(section==null||target==null)continue;
                     Object old=section.getClass().getMethod("getStatus").invoke(section);
-                    if(name.equals("HIDDEN"))s.pendingOp="visibility:"+String.valueOf(old);
+                    if(name.equals("HIDDEN"))s.visibilityOriginal=String.valueOf(old);
                     Object next=Enum.valueOf((Class)old.getClass(),name);
                     section.getClass().getMethod("updateChunkStatus",old.getClass()).invoke(section,next);
                     metric("visibility_"+name.toLowerCase(Locale.ROOT));
@@ -389,17 +404,16 @@
             }catch(Throwable e){fail("setVisibility",e);}
         }
         static void visibilityControl(){
-            if(phase.equals("active_visibility_hide"))setVisibility("HIDDEN");
-            if(phase.equals("active_visibility_show")){
+            if(phase.endsWith("visibility_show")){
                 for(S s:states.values()){
                     Object section=s.sectionRef==null?null:s.sectionRef.get();
-                    if(section==null||s.pendingOp==null||!s.pendingOp.startsWith("visibility:"))continue;
+                    if(section==null||s.visibilityOriginal==null)continue;
                     try{
-                        String old=s.pendingOp.substring("visibility:".length());
+                        String old=s.visibilityOriginal;
                         Object current=section.getClass().getMethod("getStatus").invoke(section);
                         Object next=Enum.valueOf((Class)current.getClass(),old);
                         section.getClass().getMethod("updateChunkStatus",current.getClass()).invoke(section,next);
-                        s.pendingOp=null;metric("visibility_restored");break;
+                        s.visibilityOriginal=null;metric("visibility_restored");break;
                     }catch(Throwable e){fail("restoreVisibility",e);}
                 }
             }
@@ -422,7 +436,9 @@
                 S s=state(m);s.counts=count(actual);s.owner=Thread.currentThread();s.baseRef=new java.lang.ref.WeakReference<>(base(m));s.typedRef=new java.lang.ref.WeakReference<>(typedRaw(m,ec));
                 add.invoke(m,a);if(s.counts.getOrDefault(type(a),0)!=3)throw new AssertionError("duplicate add not counted");
                 remove.invoke(m,a);if(s.counts.getOrDefault(type(a),0)!=2)throw new AssertionError("remove not counted");
-                boolean failed=(Boolean)remove.invoke(m,a);remove.invoke(m,a);remove.invoke(m,a);
+                remove.invoke(m,a);remove.invoke(m,a);
+                boolean failed=(Boolean)remove.invoke(m,a);
+                remove.invoke(m,b);
                 if(failed||!s.counts.isEmpty()||s.dirty)throw new AssertionError("failed remove/underflow");
                 metric("detached_duplicate_and_failed_remove");
                 states.remove(m);
@@ -451,12 +467,17 @@
                 }catch(java.lang.reflect.InvocationTargetException ex){if(!(ex.getCause() instanceof IllegalStateException))throw ex;}
                 if(!fns.exposed||!fns.dirty)throw new AssertionError("exception replacement not invalidated");
                 metric("detached_exception_replace_fallback");states.remove(fn);
+                Object tm=ctor.newInstance(entityAccess);add.invoke(tm,a);Collection<?> tma=(Collection<?>)find.invoke(tm,ec);
+                S tms=state(tm);tms.counts=count(tma);tms.owner=Thread.currentThread();tms.baseRef=new java.lang.ref.WeakReference<>(base(tm));tms.typedRef=new java.lang.ref.WeakReference<>(typedRaw(tm,ec));
+                Thread worker=new Thread(()->{try{add.invoke(tm,b);}catch(Throwable ex){fail("offThreadAdd",ex);}},"C3B2 unsupported mutation thread");
+                worker.start();worker.join();
+                if(!tms.dirty)throw new AssertionError("off-thread mutation did not invalidate");
+                metric("detached_off_thread_fallback");states.remove(tm);
                 metric("detached_fixtures_complete");
             }catch(Throwable e){fail("detachedFixtures",e);}
         }
-        static void weakKeyFixture(Object level){
+        static void weakKeyFixture(ClassLoader loader){
             try{
-                ClassLoader loader=level.getClass().getClassLoader();
                 Class<?> multi=Class.forName(MULTI,false,loader);
                 Class<?> access=Class.forName("net.minecraft.world.level.entity.EntityAccess",false,loader);
                 Object map=multi.getConstructor(Class.class).newInstance(access);
@@ -470,6 +491,7 @@
         public static synchronized void queryEnd(){ }
         public static synchronized void dump(Path root)throws Exception{
             removeFakePlayer();
+            if(runtimeLoader!=null)weakKeyFixture(runtimeLoader);
             StringBuilder h=new StringBuilder("metric\tvalue\n");
             for(var e:metrics.entrySet())h.append(e.getKey()).append('\t').append(e.getValue()).append('\n');
             Files.writeString(root.resolve("active-health.tsv"),h.toString());
@@ -480,8 +502,8 @@
             }
             Files.writeString(root.resolve("active-rows.tsv"),r.toString());
             Files.writeString(root.resolve("active-decisions.tsv"),"phase\tselector_b64\tstorage_id\ttype\tmaintained\toracle\tdecision\treason\tcollection_size\n"+String.join("\n",decisions)+"\n");
+            Files.writeString(root.resolve("active-mutations.tsv"),"phase\tstorage_id\ttype\tbase_delta\ttyped_delta\treturned\tvalid\n"+String.join("\n",mutations)+"\n");
             Files.writeString(root.resolve("active-errors.txt"),String.join("\n",errors));
             if(!identityScanDone)metric("identity_scan_not_run");
-            weakKeyFixture(Class.forName("net.minecraft.world.level.entity.EntityAccess").getClassLoader());
         }
     }
