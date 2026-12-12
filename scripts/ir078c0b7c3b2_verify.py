@@ -55,13 +55,13 @@ def verify(dest,report):
         if not p.get("trace_expected",True): continue
         n=by_phase.get((p["native_phase"],p["selector"]),[])
         a=by_phase.get((p["active_phase"],p["selector"]),[])
-        if len(n)!=1 or len(a)!=1:
+        if not n or len(n)!=len(a):
             raise AssertionError(f"{p['name']}: trace cardinality {len(n)}/{len(a)}")
-        n,a=n[0],a[0]
-        for field in ("returned_b64","candidates_b64","predicates","matched","returned","box_b64","native_spatial"):
-            if n.get(field)!=a.get(field):
-                raise AssertionError(f"{p['name']}: native/active trace mismatch {field}")
-        trace_checks.append(p["name"])
+        for index,(native_row,active_row) in enumerate(zip(n,a)):
+            for field in ("returned_b64","candidates_b64","predicates","matched","returned","box_b64","native_spatial"):
+                if native_row.get(field)!=active_row.get(field):
+                    raise AssertionError(f"{p['name']} trace {index}: native/active mismatch {field}")
+        trace_checks.append({"name":p["name"],"trace_rows":len(n)})
     rows=tsv(dest/"active-rows.tsv")
     rowmap={}
     for r in rows:
