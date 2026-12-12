@@ -182,7 +182,6 @@
                 }
                 metric("tracked_mutations");
                 metric(op+"_returned_"+returned);
-                mutations.add(phase+"\t"+s.id+"\t"+String.valueOf(s.pendingType)+"\t"+bd+"\t"+td+"\t"+returned+"\t"+(!s.dirty));
                 if(isEntity&&td!=0){
                     Object t=s.pendingType;
                     if(t==null){dirty(s,"mutation_type");return;}
@@ -193,6 +192,7 @@
                 }else metric("tracked_noop_or_nonentity");
                 if(!equal(s.counts,count(typed))||!sameOrder(entityFilter(b,ec),typed)||byClass(map).get(baseClass(map))!=b)
                     dirty(s,"mutation_reconcile");
+                mutations.add(phase+"\t"+s.id+"\t"+String.valueOf(s.pendingType)+"\t"+bd+"\t"+td+"\t"+returned+"\t"+(!s.dirty));
                 s.pendingEntity=null;s.pendingType=null;s.pendingOp=null;
             }catch(Throwable e){S s=states.get(map);if(s!=null)dirty(s,"mutation_end_error");fail("endMutation",e);}
         }
@@ -335,13 +335,14 @@
             }
             if(p==null)throw new IllegalStateException("ServerPlayer constructor not found");
             p.getClass().getMethod("setPos",double.class,double.class,double.class).invoke(p,200.5,72.5,200.5);
+            fakePlayer=p;fakePlayerLevel=level;playerCreated=true;
             level.getClass().getMethod("addNewPlayer",sp).invoke(level,p);
             Object pl=server.getClass().getMethod("getPlayerList").invoke(server);
             Object list=pl.getClass().getMethod("getPlayers").invoke(pl);
             if(!(list instanceof java.util.List<?>))throw new IllegalStateException("PlayerList.getPlayers is not a List");
             @SuppressWarnings("unchecked") java.util.List<Object> mutable=(java.util.List<Object>)list;
             if(!mutable.contains(p))mutable.add(p);
-            fakePlayer=p;fakePlayerLevel=level;fakePlayerList=pl;fakePlayers=mutable;playerCreated=true;
+            fakePlayerList=pl;fakePlayers=mutable;
             metric("fake_player_created");
         }
         static void removeFakePlayer(){
@@ -385,6 +386,16 @@
                 }
                 metrics.put("registry_factory_instances_created",(long)made);
                 if(!metrics.containsKey("same_java_class_distinct_types"))metric("same_java_class_pair_unavailable");
+                Class<?> iface=Class.forName("net.minecraft.world.level.entity.EntityTypeTest",false,loader);
+                Class<?> ec=entityClass(loader);
+                Object proxy=java.lang.reflect.Proxy.newProxyInstance(loader,new Class[]{iface},(p,m,a)->{
+                    if(m.getName().equals("getBaseClass"))return ec;
+                    if(m.getName().equals("tryCast"))return a==null||a.length==0?null:a[0];
+                    if(m.getName().equals("toString"))return "C3B2 custom EntityTypeTest";
+                    return null;
+                });
+                if(exactTest(proxy))throw new AssertionError("custom EntityTypeTest passed exact gate");
+                metric("custom_test_guard_pass");
             }catch(Throwable e){fail("identityRegistryScan",e);}
         }
         static void setVisibility(String name){
@@ -394,7 +405,7 @@
                     Object target=s.targetEntity==null?null:s.targetEntity.get();
                     if(section==null||target==null)continue;
                     Object old=section.getClass().getMethod("getStatus").invoke(section);
-                    if(name.equals("HIDDEN"))s.visibilityOriginal=String.valueOf(old);
+                    if(name.equals("HIDDEN")){if(s.visibilityOriginal!=null)continue;s.visibilityOriginal=String.valueOf(old);}
                     Object next=Enum.valueOf((Class)old.getClass(),name);
                     section.getClass().getMethod("updateChunkStatus",old.getClass()).invoke(section,next);
                     metric("visibility_"+name.toLowerCase(Locale.ROOT));
@@ -492,6 +503,7 @@
         public static synchronized void dump(Path root)throws Exception{
             removeFakePlayer();
             if(runtimeLoader!=null)weakKeyFixture(runtimeLoader);
+            if(!identityScanDone)metric("identity_scan_not_run");
             StringBuilder h=new StringBuilder("metric\tvalue\n");
             for(var e:metrics.entrySet())h.append(e.getKey()).append('\t').append(e.getValue()).append('\n');
             Files.writeString(root.resolve("active-health.tsv"),h.toString());
@@ -504,6 +516,5 @@
             Files.writeString(root.resolve("active-decisions.tsv"),"phase\tselector_b64\tstorage_id\ttype\tmaintained\toracle\tdecision\treason\tcollection_size\n"+String.join("\n",decisions)+"\n");
             Files.writeString(root.resolve("active-mutations.tsv"),"phase\tstorage_id\ttype\tbase_delta\ttyped_delta\treturned\tvalid\n"+String.join("\n",mutations)+"\n");
             Files.writeString(root.resolve("active-errors.txt"),String.join("\n",errors));
-            if(!identityScanDone)metric("identity_scan_not_run");
         }
     }
