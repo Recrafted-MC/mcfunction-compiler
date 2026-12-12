@@ -25,6 +25,7 @@ def lifecycle(c,stack_name,window,dest):
     return result
 
 def setup_gate(c,stack,layout,dest):
+    base=prior.fixture.base
     c.command("tick unfreeze")
     prior.switch(c,stack,"native")
     deadline=time.monotonic()+60
