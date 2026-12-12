@@ -235,7 +235,12 @@
                 }
                 if(s.counts!=null&&!s.dirty){
                     for(Object e:actual){Object t=type(e);samples.putIfAbsent(t,new java.lang.ref.WeakReference<>(e));
-                        try{Object tags=e.getClass().getMethod("getTags").invoke(e);if(tags instanceof Set<?> set&&set.contains("fc_c3b2_target"))s.targetEntity=new java.lang.ref.WeakReference<>(e);}catch(Throwable ignored){}
+                        try{
+                            Object tags;
+                            try{tags=e.getClass().getMethod("entityTags").invoke(e);}
+                            catch(NoSuchMethodException legacy){tags=e.getClass().getMethod("getTags").invoke(e);}
+                            if(tags instanceof Set<?> set&&set.contains("fc_c3b2_target"))s.targetEntity=new java.lang.ref.WeakReference<>(e);
+                        }catch(Throwable ignored){}
                     }
                 }
             }catch(UnsupportedOperationException e){
