@@ -18,98 +18,101 @@ def prepare(root,src):
 
     agent=(arch/"IR078SelectorAgent.java").read_text()
     guard='                            if(!query&&!parse&&!routing&&!collection&&!nativeRoute&&!handler&&!section&&!walk&&!lifecycle)return mv;'
-    if guard not in agent: raise AssertionError("agent filter changed")
+    if guard not in agent: raise AssertionError("agent method filter changed")
     flags="""                            boolean mapType=name.equals("net/minecraft/util/ClassInstanceMultiMap");
                             boolean mapMutation=mapType&&(method.equals("add")||method.equals("remove"))&&desc.equals("(Ljava/lang/Object;)Z");
                             boolean mapExposure=mapType&&(method.equals("getAllInstances")||method.equals("lithium$getOrCreateAllOfTypeRaw")||method.equals("lithium$replaceCollectionAndGet"));
                             boolean mapHook=mapMutation||mapExposure;
 """
     agent=agent.replace(guard,flags+guard.replace("&&!lifecycle","&&!lifecycle&&!mapHook"))
-    query_needle="""                                if(query){
-                                    super.visitVarInsn(ALOAD,0);"""
-    query_code="""                                if(query){
-                                    super.visitVarInsn(ALOAD,2);
-                                    super.visitMethodInsn(INVOKESTATIC,HELPER+"$Active","beforeQuery","(Ljava/lang/Object;)V",false);
-                                }
-"""
-    if query_needle not in agent: raise AssertionError("query entry hook missing")
-    agent=agent.replace(query_needle,query_code+query_needle,1)
-    section_old="""                                if(section){
-                                    super.visitVarInsn(ALOAD,0);
-                                    super.visitMethodInsn(INVOKEVIRTUAL,SECTION,"size","()I",false);
-                                    call("section","(I)V");
-                                }"""
-    section_new="""                                if(section){
-                                    super.visitVarInsn(ALOAD,0);
-                                    super.visitMethodInsn(INVOKEVIRTUAL,SECTION,"size","()I",false);
-                                    call("section","(I)V");
-                                    Label nativeSection=new Label();
-                                    super.visitVarInsn(ALOAD,0);
-                                    super.visitVarInsn(ALOAD,0);
-                                    super.visitFieldInsn(GETFIELD,SECTION,"storage","Lnet/minecraft/util/ClassInstanceMultiMap;");
-                                    super.visitVarInsn(ALOAD,1);
-                                    super.visitMethodInsn(INVOKESTATIC,HELPER+"$Active","tryReject","(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Z",false);
-                                    super.visitJumpInsn(IFEQ,nativeSection);
-                                    super.visitFieldInsn(GETSTATIC,"net/minecraft/util/Continuation","CONTINUE","Lnet/minecraft/util/Continuation;");
-                                    super.visitInsn(ARETURN);
-                                    super.visitLabel(nativeSection);
-                                }"""
-    if section_old not in agent: raise AssertionError("typed section hook missing")
-    agent=agent.replace(section_old,section_new,1)
-    walk_needle="                                if(walk){"
-    map_code="""                                if(mapHook){
-                                    super.visitVarInsn(ALOAD,0);
-                                    if(mapMutation){
-                                        super.visitVarInsn(ALOAD,1);
-                                        super.visitLdcInsn(method);
-                                        super.visitMethodInsn(INVOKESTATIC,HELPER+"$Active","beginMutation","(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V",false);
-                                    }else{
-                                        super.visitLdcInsn(method);
-                                        super.visitMethodInsn(INVOKESTATIC,HELPER+"$Active","expose","(Ljava/lang/Object;Ljava/lang/String;)V",false);
+
+    # Inject the level-aware control hook before the existing selector scope begins.
+    vc=agent.index("@Override public void visitCode()")
+    qpos=agent.index("                                    if(query){",vc)
+    agent=agent[:qpos]+"""                                    if(query){
+                                        super.visitVarInsn(Opcodes.ALOAD,2);
+                                        super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","beforeQuery","(Ljava/lang/Object;)V",false);
                                     }
-                                }
+"""+agent[qpos:]
+
+    old="""                                    if(section){
+                                        super.visitVarInsn(Opcodes.ALOAD,0);
+                                        super.visitMethodInsn(Opcodes.INVOKEVIRTUAL,SECTION,"size","()I",false);
+                                        call("section","(I)V");
+                                    }"""
+    new="""                                    if(section){
+                                        super.visitVarInsn(Opcodes.ALOAD,0);
+                                        super.visitMethodInsn(Opcodes.INVOKEVIRTUAL,SECTION,"size","()I",false);
+                                        call("section","(I)V");
+                                        Label nativeSection=new Label();
+                                        super.visitVarInsn(Opcodes.ALOAD,0);
+                                        super.visitVarInsn(Opcodes.ALOAD,0);
+                                        super.visitFieldInsn(Opcodes.GETFIELD,SECTION,"storage","Lnet/minecraft/util/ClassInstanceMultiMap;");
+                                        super.visitVarInsn(Opcodes.ALOAD,1);
+                                        super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","tryReject","(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Z",false);
+                                        super.visitJumpInsn(Opcodes.IFEQ,nativeSection);
+                                        super.visitFieldInsn(Opcodes.GETSTATIC,"net/minecraft/util/Continuation","CONTINUE","Lnet/minecraft/util/Continuation;");
+                                        super.visitInsn(Opcodes.ARETURN);
+                                        super.visitLabel(nativeSection);
+                                    }"""
+    if old not in agent: raise AssertionError("typed section entry block missing")
+    agent=agent.replace(old,new,1)
+
+    walk="                                    if(walk)call("
+    pos=agent.index(walk)
+    map_code="""                                    if(mapHook){
+                                        super.visitVarInsn(Opcodes.ALOAD,0);
+                                        if(mapMutation){
+                                            super.visitVarInsn(Opcodes.ALOAD,1);
+                                            super.visitLdcInsn(method);
+                                            super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","beginMutation","(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V",false);
+                                        }else{
+                                            super.visitLdcInsn(method);
+                                            super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","expose","(Ljava/lang/Object;Ljava/lang/String;)V",false);
+                                        }
+                                    }
 """
-    if walk_needle not in agent: raise AssertionError("map entry hook missing")
-    agent=agent.replace(walk_needle,map_code+walk_needle,1)
-    insn_old="""                            @Override public void visitInsn(int opcode){
-                                if(query&&(opcode==IRETURN||opcode==ARETURN))call("end","(Ljava/lang/Object;)V");"""
-    insn_new="""                            @Override public void visitInsn(int opcode){
-                                if(mapMutation&&opcode==IRETURN){
-                                    super.visitInsn(DUP);
-                                    super.visitVarInsn(ALOAD,0);
-                                    super.visitVarInsn(ALOAD,1);
-                                    super.visitLdcInsn(method);
-                                    super.visitMethodInsn(INVOKESTATIC,HELPER+"$Active","endMutation","(ZLjava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V",false);
-                                }
-                                if(mapMutation&&opcode==ATHROW){
-                                    super.visitVarInsn(ALOAD,0);
-                                    super.visitVarInsn(ALOAD,1);
-                                    super.visitLdcInsn(method);
-                                    super.visitMethodInsn(INVOKESTATIC,HELPER+"$Active","abortMutation","(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V",false);
-                                }
-                                if(query&&(opcode==IRETURN||opcode==ARETURN))call("end","(Ljava/lang/Object;)V");"""
-    if insn_old not in agent: raise AssertionError("mutation return hook missing")
-    agent=agent.replace(insn_old,insn_new,1)
-    method_needle="""                                super.visitMethodInsn(opcode,owner,m,d,itf);
-                                if(collection&&m.equals("next")"""
-    method_code="""                                super.visitMethodInsn(opcode,owner,m,d,itf);
-                                if(section&&owner.equals("net/minecraft/util/ClassInstanceMultiMap")&&m.equals("find")&&d.equals("(Ljava/lang/Class;)Ljava/util/Collection;")){
-                                    super.visitInsn(DUP);
-                                    super.visitVarInsn(ALOAD,0);
-                                    super.visitVarInsn(ALOAD,0);
-                                    super.visitFieldInsn(GETFIELD,SECTION,"storage","Lnet/minecraft/util/ClassInstanceMultiMap;");
-                                    super.visitVarInsn(ALOAD,1);
-                                    super.visitMethodInsn(INVOKESTATIC,HELPER+"$Active","observe","(Ljava/util/Collection;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V",false);
-                                    super.visitMethodInsn(INVOKESTATIC,HELPER+"$Active","nativeFind","()V",false);
-                                }
-                                if(section&&owner.equals("net/minecraft/world/level/entity/EntityTypeTest")&&m.equals("tryCast"))super.visitMethodInsn(INVOKESTATIC,HELPER+"$Active","nativeTryCast","()V",false);
-                                if(section&&owner.equals("net/minecraft/world/phys/AABB")&&m.equals("intersects")&&d.equals("(Lnet/minecraft/world/phys/AABB;)Z"))super.visitMethodInsn(INVOKESTATIC,HELPER+"$Active","nativeAabb","()V",false);
-                                if(section&&owner.equals("net/minecraft/util/AbortableIterationConsumer")&&m.equals("accept"))super.visitMethodInsn(INVOKESTATIC,HELPER+"$Active","nativeAccept","()V",false);
-                                if(section&&owner.equals("net/minecraft/util/Continuation")&&m.equals("shouldAbort"))super.visitMethodInsn(INVOKESTATIC,HELPER+"$Active","nativeAbortCheck","()V",false);
-                                if(section&&owner.equals("java/util/Iterator")&&m.equals("next"))super.visitMethodInsn(INVOKESTATIC,HELPER+"$Active","nativeNext","()V",false);
-                                if(collection&&m.equals("next")"""
-    if method_needle not in agent: raise AssertionError("native method counters hook missing")
-    agent=agent.replace(method_needle,method_code,1)
+    agent=agent[:pos]+map_code+agent[pos:]
+
+    insn=agent.index("@Override public void visitInsn(int opcode){")
+    insn_end=insn+len("@Override public void visitInsn(int opcode){")
+    mutation_code="""
+                                    if(mapMutation&&opcode==Opcodes.IRETURN){
+                                        super.visitInsn(Opcodes.DUP);
+                                        super.visitVarInsn(Opcodes.ALOAD,0);
+                                        super.visitVarInsn(Opcodes.ALOAD,1);
+                                        super.visitLdcInsn(method);
+                                        super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","endMutation","(ZLjava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V",false);
+                                    }
+                                    if(mapMutation&&opcode==Opcodes.ATHROW){
+                                        super.visitVarInsn(Opcodes.ALOAD,0);
+                                        super.visitVarInsn(Opcodes.ALOAD,1);
+                                        super.visitLdcInsn(method);
+                                        super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","abortMutation","(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)V",false);
+                                    }
+"""
+    agent=agent[:insn_end]+mutation_code+agent[insn_end:]
+
+    mi=agent.index("@Override public void visitMethodInsn")
+    callpos=agent.index("                                    super.visitMethodInsn(opcode,owner,m,d,itf);",mi)
+    callend=callpos+len("                                    super.visitMethodInsn(opcode,owner,m,d,itf);")
+    native_code="""
+                                    if(section&&owner.equals("net/minecraft/util/ClassInstanceMultiMap")&&m.equals("find")&&d.equals("(Ljava/lang/Class;)Ljava/util/Collection;")){
+                                        super.visitInsn(Opcodes.DUP);
+                                        super.visitVarInsn(Opcodes.ALOAD,0);
+                                        super.visitVarInsn(Opcodes.ALOAD,0);
+                                        super.visitFieldInsn(Opcodes.GETFIELD,SECTION,"storage","Lnet/minecraft/util/ClassInstanceMultiMap;");
+                                        super.visitVarInsn(Opcodes.ALOAD,1);
+                                        super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","observe","(Ljava/util/Collection;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V",false);
+                                        super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","nativeFind","()V",false);
+                                    }
+                                    if(section&&owner.equals("net/minecraft/world/level/entity/EntityTypeTest")&&m.equals("tryCast"))super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","nativeTryCast","()V",false);
+                                    if(section&&owner.equals("net/minecraft/world/phys/AABB")&&m.equals("intersects")&&d.equals("(Lnet/minecraft/world/phys/AABB;)Z"))super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","nativeAabb","()V",false);
+                                    if(section&&owner.equals("net/minecraft/util/AbortableIterationConsumer")&&m.equals("accept"))super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","nativeAccept","()V",false);
+                                    if(section&&owner.equals("net/minecraft/util/Continuation")&&m.equals("shouldAbort"))super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","nativeAbortCheck","()V",false);
+                                    if(section&&owner.equals("java/util/Iterator")&&m.equals("next"))super.visitMethodInsn(Opcodes.INVOKESTATIC,HELPER+"$Active","nativeNext","()V",false);
+"""
+    agent=agent[:callend]+native_code+agent[callend:]
     (src/"IR078SelectorCounters.java").write_text(helper)
     (src/"IR078SelectorAgent.java").write_text(agent)
     return census.build_agent(root,src)
