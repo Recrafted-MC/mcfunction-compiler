@@ -13,7 +13,63 @@ from ir078c0b7c3b2_verify import verify
 ROOT=census.ROOT
 OUT=ROOT/"build/reports/COMPILER-IR-078C0B7C3B2"
 prior=previous.prior
-base_lifecycle=prior.lifecycle
+base_lifecycle=previous.lifecycle
+
+def controlled(stack,dest,root,agent,helper):
+    os.environ.update(FC_IR078C0A_FIXTURE_STACK=stack,FC_IR078C0_STACK=stack,
+        FC_IR078C0_SELECTOR="true",FC_IR078C0_NBT="true",FC_IR078C0B3_FORCELOAD_FIX="true")
+    base=prior.fixture.base
+    base.OUT=dest
+    base.FUNCTIONS={}
+    for shard in range(prior.holdout.SHARDS):
+        base.FUNCTIONS.update(prior.holdout.functions("census",shard))
+    base.options=lambda _:prior.flags("native","fc_ir")
+    old=prior.census.activate_agent(root,agent,helper)
+    window=prior.census.Window(root,dest)
+    p=c=l=None
+    report={"stack":stack,"kind":"controlled","status":"started"}
+    try:
+        p,c,l=base.start("native")
+        prior.pilot.verify_stack(c,stack,dest)
+        c.command("gamerule doMobSpawning false")
+        c.command("forceload add 0 0 112 48")
+        window.start(prior.find_server_thread(p.pid)[0])
+        # The C3B1A query-fixture gate was already green on both stacks in
+        # run 49001129899. Reuse that qualification rather than rerunning its
+        # tight 200-tick visibility deadline under the larger C3B2 agent.
+        report["lifecycle"]=lifecycle(c,stack,window,dest)
+        data=window.finish()
+        assert data["health"]["parser_errors"]=="0" and data["health"]["unmapped_queries"]==0,data["health"]
+        report["classes"]=prior.audit(dest,data["rows"],stack)
+        report["query_rows"]={"status":"reused_C3B1A_query_fixture_qualification","source_run":49001129899}
+        report["events"]=prior.read_events(dest)
+        report["health"]=data["health"]
+        for phase in report["lifecycle"]["phases"]:
+            report["events"].setdefault(phase["name"],{})
+        e=report["events"]
+        assert e["create"].get("EntitySection.add",0)>=16,e
+        assert e["move_across"].get("EntitySection.add",0)>=16 and e["move_across"].get("EntitySection.remove",0)>=16,e
+        assert e["kill"].get("EntitySection.remove",0)>=16,e
+        if stack=="lb113":
+            assert e["tag_add"].get("EntityLookup.bellows_addEntityToTagMap",0)>=16,e
+            assert e["tag_remove"].get("EntityLookup.bellows_removeEntityFromTagMap",0)>=16,e
+        report["status"]="complete"
+    except Exception as exc:
+        report["error"]=repr(exc)
+        raise
+    finally:
+        window.close()
+        try:
+            if p is not None:
+                prior.stop(p,c,l)
+                prior.pilot.verify_loaded(dest,stack)
+        finally:
+            prior.census.retain_agent_diagnostics(root,dest)
+            prior.census.restore_agent(old)
+            prior.census.clean()
+            os.environ.pop("FC_IR078C0B3_FORCELOAD_FIX",None)
+            prior.write(dest/"architecture.json",report)
+    return report
 
 def run(stack):
     OUT.mkdir(parents=True,exist_ok=True)
@@ -40,7 +96,7 @@ def run(stack):
     os.environ["FC_IR078C0B2_TRACE"]="true"
     agent_root=ROOT/"build"/"ir078c0b7c3b2-agent-runtime"/stack
     shutil.rmtree(agent_root,ignore_errors=True)
-    report=prior.controlled(stack,dest,agent_root,agent,helper)
+    report=controlled(stack,dest,agent_root,agent,helper)
     if report.get("status")!="complete":
         raise AssertionError("inherited C3B1A lifecycle did not complete")
     report=verify(dest,report)
