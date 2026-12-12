@@ -41,6 +41,7 @@ def controlled(stack,dest,root,agent,helper):
         p,c,l=base.start("native")
         prior.pilot.verify_stack(c,stack,dest)
         c.command("gamerule doMobSpawning false")
+        c.command("forceload add 0 0 112 48")
         window.start(prior.find_server_thread(p.pid)[0])
         # Reuse the already-qualified sparse setup gate, without rerunning
         # the full C3B1A selector matrix and its tight visibility deadline.
