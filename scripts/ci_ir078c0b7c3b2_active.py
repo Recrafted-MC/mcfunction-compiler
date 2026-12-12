@@ -39,9 +39,9 @@ def setup_gate(c,stack,layout,dest):
     samples=[]
     while True:
         row={"loaded":prior.holdout.loaded(c),
-             "all":prior.read_count(c,"@e[tag=fc7_all]"),
-             "tagged":prior.read_count(c,"@e[tag=fc7_target]"),
-             "local":prior.read_count(c,selector)}
+             "all":prior.holdout.read_count(c,"@e[tag=fc7_all]"),
+             "tagged":prior.holdout.read_count(c,"@e[tag=fc7_target]"),
+             "local":prior.holdout.read_count(c,selector)}
         row["ready"]=row["loaded"]==len(prior.holdout.CHUNKS) and row["all"]==total+decoys and row["tagged"]==total and row["local"]==local
         samples.append(row)
         if row["ready"]:break
