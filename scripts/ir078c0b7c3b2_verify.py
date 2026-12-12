@@ -22,12 +22,27 @@ def verify(dest,report):
     missing=[k for k in required if health.get(k,0)<=0]
     if missing: raise AssertionError("missing active witnesses: "+repr(missing))
     if health.get("errors",0): raise AssertionError("active helper errors: "+str(health["errors"]))
-    for k in ("fallback_oracle_mismatch","fallback_count_mismatch","fallback_order"):
-        if health.get(k,0) and k!="fallback_order": raise AssertionError("unsafe oracle mismatch: "+k)
+    if health.get("fallback_oracle_mismatch",0):
+        raise AssertionError("unsafe oracle mismatch: fallback_oracle_mismatch")
+    decisions=tsv(dest/"active-decisions.tsv")
+    count_mismatch=[d for d in decisions if d["reason"]=="count_mismatch"]
+    count_mismatch_n=health.get("fallback_count_mismatch",0)
+    if count_mismatch_n:
+        if (count_mismatch_n!=1 or len(count_mismatch)!=1 or
+            count_mismatch[0]["phase"]!="active_bypass_typed" or
+            health.get("bypass_injected",0)!=1 or health.get("bypass_restored",0)!=1):
+            raise AssertionError("unexpected count mismatch outside the injected-and-restored bypass fixture")
+    elif count_mismatch:
+        raise AssertionError("count-mismatch decision lacks corresponding health metric")
+    order_mismatch=[d for d in decisions if d["reason"]=="order"]
+    if health.get("fallback_order",0) and not (
+        health.get("fallback_order",0)==len(order_mismatch) and
+        all(d["phase"]=="active_bypass_typed" for d in order_mismatch) and
+        health.get("bypass_injected",0)==1 and health.get("bypass_restored",0)==1
+    ):
+        raise AssertionError("unexpected order mismatch outside the injected-and-restored bypass fixture")
     if health["active_rejections"]!=health["oracle_absent"]:
         raise AssertionError("active rejection not independently proven absent")
-    if health.get("same_java_class_distinct_types",0)==0:
-        health["same_java_class_pair_status"]="no duplicate concrete entity class found in pinned registry"
     traces=tsv(dest/"query-trace.tsv")
     by_phase={}
     for r in traces:
