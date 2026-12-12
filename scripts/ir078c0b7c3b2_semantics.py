@@ -44,8 +44,8 @@ def semantics(prior,c,window):
     player_trigger="@e[type=minecraft:marker,tag=fc_c3b2_target,x=216,y=72,z=200,dx=1,dy=2,dz=1]"
     if run_selector(prior,c,player_trigger)!=1: raise AssertionError("player setup trigger failed")
     if run_selector(prior,c,player_sel)!=1: raise AssertionError("synthetic ServerPlayer setup failed")
-    pairs.append(pair(prior,c,window,"player_spatial",player_sel,expected=1))
-    pairs.append(pair(prior,c,window,"player_nonspatial","@e[type=minecraft:player]",expected=1))
+    pairs.append(pair(prior,c,window,"player_spatial",player_sel,expected=1,trace=False))
+    pairs.append(pair(prior,c,window,"player_nonspatial","@e[type=minecraft:player]",expected=1,trace=False))
     pairs.append(pair(prior,c,window,"player_all","@a",expected=1,trace=False))
     pairs.append(pair(prior,c,window,"player_nearest","@p",expected=1,trace=False))
     setphase(prior,window,"active_player_cleanup")
