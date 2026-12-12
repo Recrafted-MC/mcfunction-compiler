@@ -14,7 +14,7 @@ def verify(dest,report):
         "fallback_exposed","injected_live_exposure_all","injected_live_exposure_typed",
         "detached_duplicate_and_failed_remove","detached_raw_same_size_fallback",
         "detached_raw_typed_fallback","detached_array_replace_fallback",
-        "detached_exception_replace_fallback","detached_off_thread_fallback",
+        "detached_exception_replace_fallback","detached_off_thread_fallback","detached_reentrant_fallback",
         "detached_fixtures_complete","custom_test_guard_pass","identity_key_pair_pass",
         "weak_key_collected","no_query_control_pass","bypass_injected","bypass_restored",
         "visibility_hidden","visibility_restored","fake_player_created","fake_player_removed"

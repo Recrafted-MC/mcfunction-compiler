@@ -503,6 +503,11 @@
                 worker.start();worker.join();
                 if(!tms.dirty)throw new AssertionError("off-thread mutation did not invalidate");
                 metric("detached_off_thread_fallback");states.remove(tm);
+                Object rm=ctor.newInstance(entityAccess);add.invoke(rm,a);Collection<?> rma=(Collection<?>)find.invoke(rm,ec);
+                S rms=state(rm);rms.counts=count(rma);rms.owner=Thread.currentThread();rms.baseRef=new java.lang.ref.WeakReference<>(base(rm));rms.typedRef=new java.lang.ref.WeakReference<>(typedRaw(rm,ec));
+                beginMutation(rm,a,"add");beginMutation(rm,b,"add");
+                if(!rms.dirty)throw new AssertionError("reentrant mutation did not invalidate");
+                metric("detached_reentrant_fallback");states.remove(rm);
                 metric("detached_fixtures_complete");
             }catch(Throwable e){fail("detachedFixtures",e);}
         }
