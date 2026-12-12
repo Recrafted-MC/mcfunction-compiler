@@ -364,9 +364,21 @@
             }
             if(p==null)throw new IllegalStateException("ServerPlayer constructor not found");
             p.getClass().getMethod("setPos",double.class,double.class,double.class).invoke(p,200.5,72.5,200.5);
-            // Player-only selectors enumerate PlayerList directly. Keep this synthetic
-            // ServerPlayer out of world tracking: without a real network connection,
-            // ChunkMap would attempt to send packets through a null connection.
+            // Supply a real listener/Connection pair so Minecraft's PlayerList tick
+            // never dereferences a null player.connection. The fixture remains out of
+            // world tracking; player-only selectors enumerate PlayerList.
+            Class<?> flowClass=Class.forName("net.minecraft.network.protocol.PacketFlow",false,loader);
+            Object serverbound=Enum.valueOf((Class)flowClass,"SERVERBOUND");
+            Class<?> connectionClass=Class.forName("net.minecraft.network.Connection",false,loader);
+            Object connection=connectionClass.getConstructor(flowClass).newInstance(serverbound);
+            Class<?> cookieClass=Class.forName("net.minecraft.server.network.CommonListenerCookie",false,loader);
+            Object cookie=cookieClass.getMethod("createInitial",gp,boolean.class).invoke(null,profile,false);
+            Class<?> serverClass=Class.forName("net.minecraft.server.MinecraftServer",false,loader);
+            Class<?> listenerClass=Class.forName("net.minecraft.server.network.ServerGamePacketListenerImpl",false,loader);
+            Object listener=listenerClass.getConstructor(serverClass,connectionClass,sp,cookieClass).newInstance(server,connection,p,cookie);
+            try{connectionClass.getMethod("setListener",Class.forName("net.minecraft.network.PacketListener",false,loader)).invoke(connection,listener);}catch(NoSuchMethodException ignored){}
+            java.lang.reflect.Field connectionField=p.getClass().getField("connection");
+            connectionField.set(p,listener);
             Object pl=server.getClass().getMethod("getPlayerList").invoke(server);
             java.util.List<Object> mutable=null;
             Object list=pl.getClass().getMethod("getPlayers").invoke(pl);
