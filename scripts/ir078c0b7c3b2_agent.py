@@ -54,6 +54,9 @@ def prepare(root,src):
                                         super.visitFieldInsn(Opcodes.GETSTATIC,"net/minecraft/util/Continuation","CONTINUE","Lnet/minecraft/util/Continuation;");
                                         super.visitInsn(Opcodes.ARETURN);
                                         super.visitLabel(nativeSection);
+                                        // The method keeps existing stack-map frames (COMPUTE_MAXS only).
+                                        // This new target has the unchanged entry locals and an empty stack.
+                                        super.visitFrame(Opcodes.F_SAME,0,null,0,null);
                                     }"""
     if old not in agent: raise AssertionError("typed section entry block missing")
     agent=agent.replace(old,new,1)
