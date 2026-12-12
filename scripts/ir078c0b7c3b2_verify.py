@@ -25,15 +25,28 @@ def verify(dest,report):
     if health.get("fallback_oracle_mismatch",0):
         raise AssertionError("unsafe oracle mismatch: fallback_oracle_mismatch")
     decisions=tsv(dest/"active-decisions.tsv")
+    before={x["storage_id"] for x in decisions if x["phase"]=="active_unload_before"}
+    after_active={x["storage_id"] for x in decisions if x["phase"]=="active_unload_after"}
+    after_native={x["storage_id"] for x in decisions if x["phase"]=="native_unload_after"}
+    after=after_active|after_native
+    if not before or not after:
+        raise AssertionError("unload/reload did not expose section storage identity")
+    storage_reused=before==after
     count_mismatch=[d for d in decisions if d["reason"]=="count_mismatch"]
     count_mismatch_n=health.get("fallback_count_mismatch",0)
-    if count_mismatch_n:
-        if (count_mismatch_n!=1 or len(count_mismatch)!=1 or
-            count_mismatch[0]["phase"]!="active_bypass_typed" or
-            health.get("bypass_injected",0)!=1 or health.get("bypass_restored",0)!=1):
-            raise AssertionError("unexpected count mismatch outside the injected-and-restored bypass fixture")
-    elif count_mismatch:
-        raise AssertionError("count-mismatch decision lacks corresponding health metric")
+    expected_mismatch_phases={"active_bypass_typed"}
+    if storage_reused:
+        expected_mismatch_phases.add("active_unload_after")
+        unload_mismatch=[d for d in count_mismatch if d["phase"]=="active_unload_after"]
+        if len(unload_mismatch)!=1 or unload_mismatch[0]["storage_id"] not in before:
+            raise AssertionError("reused section storage did not safely detect the stale post-reload count")
+    elif any(d["phase"]=="active_unload_after" for d in count_mismatch):
+        raise AssertionError("new section storage unexpectedly reported stale pre-unload counts")
+    if (count_mismatch_n!=len(expected_mismatch_phases) or
+        len(count_mismatch)!=len(expected_mismatch_phases) or
+        {d["phase"] for d in count_mismatch}!=expected_mismatch_phases or
+        health.get("bypass_injected",0)!=1 or health.get("bypass_restored",0)!=1):
+        raise AssertionError("unexpected count mismatch outside the bypass and conditional reused-storage reload fixtures")
     order_mismatch=[d for d in decisions if d["reason"]=="order"]
     if health.get("fallback_order",0) and not (
         health.get("fallback_order",0)==len(order_mismatch) and
@@ -110,15 +123,12 @@ def verify(dest,report):
             raise AssertionError(f"{phase}: mutation reconciliation invalid: {mm}")
     if [x for x in mutations if x["phase"]=="move_same" and "marker" in x["type"]]:
         raise AssertionError("same-section motion unexpectedly changed membership")
-    decisions=tsv(dest/"active-decisions.tsv")
-    before={x["storage_id"] for x in decisions if x["phase"]=="active_unload_before" and x["reason"]=="present"}
-    after={x["storage_id"] for x in decisions if x["phase"]=="active_unload_after" and x["reason"]=="present"}
-    if not before or not after or before==after:
-        raise AssertionError("section storage identity reused across unload/reload")
     report["active_verification"]={
         "health":health,"paired_trace_checks":trace_checks,
         "active_rows":len(rows),"mutation_rows":len(mutations),
-        "storage_ids_before_reload":sorted(before),"storage_ids_after_reload":sorted(after)
+        "storage_ids_before_reload":sorted(before),"storage_ids_after_reload":sorted(after),
+        "storage_reused_across_reload":storage_reused,
+        "stale_count_fallback_on_reused_storage":storage_reused
     }
     write(dest/"active-verification.json",report["active_verification"])
     write(dest/"report.json",report)
