@@ -87,3 +87,14 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-075 — Typed effect terminals](compiler-typed-ir-075.md) prebinds effect operands with live native selection and singleton feedback; accepted in scoped native, reentrant, inherited and pinned publisher qualification; no CPU claim.
 
 [IR-076 — Generalized target-selection terminals (typed teleport)](compiler-typed-ir-076.md) resolves the residual targets label to native tp alias and teleport forms; accepted in scoped native, reentrant, inherited and all pinned publisher qualification; no CPU claim.
+
+
+[IR-078C — Optimization passes](compiler-typed-ir-078c.md) records the selector and custom-data research branches, with production changes gated independently.
+
+[IR-078C0B7C — Spatial index architecture feasibility](compiler-typed-ir-078c0b7c.md) records the spatial candidate architectures, native traversal cost census and correctness boundaries.
+
+[IR-078C0B7C3A — Effective-class and raw-access audit](compiler-typed-ir-078c0b7c3a.md) pins the runtime contracts and defines the C3B/C3C safety requirements.
+
+[IR-078C0B7C3B1A — Live incremental mutation coverage](compiler-typed-ir-078c0b7c3b1a.md) closes the live mutation and invalidation coverage gap on the two controlled stacks.
+
+[IR-078C0B7C3B2 — Active type-presence rejection qualification](compiler-typed-ir-078c0b7c3b2.md) passes controlled correctness qualification on Lithium and LB113, while explicitly withholding production authorization and performance claims.
