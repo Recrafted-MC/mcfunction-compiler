@@ -1,0 +1,96 @@
+import base64,csv,json
+from pathlib import Path
+from ci_ir078c0b7c3b1a_shadow import write
+
+def tsv(path):
+    with Path(path).open(newline="") as f:
+        return list(csv.DictReader(f,delimiter="\t"))
+
+def verify(dest,report):
+    dest=Path(dest)
+    health={r["metric"]:int(r["value"]) for r in tsv(dest/"active-health.tsv")}
+    required=[
+        "active_rejections","oracle_absent","oracle_validated","fallback_non_exact_test",
+        "fallback_exposed","injected_live_exposure_all","injected_live_exposure_typed",
+        "detached_duplicate_and_failed_remove","detached_raw_same_size_fallback",
+        "detached_raw_typed_fallback","detached_array_replace_fallback",
+        "detached_exception_replace_fallback","detached_off_thread_fallback",
+        "detached_fixtures_complete","custom_test_guard_pass","identity_key_pair_pass",
+        "weak_key_collected","no_query_control_pass","bypass_injected","bypass_restored",
+        "visibility_hidden","visibility_restored","fake_player_created","fake_player_removed"
+    ]
+    missing=[k for k in required if health.get(k,0)<=0]
+    if missing: raise AssertionError("missing active witnesses: "+repr(missing))
+    if health.get("errors",0): raise AssertionError("active helper errors: "+str(health["errors"]))
+    for k in ("fallback_oracle_mismatch","fallback_count_mismatch","fallback_order"):
+        if health.get(k,0) and k!="fallback_order": raise AssertionError("unsafe oracle mismatch: "+k)
+    if health["active_rejections"]!=health["oracle_absent"]:
+        raise AssertionError("active rejection not independently proven absent")
+    if health.get("same_java_class_distinct_types",0)==0:
+        health["same_java_class_pair_status"]="no duplicate concrete entity class found in pinned registry"
+    traces=tsv(dest/"query-trace.tsv")
+    by_phase={}
+    for r in traces:
+        try: selector=base64.b64decode(r["selector_b64"]).decode()
+        except Exception: selector=""
+        by_phase.setdefault((r["phase"],selector),[]).append(r)
+    pairs=report["lifecycle"]["active"]["pairs"]
+    trace_checks=[]
+    for p in pairs:
+        if not p.get("trace_expected",True): continue
+        n=by_phase.get((p["native_phase"],p["selector"]),[])
+        a=by_phase.get((p["active_phase"],p["selector"]),[])
+        if len(n)!=1 or len(a)!=1:
+            raise AssertionError(f"{p['name']}: trace cardinality {len(n)}/{len(a)}")
+        n,a=n[0],a[0]
+        for field in ("returned_b64","candidates_b64","predicates","matched","returned","box_b64","native_spatial"):
+            if n.get(field)!=a.get(field):
+                raise AssertionError(f"{p['name']}: native/active trace mismatch {field}")
+        trace_checks.append(p["name"])
+    rows=tsv(dest/"active-rows.tsv")
+    rowmap={}
+    for r in rows:
+        selector=base64.b64decode(r["selector_b64"]).decode()
+        rowmap.setdefault((r["phase"],selector),{})[r["metric"]]=int(r["value"])
+    for (phase,selector),m in rowmap.items():
+        if phase.startswith("active_"):
+            calls=m.get("active_section_calls",0)
+            if calls and calls!=m.get("active_rejections",0)+m.get("native_find_calls",0):
+                raise AssertionError(f"{phase}: section decision accounting mismatch {m}")
+    absent=[m for (ph,sel),m in rowmap.items() if ph=="active_creeper_absent"]
+    if not absent: raise AssertionError("absent-type active trace missing")
+    m=absent[0]
+    if m.get("active_rejections",0)!=m.get("active_section_calls",0):
+        raise AssertionError("not every absent-type section was skipped")
+    for k in ("native_find_calls","native_try_cast_calls","native_aabb_calls","native_consumer_calls","native_abort_checks"):
+        if m.get(k,0): raise AssertionError("absent type executed native work: "+k)
+    for phase in ("active_negative_type","active_entity_type_tag","active_any_entity"):
+        rows_for_phase=[m for (ph,sel),m in rowmap.items() if ph==phase]
+        if not rows_for_phase or sum(x.get("active_rejections",0) for x in rows_for_phase):
+            raise AssertionError("unsupported selector was actively rejected: "+phase)
+    for phase in ("active_nonspatial_exact","active_player_nonspatial","active_player_all","active_player_nearest"):
+        rows_for_phase=[m for (ph,sel),m in rowmap.items() if ph==phase]
+        if sum(x.get("active_section_calls",0) for x in rows_for_phase):
+            raise AssertionError("nonspatial/player list path entered section hook: "+phase)
+    mutations=tsv(dest/"active-mutations.tsv")
+    for phase in ("move_x_pos","move_y_pos","move_z_pos","move_x_neg","move_y_neg","move_z_neg","move_dimension_to_nether","move_dimension_to_overworld"):
+        mm=[x for x in mutations if x["phase"]==phase and "marker" in x["type"]]
+        if not any(int(x["base_delta"])<0 for x in mm) or not any(int(x["base_delta"])>0 for x in mm):
+            raise AssertionError(f"{phase}: expected paired remove/add: {mm}")
+        if any(x["valid"]!="true" for x in mm):
+            raise AssertionError(f"{phase}: mutation reconciliation invalid: {mm}")
+    if [x for x in mutations if x["phase"]=="move_same" and "marker" in x["type"]]:
+        raise AssertionError("same-section motion unexpectedly changed membership")
+    decisions=tsv(dest/"active-decisions.tsv")
+    before={x["storage_id"] for x in decisions if x["phase"]=="active_unload_before" and x["reason"]=="present"}
+    after={x["storage_id"] for x in decisions if x["phase"]=="active_unload_after" and x["reason"]=="present"}
+    if not before or not after or before==after:
+        raise AssertionError("section storage identity reused across unload/reload")
+    report["active_verification"]={
+        "health":health,"paired_trace_checks":trace_checks,
+        "active_rows":len(rows),"mutation_rows":len(mutations),
+        "storage_ids_before_reload":sorted(before),"storage_ids_after_reload":sorted(after)
+    }
+    write(dest/"active-verification.json",report["active_verification"])
+    write(dest/"report.json",report)
+    return report
