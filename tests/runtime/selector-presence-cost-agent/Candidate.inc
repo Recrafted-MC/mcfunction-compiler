@@ -235,7 +235,7 @@
         static void require(boolean ok,String message){if(!ok)throw new AssertionError(message);}
         static Object freshMap(ClassLoader loader)throws Exception{
             return Class.forName(Active.MULTI,false,loader)
-                .getConstructor(Class.forName("net.minecraft.world.level.entity.EntityAccess",false,loader)).newInstance();
+                .getConstructor(Class.class).newInstance(Class.forName("net.minecraft.world.level.entity.EntityAccess",false,loader));
         }
         static Object newEntity(Object level,String field,int id)throws Exception{
             ClassLoader loader=level.getClass().getClassLoader();
