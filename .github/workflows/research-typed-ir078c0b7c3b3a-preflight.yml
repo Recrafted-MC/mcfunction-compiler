@@ -1,0 +1,32 @@
+name: IR-078C0B7C3B3A presence cost-path preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths:
+      - '.github/workflows/research-typed-ir078c0b7c3b3a-preflight.yml'
+      - 'tests/runtime/selector-presence-cost-agent/**'
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Compile and run standalone state-machine witnesses
+        run: |
+          mkdir -p build/reports/COMPILER-IR-078C0B7C3B3A build/c3b3a-classes
+          javac -Xlint:all -d build/c3b3a-classes tests/runtime/selector-presence-cost-agent/*.java
+          set -o pipefail
+          java -cp build/c3b3a-classes T0PresenceStateTest | tee build/reports/COMPILER-IR-078C0B7C3B3A/preflight.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078c0b7c3b3a-preflight
+          path: build/reports/COMPILER-IR-078C0B7C3B3A/
+          retention-days: 30
