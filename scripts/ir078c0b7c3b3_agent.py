@@ -16,6 +16,7 @@ def prepare(root,src):
         kernel=kernel[kernel.index("public final class T0PresenceState"):]
         kernel=replace_once(kernel,"public final class T0PresenceState","public static final class T0PresenceState")
         helper=replace_once(helper,"Active.dump(root);","Active.dump(root);\n                Candidate.dump(root);")
+        helper=replace_once(helper,"Path root=Path.of(directory);","Path root=Path.of(directory);\n        Candidate.configureRoot(root);")
         assert helper.endswith("}")
         helper=helper[:-1]+kernel+"\n"+(census.ROOT/"tests/runtime/selector-presence-cost-agent/Candidate.inc").read_text()+"\n}\n"
         (src/"IR078SelectorCounters.java").write_text(helper)

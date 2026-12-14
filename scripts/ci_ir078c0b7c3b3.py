@@ -30,7 +30,9 @@ def verify(dest,report):
         "equal_id_distinct_operand","fixture_duplicate_failed_remove","fixture_exposure_before_query_outside_phase",
         "fixture_raw_same_size","fixture_array_replace","fixture_exception_replace","fixture_direct_bypass_restored",
         "deliberate_false_proposal_blocked","fixture_foreign_mutation","fixture_reentrant_entry",
-        "fixture_building_invalidation","fixtures_complete","exposure_outside_legacy_phase")
+        "fixture_building_invalidation","fixtures_complete","exposure_outside_legacy_phase",
+        "fixture_pre_capture_exposure","exposure_before_capture","fixture_raw_iterator_remove",
+        "fixture_live_noquery","fixture_native_implicit_exception","fixture_map_and_summary_collected")
     missing=[k for k in required if h.get(k,0)<=0]
     assert not missing,("missing candidate witnesses",missing,h)
     assert h.get("installed_mask")==3 and h.get("healthy")==1 and not h.get("errors",0),h
@@ -68,6 +70,7 @@ def verify(dest,report):
     for (phase,sel),m in rows.items():
         if not phase.startswith("active_"):continue
         assert m.get("section_calls",0)==m.get("actual_rejections",0)+m.get("native_find",0),(phase,sel,m)
+        assert m.get("actual_rejections",0)==m.get("oracle_absent",0),(phase,sel,m)
         if phase in ("active_negative_type","active_entity_type_tag","active_any_entity","active_nonspatial_exact","active_player_nonspatial","active_player_all","active_player_nearest"):
             assert not m.get("actual_rejections",0),(phase,m)
     absent=[m for (phase,sel),m in rows.items() if phase=="active_creeper_absent"]
@@ -92,8 +95,26 @@ def run(stack):
     os.environ["FC_IR078C0B2_TRACE"]="true"
     runtime=ROOT/"build"/"ir078c0b7c3b3-agent-runtime"/stack
     shutil.rmtree(runtime,ignore_errors=True)
-    report=legacy.controlled(stack,dest,runtime,agent,helper)
+    base=legacy.prior.fixture.base
+    start=base.start
+    def start_with_precapture(*args,**kwargs):
+        p,c,l=start(*args,**kwargs)
+        try:
+            pid=legacy.prior.find_server_thread(p.pid)[0]
+            control=runtime/str(pid)
+            assert control.is_dir(),control
+            (control/"candidate-pre-capture").touch()
+            c.command("execute if entity @e[type=minecraft:marker,x=0,y=64,z=0,dx=2,dy=2,dz=2]")
+            assert (control/"candidate-pre-capture-done").read_text()=="ok\n"
+        except Exception as e:
+            # Always return the started server to the existing cleanup path.
+            (dest/"pre-capture-probe-error.txt").write_text(repr(e)+"\n")
+        return p,c,l
+    base.start=start_with_precapture
+    try:report=legacy.controlled(stack,dest,runtime,agent,helper)
+    finally:base.start=start
     assert report["status"]=="complete"
+    assert not (dest/"pre-capture-probe-error.txt").exists(),(dest/"pre-capture-probe-error.txt").read_text() if (dest/"pre-capture-probe-error.txt").exists() else ""
     verify(dest,report)
 
 def summary(root):

@@ -8,7 +8,10 @@
         static final Object BUILDING=new Object();
         static volatile int installed;
         static volatile boolean healthy=true;
-        static boolean fixtureDone, fixtureMode;
+        static boolean fixtureDone, fixtureMode, preCaptureDone;
+        static volatile Path controlRoot;
+        static java.lang.ref.WeakReference<Object> lifetimeMap,lifetimeSummary;
+        public static void configureRoot(Path root){controlRoot=root;}
         static final Map<String,Long> totals=new TreeMap<>();
         static final Map<String,Map<String,Long>> rows=new TreeMap<>();
         static final List<String> failures=new ArrayList<>();
@@ -259,7 +262,45 @@
         static boolean probe(Object map,Object type)throws Exception{
             synchronized(map){return decide(map,type,false);}
         }
+        static void beforeCapture(Object level){
+            if(enabled||preCaptureDone||controlRoot==null||!Thread.currentThread().getName().equals("Server thread")
+                ||!Files.exists(controlRoot.resolve("candidate-pre-capture")))return;
+            preCaptureDone=true;fixtureMode=true;
+            try{
+                require(!enabled,"capture unexpectedly enabled");
+                ClassLoader loader=level.getClass().getClassLoader();
+                Class<?> ec=Active.entityClass(loader);
+                Object a=newEntity(level,"MARKER",91234565);
+                Object map=freshMap(loader);
+                require(mutate(map,"add",a)&&slot(map)==null,"cold map before capture");
+                List<?> raw=(List<?>)map.getClass().getMethod("getAllInstances").invoke(map);
+                require(T0PresenceState.disabled(slot(map)),"raw accessor did not invalidate before capture");
+                Iterator<?> it=raw.iterator();
+                require(it.next()==a,"raw iterator fixture identity");
+                it.remove();
+                require(raw.isEmpty(),"raw iterator did not remove");
+                build(map,ec);
+                require(T0PresenceState.disabled(slot(map))&&!probe(map,typeOf(a)),"pre-capture exposure was reset");
+                metric("fixture_pre_capture_exposure");
+                metric("fixture_raw_iterator_remove");
+                Files.writeString(controlRoot.resolve("candidate-pre-capture-done"),"ok\n");
+            }catch(Throwable e){error("before capture fixture",e);}
+            finally{fixtureMode=false;}
+        }
         public static void beforeQuery(Object level){
+            beforeCapture(level);
+            if(phase.equals("native_noquery_probe")){
+                try{
+                    Object map=Active.noQueryMap==null?null:Active.noQueryMap.get();
+                    require(map!=null,"live no-query map unavailable");
+                    synchronized(map){
+                        Object s=slot(map);
+                        require(!(s instanceof T0PresenceState)&&s!=BUILDING,"live unqueried map materialized");
+                        metric("fixture_live_noquery");
+                        if(s!=null)metric("fixture_live_noquery_disabled");
+                    }
+                }catch(Throwable e){error("live no-query candidate witness",e);}
+            }
             if(!phase.equals("ownership_outside_campaign")||fixtureDone)return;
             fixtureDone=true;fixtureMode=true;
             try{
@@ -328,11 +369,38 @@
                 slot(building,BUILDING);expose(building,"fixture_building");
                 require(T0PresenceState.disabled(slot(building)),"building exposure");
                 metric("fixture_building_invalidation");
+                // Native ArrayList.remove calls virtual Entity.equals/getId.
+                // Force an implicit exception on a detached unassigned-ID argument.
+                Object zero=newEntity(level,"MARKER",91234568);
+                zero.getClass().getMethod("setId",int.class).invoke(zero,0);
+                Object broken=freshMap(loader);mutate(broken,"add",a);build(broken,ec);
+                try{
+                    mutate(broken,"remove",zero);
+                    throw new AssertionError("expected native remove exception");
+                }catch(java.lang.reflect.InvocationTargetException e){
+                    require(e.getCause() instanceof IllegalStateException,"wrong native remove exception "+e.getCause());
+                }
+                require(T0PresenceState.disabled(slot(broken))&&!probe(broken,tb),"implicit exception allowed rejection");
+                mutate(broken,"add",a);
+                require(T0PresenceState.disabled(slot(broken))&&!busy(broken),"exception recovery re-enabled summary");
+                metric("fixture_native_implicit_exception");
+                Object lifetime=freshMap(loader);mutate(lifetime,"add",a);build(lifetime,ec);
+                require(valid(slot(lifetime)),"lifetime fixture not initialized");
+                lifetimeMap=new java.lang.ref.WeakReference<>(lifetime);
+                lifetimeSummary=new java.lang.ref.WeakReference<>(slot(lifetime));
+                lifetime=null;
                 metric("fixtures_complete");
             }catch(Throwable e){error("detached candidate fixtures",e);}
             finally{fixtureMode=false;}
         }
         public static synchronized void dump(Path root)throws Exception{
+            if(lifetimeMap!=null&&lifetimeSummary!=null){
+                for(int i=0;i<12&&(lifetimeMap.get()!=null||lifetimeSummary.get()!=null);i++){
+                    System.gc();Thread.sleep(25);
+                }
+                if(lifetimeMap.get()==null&&lifetimeSummary.get()==null)metric("fixture_map_and_summary_collected");
+                else metric("fixture_map_gc_inconclusive");
+            }
             totals.put("installed_mask",(long)installed);
             totals.put("healthy",healthy?1L:0L);
             StringBuilder h=new StringBuilder("metric\tvalue\n");
