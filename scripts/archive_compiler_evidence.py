@@ -17,6 +17,8 @@ def main():
     for row in plan["artifacts"]:
         path=DEST/(str(row["id"])+"-"+row["name"]+".zip")
         r=dict(row)
+        if row.get("excluded_reason"):
+            r["status"]="excluded_by_policy";rows.append(r);continue
         if row["expired"]:
             r["status"]="expired_before_archive";rows.append(r);continue
         if not path.exists():
@@ -43,7 +45,12 @@ def main():
         rows.append(r)
     report={"source_plan":plan["checkpoint"],"repository":plan["repository"],"artifacts":rows}
     (DEST/"manifest.json").write_text(json.dumps(report,indent=2)+"\n")
-    print("ARCHIVE_SUMMARY",json.dumps({"archived":sum(r["status"]=="archived" for r in rows),"missing":[r["id"] for r in rows if r["status"]!="archived"]}))
+    print("ARCHIVE_SUMMARY",json.dumps({
+        "archived":sum(r["status"]=="archived" for r in rows),
+        "excluded":sum(r["status"]=="excluded_by_policy" for r in rows),
+        "expired":sum(r["status"]=="expired_before_archive" for r in rows),
+        "missing":[r["id"] for r in rows if r["status"] not in ("archived","excluded_by_policy","expired_before_archive")]
+    }))
     for name in ("ir042-census.json","ir047-native.json"):
         if not (INPUTS/name).exists():raise AssertionError("required durable fixture missing "+name)
 if __name__=="__main__":main()
