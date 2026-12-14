@@ -19,4 +19,9 @@ Separate from diagnostic runs; default off, no production sources or published J
 
 Both pinned Lithium and LB113 stacks: ordinary no-query churn (no initialized summaries), sparse/dense exact absent and present, mixed sections, controlled mutation-heavy and repeated queries, cold materialization separate from steady state, unchanged negative/tag/ANY/player paths. Report actual rejection/avoided visits in a separate instrumentation run. Real pinned Blastback: capture and restoration witness identical to accepted baseline, original Bellows route unchanged; do not credit indexed Bellows queries to T0. Compare absolute and normalized Server-thread CPU, allocation and retained summary state; report no-query overhead, eligible/rejected section counts, cold build cost and crossover. No production authorization from a synthetic or controlled win. No numeric speedup threshold selected in this preflight. C3C remains deferred.
 
-Status: standalone kernel and witnesses only; runtime integration, ownership qualification, actual server CPU/allocation and publisher campaign remain open.
+Status: standalone kernel and witnesses PASS on Java 25, workflow 49397595199, source df4d47f7c4d090bea0be99fd22500256f07eb875. Runtime integration, ownership qualification, actual server CPU/allocation and publisher campaign remain open.
+
+### Additional adapter constraints
+Materialization must be guarded against reentrant exposure/mutation while the summary is being constructed: use a per-map building state, invalidate it on any reentrant write/exposure, and publish only if the original building token remains installed. Never overwrite a permanent-disabled state with a newly built summary. The standalone kernel assumes the adapter enforces this contract; it does not itself own a map field.
+
+The offline removal/ownership audit is a source-analysis supplement only. It reopens the original C3A ZIPs by pinned digest, disassembles captured effective classes, and retains exact method blocks plus the earlier pinned-mod caller inventory. It cannot prove a complete call graph or establish live mutation coverage.

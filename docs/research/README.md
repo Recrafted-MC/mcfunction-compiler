@@ -98,3 +98,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-078C0B7C3B1A — Live incremental mutation coverage](compiler-typed-ir-078c0b7c3b1a.md) closes the live mutation and invalidation coverage gap on the two controlled stacks.
 
 [IR-078C0B7C3B2 — Active type-presence rejection qualification](compiler-typed-ir-078c0b7c3b2.md) passes controlled correctness qualification on Lithium and LB113, while explicitly withholding production authorization and performance claims.
+
+[IR-078C0B7C3B3A — Cost-path ownership preflight](compiler-typed-ir-078c0b7c3b3a.md) introduces a standalone lazy count state machine, with an independent runtime adapter and cost campaign still required.

@@ -1,0 +1,41 @@
+name: IR-078C0B7C3B3A offline ownership audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/compiler-ir048]
+    paths: ['.github/workflows/research-typed-ir078c0b7c3b3a-ownership.yml', 'scripts/audit_ir078c0b7c3b3_ownership.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - stack: lithium
+            artifact: 16592326813
+          - stack: lb113
+            artifact: 16592280934
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Reopen pinned original and disassemble actual effective classes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          STACK: ${{ matrix.stack }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT}/zip" > original.zip
+          python3 -u scripts/audit_ir078c0b7c3b3_ownership.py "$STACK" original.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ir078c0b7c3b3a-ownership-${{ matrix.stack }}
+          path: build/reports/COMPILER-IR-078C0B7C3B3A-ownership/
+          retention-days: 30
