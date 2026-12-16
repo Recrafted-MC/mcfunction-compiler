@@ -72,12 +72,30 @@ def diagnostic_candidate(s):
             Lean.materialize(map,actual);
             if(valid(slot(map)))metric("materialized");else metric("build_unsupported");
         }''')
-    s=once(s,"            Query q=current();\n            if(q==null||!q.spatial||installed!=3||!healthy)return;",'''            Query q=current();
-            if(q==null||!q.spatial||installed!=3||!healthy)return;
-            if(!Lean.inScope()){error("scope",new AssertionError("missing lean scope on native find"));return;}''')
-    s=once(s,"                    if(!Active.exactTest(test))return;\n                    if(slot(map)==null&&!busy(map))materialize(map,actual);",'''                    if(Active.exactTest(test)!=Lean.eligible(map,test)){error("eligibility",new AssertionError("exact-test gate mismatch"));return;}
+    s=methods(s,"        public static void observe(Collection<?> actual","        static boolean decide",'''        public static void observe(Collection<?> actual,Object map,Object test){
+            Query q=current();
+            try{
+                Object old=slot(map);
+                Lean.observe(actual,map,test);
+                if(old==null&&slot(map)!=null){
+                    if(valid(slot(map)))metric("materialized");else metric("build_unsupported");
+                }
+                if(q==null||!q.spatial||installed!=3||!healthy)return;
+                if(!Lean.inScope()){error("scope",new AssertionError("missing lean scope on native find"));return;}
+                if(phase.startsWith("active_"))metric("native_find");
+                synchronized(map){
+                    if(Active.exactTest(test)!=Lean.eligible(map,test)){error("eligibility",new AssertionError("exact-test gate mismatch"));return;}
                     if(!Lean.eligible(map,test))return;
-                    if(slot(map)==null&&!busy(map))materialize(map,actual);''')
+                    Object state=slot(map);
+                    if(valid(state)&&!busy(map)&&!reconcile((T0PresenceState)state,view(map))){
+                        disable(map);
+                        if(phase.equals("active_bypass_typed")&&Active.bypassMap!=null&&Active.bypassMap.get()==map)
+                            metric("legacy_bypass_detected_on_find");
+                        else error("native find census",new AssertionError("lean state diverged"));
+                    }
+                }
+            }catch(Throwable e){failMap(map,"observe",e);}
+        }''')
     s=once(s,"boolean proposed=v!=null&&T0PresenceState.mayReject(s,test,v.base,v.alias,v.typed);","boolean proposed=Lean.propose(map,test);")
     s=once(s,"            Active.tryReject(section,map,test);\n            Query q=current();",'''            Active.tryReject(section,map,test);
             Query q=current();
