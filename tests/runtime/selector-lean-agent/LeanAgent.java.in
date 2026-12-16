@@ -1,0 +1,115 @@
+import java.lang.instrument.*;
+import java.nio.file.*;
+import java.security.ProtectionDomain;
+import java.util.jar.JarFile;
+import ir0.selectorx.asm.*;
+
+/** Opt-in disposable research timing agent. No diagnostic helper or capture thread. */
+public final class IR078SelectorAgent {
+    private static final String HELPER="IR078SelectorCounters";
+    private static final String SELECTOR="net/minecraft/commands/arguments/selector/EntitySelector";
+    private static final String SECTION="net/minecraft/world/level/entity/EntitySection";
+    // SHARED_HOOKS
+    public static void premain(String args,Instrumentation inst)throws Exception{
+        if(!"true".equals(System.getenv("FC_IR078_T0_LEAN")))return;
+        String[] paths=args.split(";",2);
+        Path root=Path.of(paths[0]).resolve(Long.toString(ProcessHandle.current().pid()));
+        Files.createDirectories(root);
+        inst.appendToBootstrapClassLoaderSearch(new JarFile(paths[1]));
+        inst.addTransformer(new ClassFileTransformer(){
+            @Override public byte[] transform(ClassLoader loader,String name,Class<?> redef,ProtectionDomain domain,byte[] bytes){
+                if(!MAP.equals(name)&&!SECTION.equals(name)&&!SELECTOR.equals(name))return null;
+                try{
+                    if(redef!=null)throw new IllegalStateException("redefinition not supported");
+                    var reader=new ClassReader(bytes);var writer=new ClassWriter(reader,ClassWriter.COMPUTE_MAXS);
+                    int[] sites=new int[10];
+                    reader.accept(new ClassVisitor(Opcodes.ASM9,writer){
+                        @Override public void visit(int version,int access,String n,String sig,String parent,String[] interfaces){
+                            mapInterface(cv,version,access,n,sig,parent,interfaces);
+                        }
+                        @Override public void visitEnd(){
+                            if(MAP.equals(name))mapMembers(cv);
+                            super.visitEnd();
+                        }
+                        @Override public MethodVisitor visitMethod(int access,String method,String desc,String sig,String[] exceptions){
+                            boolean query=scoped(name,method,desc);
+                            if(query){sites[8]++;scopeWrapper(cv,access,sig,exceptions);}
+                            MethodVisitor mv=super.visitMethod(query?scopeBodyAccess(access):access,query?SCOPE_BODY:method,desc,sig,exceptions);
+                            boolean mapType=MAP.equals(name);
+                            boolean exposure=mapType&&(method.equals("getAllInstances")||method.equals("lithium$getOrCreateAllOfTypeRaw")||method.equals("lithium$replaceCollectionAndGet")||method.equals("lithium$getAllOfGroupType"));
+                            boolean mutation=mapType&&(method.equals("add")||method.equals("remove"))&&desc.equals("(Ljava/lang/Object;)Z");
+                            boolean section=SECTION.equals(name)&&method.equals("getEntities")&&desc.equals("(Lnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/world/phys/AABB;Lnet/minecraft/util/AbortableIterationConsumer;)Lnet/minecraft/util/Continuation;");
+                            if(exposure)sites[0]++;
+                            if(mutation)sites[method.equals("add")?1:2]++;
+                            if(section)sites[3]++;
+                            if(!exposure&&!mutation&&!section)return mv;
+                            return new MethodVisitor(Opcodes.ASM9,mv){
+                                boolean rewriteSeen;
+                                void adding(){super.visitInsn(method.equals("add")?Opcodes.ICONST_1:Opcodes.ICONST_0);}
+                                @Override public void visitCode(){
+                                    super.visitCode();
+                                    if(exposure){super.visitVarInsn(Opcodes.ALOAD,0);callLean(mv,"expose","(Ljava/lang/Object;)V");}
+                                    if(mutation){super.visitVarInsn(Opcodes.ALOAD,0);callLean(mv,"entry","(Ljava/lang/Object;)V");}
+                                    if(section){
+                                        Label nativeSection=new Label();
+                                        super.visitVarInsn(Opcodes.ALOAD,0);super.visitFieldInsn(Opcodes.GETFIELD,SECTION,"storage","L"+MAP+";");
+                                        super.visitVarInsn(Opcodes.ALOAD,1);callLean(mv,"tryReject","(Ljava/lang/Object;Ljava/lang/Object;)Z");
+                                        super.visitJumpInsn(Opcodes.IFEQ,nativeSection);
+                                        super.visitFieldInsn(Opcodes.GETSTATIC,"net/minecraft/util/Continuation","CONTINUE","Lnet/minecraft/util/Continuation;");
+                                        super.visitInsn(Opcodes.ARETURN);super.visitLabel(nativeSection);
+                                        super.visitFrame(Opcodes.F_SAME,0,null,0,null);
+                                    }
+                                }
+                                @Override public void visitVarInsn(int opcode,int var){
+                                    super.visitVarInsn(opcode,var);
+                                    if(mutation&&opcode==Opcodes.ASTORE&&var==1){
+                                        if(!rewriteSeen)throw new IllegalStateException("unexpected operand store");
+                                        rewriteSeen=false;sites[method.equals("add")?4:5]++;
+                                        super.visitVarInsn(Opcodes.ALOAD,0);super.visitVarInsn(Opcodes.ALOAD,1);adding();
+                                        callLean(mv,"operand","(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;");
+                                        super.visitInsn(Opcodes.POP);
+                                    }
+                                }
+                                @Override public void visitInsn(int opcode){
+                                    if(mutation&&opcode==Opcodes.IRETURN){
+                                        sites[method.equals("add")?6:7]++;
+                                        super.visitInsn(Opcodes.DUP);super.visitVarInsn(Opcodes.ALOAD,0);adding();
+                                        callLean(mv,"finish","(ZLjava/lang/Object;Z)V");
+                                    }
+                                    if(mutation&&opcode==Opcodes.ATHROW){
+                                        super.visitVarInsn(Opcodes.ALOAD,0);callLean(mv,"abort","(Ljava/lang/Object;)V");
+                                    }
+                                    super.visitInsn(opcode);
+                                }
+                                @Override public void visitMethodInsn(int opcode,String owner,String m,String d,boolean itf){
+                                    if(mutation&&owner.equals(name)&&m.startsWith("localvar$")&&m.endsWith("$"+method)&&d.equals("(Ljava/lang/Object;)Ljava/lang/Object;"))
+                                        rewriteSeen=true;
+                                    super.visitMethodInsn(opcode,owner,m,d,itf);
+                                    if(section&&owner.equals(MAP)&&m.equals("find")&&d.equals("(Ljava/lang/Class;)Ljava/util/Collection;")){
+                                        sites[9]++;
+                                        super.visitInsn(Opcodes.DUP);super.visitVarInsn(Opcodes.ALOAD,0);
+                                        super.visitFieldInsn(Opcodes.GETFIELD,SECTION,"storage","L"+MAP+";");
+                                        super.visitVarInsn(Opcodes.ALOAD,1);callLean(mv,"observe","(Ljava/util/Collection;Ljava/lang/Object;Ljava/lang/Object;)V");
+                                    }
+                                }
+                            };
+                        }
+                    },0);
+                    if(MAP.equals(name)&&(sites[0]!=5||sites[1]!=1||sites[2]!=1||sites[4]!=1||sites[5]!=1||sites[6]!=1||sites[7]!=1))throw new IllegalStateException("map contract");
+                    if(SECTION.equals(name)&&(sites[3]!=1||sites[9]!=1))throw new IllegalStateException("section contract");
+                    if(SELECTOR.equals(name)&&sites[8]!=1)throw new IllegalStateException("selector scope contract");
+                    byte[] result=writer.toByteArray();
+                    String base=name.substring(name.lastIndexOf('/')+1);
+                    Files.write(root.resolve(base+".effective.class"),bytes);
+                    Files.write(root.resolve(base+".instrumented.class"),result);
+                    Files.writeString(root.resolve("lean-transforms.tsv"),name+"\t"+java.util.Arrays.toString(sites)+"\n",StandardOpenOption.CREATE,StandardOpenOption.APPEND);
+                    markLean(MAP.equals(name)?1:SECTION.equals(name)?2:4);
+                    return result;
+                }catch(Throwable e){
+                    try{Files.writeString(root.resolve("lean-transform-errors"),name+" "+e+"\n",StandardOpenOption.CREATE,StandardOpenOption.APPEND);}catch(Exception ignored){}
+                    return null;
+                }
+            }
+        },false);
+    }
+}
