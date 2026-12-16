@@ -102,3 +102,5 @@ Versioned plans and their validation matrix live under [`../v1/`](../v1/).
 [IR-078C0B7C3B3A — Cost-path ownership preflight](compiler-typed-ir-078c0b7c3b3a.md) introduces a standalone lazy count state machine, with an independent runtime adapter and cost campaign still required.
 
 [IR-078C0B7C3B3 — Map-owned runtime candidate](compiler-typed-ir-078c0b7c3b3.md) adds lifetime exposure and map-level mutation hooks, independent candidate oracle qualification, and actual-runtime ownership witnesses; timing remains separately gated.
+
+[IR-078C0B7C3B4 — Lean timing adapter equivalence](compiler-typed-ir-078c0b7c3b4.md) passes shared-core independent-oracle qualification, normalized compiled-method equivalence and actual diagnostic-free smoke on both pinned stacks; controlled CPU/allocation and publisher cost screen remain open.
