@@ -1,5 +1,5 @@
 {
-  "source_plan": "ede62b047d438223621b5189852261a34fe9a006",
+  "source_plan": "43b4f33204f105e08261aa4844c9c1392e5c541b",
   "repository": "Recrafted-MC/mcfunction-compiler",
   "artifacts": [
     {
@@ -7109,6 +7109,42 @@
       "sha256": "3b06134ea1d8dc03d9511cb2c5b8dcb794d3149a879b61a31714c241ffda138a",
       "path": "evidence/compiler/16820277605-ir078c0b7c3b3-controlled-lb113.zip",
       "bytes": 876222
+    },
+    {
+      "run": 49732316381,
+      "id": 16969560286,
+      "name": "ir078c0b7c3b4-controlled-lithium",
+      "size": 951681,
+      "digest": "sha256:521eaf4dfa32ae7649ec1777c01dea7dce8770bee1c200099dad0803b1cade01",
+      "expired": false,
+      "status": "archived",
+      "sha256": "521eaf4dfa32ae7649ec1777c01dea7dce8770bee1c200099dad0803b1cade01",
+      "path": "evidence/compiler/16969560286-ir078c0b7c3b4-controlled-lithium.zip",
+      "bytes": 951681
+    },
+    {
+      "run": 49732316381,
+      "id": 16968757338,
+      "name": "ir078c0b7c3b4-controlled-lb113",
+      "size": 999821,
+      "digest": "sha256:d446095a883c99eb639651962f9978dc0710aab69998fe3fd1c76f382358f58f",
+      "expired": false,
+      "status": "archived",
+      "sha256": "d446095a883c99eb639651962f9978dc0710aab69998fe3fd1c76f382358f58f",
+      "path": "evidence/compiler/16968757338-ir078c0b7c3b4-controlled-lb113.zip",
+      "bytes": 999821
+    },
+    {
+      "run": 49732316381,
+      "id": 16968577776,
+      "name": "ir078c0b7c3b4-summary",
+      "size": 2541,
+      "digest": "sha256:249ac03cbb6ddca0df7b7218eafba25e987b6b8891851f01def2cb0e203a10d7",
+      "expired": false,
+      "status": "archived",
+      "sha256": "249ac03cbb6ddca0df7b7218eafba25e987b6b8891851f01def2cb0e203a10d7",
+      "path": "evidence/compiler/16968577776-ir078c0b7c3b4-summary.zip",
+      "bytes": 2541
     }
   ]
 }
